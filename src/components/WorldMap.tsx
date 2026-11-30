@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CITIES, getCity, getCountry } from "@/data";
-import { TRAVEL_CONFIG } from "@/config/travel";
+import { rateOf } from "@/config/travel";
 import { LAND_PATH } from "@/features/map/land";
 import { MAP_H, MAP_W, fitBox, projX, projY, type Box } from "@/features/map/projection";
 import { elapsedMs } from "@/features/focus/timer";
@@ -129,13 +129,14 @@ export function WorldMap() {
     return { ids, leg, progress, here, heading, visited, done: journey.arrivals.length, anchorFrom };
   }, [plan, journey, active, now]);
 
+  const rate = rateOf(state.settings.speedMode);
   const previewRoute = useMemo(() => {
     if (!model || !selectedId || selectedId === model.anchorFrom) return null;
     const path = shortestPath(model.anchorFrom, selectedId);
     if (!path || path.length < 2) return null;
     const km = path.slice(1).reduce((sum, id, i) => sum + legDistanceKm(path[i]!, id), 0);
-    return { path, km, minutes: Math.ceil(km / TRAVEL_CONFIG.kmPerMinute), via: path.slice(1, -1) };
-  }, [model, selectedId]);
+    return { path, km, minutes: Math.ceil(km / rate), via: path.slice(1, -1) };
+  }, [model, selectedId, rate]);
 
   const target = useMemo<Box>(() => {
     if (!model || mode === "world") return { x: 0, y: 0, w: MAP_W, h: MAP_H };
@@ -157,7 +158,7 @@ export function WorldMap() {
     buzz(launch ? 20 : 10);
     dispatch({ type: "set-destination", cityId: selectedCity.id, now: Date.now() });
     if (launch && previewRoute) {
-      const minutes = fitSessionMinutes(state.settings.defaultMinutes, (previewRoute.km / TRAVEL_CONFIG.kmPerMinute) * 60_000);
+      const minutes = fitSessionMinutes(state.settings.defaultMinutes, (previewRoute.km / rate) * 60_000);
       startSession(dispatch, state.settings, { minutes, activity: state.settings.activity, note: state.draftNote || undefined });
       router.push("/focus");
     }

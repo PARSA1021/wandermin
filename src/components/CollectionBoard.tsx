@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CITIES, getCity, getCountry, type Region } from "@/data";
-import { TRAVEL_CONFIG } from "@/config/travel";
+import { rateOf } from "@/config/travel";
 import { legDistanceKm, shortestPath } from "@/features/travel/graph";
 import type { PostcardJob } from "@/features/art/jobs";
 import type { Arrival } from "@/features/travel/journey";
@@ -38,16 +38,17 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
     for (const a of journey?.arrivals ?? []) if (!m.has(a.cityId)) m.set(a.cityId, a);
     return m;
   }, [journey]);
+  const rate = rateOf(state.settings.speedMode);
   const routes = useMemo(() => {
     const r = new Map<string, Route>();
     for (const c of CITIES) {
       const path = from ? shortestPath(from, c.id) : null;
       if (!path) continue;
       const km = path.slice(1).reduce((sum, id, i) => sum + legDistanceKm(path[i]!, id), 0);
-      r.set(c.id, { path, km, minutes: Math.ceil(km / TRAVEL_CONFIG.kmPerMinute) });
+      r.set(c.id, { path, km, minutes: Math.ceil(km / rate) });
     }
     return r;
-  }, [from]);
+  }, [from, rate]);
 
   const inRegion = (id: string) => region === "all" || getCity(id).region === region;
   const got = [...collected.values()].reverse().filter((a) => inRegion(a.cityId));

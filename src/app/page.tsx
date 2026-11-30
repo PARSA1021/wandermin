@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { buzz, startSession } from "@/components/session";
 import { CITIES, COUNTRIES, getCity, getCountry } from "@/data";
-import { TRAVEL_CONFIG } from "@/config/travel";
+import { rateOf } from "@/config/travel";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { DestinationPicker } from "@/components/Pickers";
@@ -46,9 +46,10 @@ export default function HomePage() {
   const quick = plannedSessionMs(state, quickMinutes);
   const finalStop = state.plan.stops.at(-1);
   const stampCount = new Set([...(state.ledger.length ? [getCity(state.plan.departureId).countryCode] : []), ...journey.arrivals.map((a) => getCity(a.cityId).countryCode)]).size;
+  const rate = rateOf(state.settings.speedMode);
   const heroPass = leg ? livePass(state.plan, state.ledger, timeZone, state.active?.kind === "focus"
     ? { startedAt: state.active.startedAt, elapsedMinutes: elapsedMs(state.active, now) / 60000, kmPerMinute: state.active.kmPerMinute }
-    : { startedAt: Math.floor(now / 300_000) * 300_000, elapsedMinutes: 0, kmPerMinute: TRAVEL_CONFIG.kmPerMinute }) : null;
+    : { startedAt: Math.floor(now / 300_000) * 300_000, elapsedMinutes: 0, kmPerMinute: rate }) : null;
 
   return (
     <div className="flex flex-col gap-5">
@@ -85,7 +86,7 @@ export default function HomePage() {
                 <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(2, liveProgress * 100)}%` }} />
               </div>
               <p className="mt-2 text-sm tabular text-ink-soft">
-                {t("travel.remaining", { km: fmt(Math.round(liveRemaining)), city: name(getCity(leg.toId).name) })} · {t("home.remainingFocus", { minutes: Math.ceil(liveRemaining / TRAVEL_CONFIG.kmPerMinute) })}
+                {t("travel.remaining", { km: fmt(Math.round(liveRemaining)), city: name(getCity(leg.toId).name) })} · {t("home.remainingFocus", { minutes: Math.ceil(liveRemaining / (state.active?.kind === "focus" ? state.active.kmPerMinute : rate)) })}
               </p>
             </div>
             {state.active ? (
@@ -182,7 +183,7 @@ export default function HomePage() {
               </div>
               <p className="text-ink-soft">
                 <b className="block text-ink">{t("home.firstCardTitle", { city: name(getCity(leg.toId).name) })}</b>
-                {t("home.noDiscoveries", { minutes: Math.ceil(leg.remainingKm / TRAVEL_CONFIG.kmPerMinute) })}
+                {t("home.noDiscoveries", { minutes: Math.ceil(leg.remainingKm / rate) })}
               </p>
             </div>
           ) : (

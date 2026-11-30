@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getCity, getCountry } from "@/data";
-import { TRAVEL_CONFIG } from "@/config/travel";
+import { rateOf, TRAVEL_CONFIG } from "@/config/travel";
 import { shortestPath, legDistanceKm } from "@/features/travel/graph";
 import { searchCities } from "@/features/travel/search";
 import { fitSessionMinutes, nextOptions, type NextOption } from "@/features/travel/next";
@@ -38,7 +38,7 @@ export function useNextTrip() {
     dispatch({ type: "set-destination", cityId, now: Date.now() });
     if (!takeOff || state.active) return;
     buzz(20);
-    const minutes = fitSessionMinutes(state.settings.defaultMinutes, (km / TRAVEL_CONFIG.kmPerMinute) * 60_000);
+    const minutes = fitSessionMinutes(state.settings.defaultMinutes, (km / rateOf(state.settings.speedMode)) * 60_000);
     startSession(dispatch, state.settings, { minutes, activity: state.settings.activity, note: state.draftNote || undefined });
     navigate(() => router.push("/focus"));
   };
@@ -51,7 +51,8 @@ export function useNextTrip() {
  */
 export function CityOption({ option, onPick, launch, compact = false }: { option: NextOption; onPick: () => void; launch: boolean; compact?: boolean }) {
   const { t, name, fmt } = useI18n();
-  const { timeZone } = useApp();
+  const { state, timeZone } = useApp();
+  const rate = rateOf(state.settings.speedMode);
   const city = getCity(option.cityId);
   const preview: PostcardJob = { kind: "postcard", cityId: city.id, fromId: option.via.at(-1) ?? city.id, arrivedAt: Date.UTC(2026, 0, 1), focusMinutesAtArrival: 0, timeZone, ghost: true };
   return (
@@ -63,7 +64,7 @@ export function CityOption({ option, onPick, launch, compact = false }: { option
           {option.newCountry && <span className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-bold text-accent" data-new-country="">{t("destination.newStamp")}</span>}
         </span>
         <span className="block truncate text-xs text-ink-soft">{name(getCountry(city.countryCode).name)}{option.via.length > 0 && <> · {t("destination.via", { stops: option.via.map((id) => name(getCity(id).name)).join(", ") })}</>}</span>
-        <span className="mt-1 block text-sm tabular">{t("destination.minutes", { km: fmt(Math.round(option.km)), minutes: Math.ceil(option.km / TRAVEL_CONFIG.kmPerMinute) })}</span>
+        <span className="mt-1 block text-sm tabular">{t("destination.minutes", { km: fmt(Math.round(option.km)), minutes: Math.ceil(option.km / rate) })}</span>
       </span>
       {launch && <span className="shrink-0 self-center text-sm font-bold text-accent" aria-hidden="true">{t("home.oneTapShort")}</span>}
       {launch && <span className="sr-only">{t("home.oneTap")}</span>}

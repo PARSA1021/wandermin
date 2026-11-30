@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { DEPARTURE_CITIES, getCity, getCountry } from "@/data";
-import { TRAVEL_CONFIG } from "@/config/travel";
+import { rateOf } from "@/config/travel";
 import { suggestNext } from "@/features/travel/graph";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
@@ -37,13 +37,15 @@ function Step({ icon, title, body }: { icon: ReactNode; title: string; body: str
 /** What the app is, in one screen: a sample postcard and three short lines. Reused by "How it works" in Profile. */
 export function IntroContent() {
   const { t } = useI18n();
+  const { state } = useApp();
+  const km = rateOf(state.settings.speedMode);
   return (
     <div className="wideland:grid wideland:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wideland:items-center wideland:gap-6 tiny:block">
       {/* a ready-made image, so the first thing a new visitor sees is the postcard, not a loading box */}
       <img src="/samples/welcome-tokyo.png" alt={t("welcome.sampleAlt")} width={720} height={492} fetchPriority="high"
         className="rise pixelated block aspect-[240/164] w-full rounded-lg shadow-lg short:mx-auto short:w-[min(100%,calc((100dvh-13rem)*1.46))] tiny:hidden" />
       <ul className="mt-6 grid gap-4 wideland:mt-0 short:gap-1.5 tiny:mt-3 tiny:gap-1">
-        <Step icon={<><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9.5 2.5h5" /></>} title={t("welcome.how1Title")} body={t("welcome.how1", { km: TRAVEL_CONFIG.kmPerMinute })} />
+        <Step icon={<><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9.5 2.5h5" /></>} title={t("welcome.how1Title")} body={t("welcome.how1", { km })} />
         <Step icon={<path d="M2 16l20-7-3 9-6-3-3 4-1-5z" />} title={t("welcome.how2Title")} body={t("welcome.how2")} />
         <Step icon={<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 15l5-4 4 3 3-2 6 4" /></>} title={t("welcome.how3Title")} body={t("welcome.how3")} />
       </ul>
@@ -83,11 +85,12 @@ export function Onboarding() {
   const suggestions = showAll || (toPick && allDirect.findIndex((s) => s.cityId === toPick) >= 3) ? allDirect : allDirect.slice(0, 3);
   const to = toPick && allDirect.some((s) => s.cityId === toPick) ? toPick : allDirect[0]?.cityId ?? "";
   const leg = allDirect.find((s) => s.cityId === to);
-  const flightMin = leg ? Math.ceil(leg.km / TRAVEL_CONFIG.kmPerMinute) : 0;
+  const rate = rateOf(state.settings.speedMode);
+  const flightMin = leg ? Math.ceil(leg.km / rate) : 0;
   const minutes = state.settings.defaultMinutes;
   const sessions = Math.max(1, Math.ceil(flightMin / minutes));
   // a first flight shorter than the session: the session will end as the plane lands
-  const flightMs = leg ? Math.ceil((leg.km / TRAVEL_CONFIG.kmPerMinute) * 60) * 1000 : 0;
+  const flightMs = leg ? Math.ceil((leg.km / rate) * 60) * 1000 : 0;
   const landsFirst = leg !== undefined && flightMs < minutes * 60_000;
   const go = (n: number) => {
     buzz(8);
@@ -174,7 +177,7 @@ export function Onboarding() {
             <p className="mt-1 text-ink-soft">{t("welcome.toBody")}</p>
             <ul className="mt-5 grid gap-2 wideland:grid-cols-2 short:mt-3" role="radiogroup" aria-label={t("welcome.toTitle", { city: name(getCity(from).name) })}>
               {suggestions.map((s, i) => {
-                const city = getCity(s.cityId), on = s.cityId === to, min = Math.ceil(s.km / TRAVEL_CONFIG.kmPerMinute);
+                const city = getCity(s.cityId), on = s.cityId === to, min = Math.ceil(s.km / rate);
                 return (
                   <li key={s.cityId}>
                     <button role="radio" aria-checked={on} onClick={() => { buzz(8); setToPick(s.cityId); }}
@@ -206,7 +209,7 @@ export function Onboarding() {
             <p className="mt-1 text-ink-soft">{t("welcome.boardBody", { minutes: flightMin, city: name(getCity(to).name) })}</p>
             <div className="wideland:grid wideland:grid-cols-[3fr_2fr] wideland:items-center wideland:gap-5">
             <ArtImage eager className="rise mt-5 short:mt-3" alt={`${name(getCity(from).name)} → ${name(getCity(to).name)}`}
-              job={{ kind: "pass", input: { fromId: from, toId: to, boardedAt: Date.now(), minutesFlown: 0, kmPerMinute: TRAVEL_CONFIG.kmPerMinute, sessions: 0, timeZone } }} />
+              job={{ kind: "pass", input: { fromId: from, toId: to, boardedAt: Date.now(), minutesFlown: 0, kmPerMinute: rate, sessions: 0, timeZone } }} />
             <div className="mt-5 rounded-2xl border border-line bg-card p-4 text-sm short:mt-3">
               <p className="font-semibold">{landsFirst ? t("welcome.landsInOne", { time: t("timer.duration", { count: ceilMinutes(flightMs) }) }) : sessions === 1 ? t("welcome.oneSession", { minutes }) : t("welcome.nSessions", { minutes, n: sessions })}</p>
               <p className="mt-1 text-ink-soft">{t("welcome.awayOk")}</p>

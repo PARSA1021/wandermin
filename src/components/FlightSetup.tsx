@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { getCity } from "@/data";
-import { TRAVEL_CONFIG } from "@/config/travel";
+import { rateOf } from "@/config/travel";
 import { BREAK_MINUTES, CUSTOM_RANGE, PRESET_MINUTES, ceilMinutes, type ActivityId } from "@/features/focus/timer";
 import { livePass } from "@/features/tickets/passes";
 import { fitSessionMinutes } from "@/features/travel/next";
@@ -46,7 +46,8 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const plannedRun = valid ? plannedSessionMs(state, chosen) : null;
   const finalStop = state.plan?.stops.at(-1);
   const landing = plannedRun?.capped && finalStop ? { ms: plannedRun.ms, city: name(getCity(finalStop).name) } : null;
-  const preview = journey?.currentLeg && state.plan ? livePass(state.plan, state.ledger, timeZone, { startedAt: now, elapsedMinutes: 0, kmPerMinute: TRAVEL_CONFIG.kmPerMinute }) : null;
+  const rate = rateOf(state.settings.speedMode);
+  const preview = journey?.currentLeg && state.plan ? livePass(state.plan, state.ledger, timeZone, { startedAt: now, elapsedMinutes: 0, kmPerMinute: rate }) : null;
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-5 wideland:max-w-5xl">
@@ -72,7 +73,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
             {preview && <ArtImage eager job={{ kind: "pass", input: preview }} alt={`${name(getCity(preview.fromId).name)} → ${name(getCity(preview.toId).name)}`} />}
             {!landing && journey?.currentLeg && (
               <p className="rounded-xl bg-paper-deep/60 px-4 py-3 text-sm text-ink-soft" role="note">
-                {t("focus.flightHint", { city: name(getCity(journey.currentLeg.toId).name), km: fmt(Math.round(journey.currentLeg.remainingKm)), rate: TRAVEL_CONFIG.kmPerMinute })}
+                {t("focus.flightHint", { city: name(getCity(journey.currentLeg.toId).name), km: fmt(Math.round(journey.currentLeg.remainingKm)), rate })}
               </p>
             )}
             {landing && <p className="rounded-xl bg-paper-deep/60 px-4 py-3 text-sm text-ink-soft" role="note">{t("focus.landsHint", { city: landing.city, time: t("timer.duration", { count: ceilMinutes(landing.ms) }) })}</p>}
@@ -109,6 +110,19 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                     <input value={customActivity} maxLength={30} onChange={(e) => setCustomActivity(e.target.value)} placeholder={t("focus.customActivity")}
                       className="mt-2 min-h-11 w-full rounded-xl border border-line bg-card px-4" />
                   )}
+                </fieldset>
+                <fieldset>
+                  <legend className="mb-2 text-sm font-bold">{t("speed.label")}</legend>
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("speed.label")}>
+                    {(["express", "real"] as const).map((m) => (
+                      <button key={m} type="button" role="radio" aria-checked={state.settings.speedMode === m}
+                        onClick={() => dispatch({ type: "settings", patch: { speedMode: m } })}
+                        className={`tap rounded-xl border px-3 py-2 text-left text-xs ${state.settings.speedMode === m ? "border-ink bg-ink text-paper" : "border-line bg-card text-ink"}`}>
+                        <b className="block text-sm">{t(`speed.${m}.name`)}</b>
+                        <span className={state.settings.speedMode === m ? "text-paper/80" : "text-ink-soft"}>{t(`speed.${m}.short`)}</span>
+                      </button>
+                    ))}
+                  </div>
                 </fieldset>
                 <LockScreenOptions collapsible />
               </div>

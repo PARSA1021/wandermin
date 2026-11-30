@@ -2,7 +2,7 @@
  * App state and its pure transitions. Persisted as one JSON document (guest mode, on-device).
  * The storage adapter is separate so account sync can be added later without touching screens.
  */
-import { TRAVEL_CONFIG } from "@/config/travel";
+import { rateOf, type SpeedMode } from "@/config/travel";
 import { CITIES } from "@/data";
 import { MIN_RECORD_MS, complete, pause, resume, startSession, type ActiveSession, type ActivityId, type SessionKind } from "@/features/focus/timer";
 import { addSession, computeJourney, rerouteTo, routeRemainingKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
@@ -35,6 +35,8 @@ export interface Settings {
   windowView: boolean;
   /** Daily focus goal in minutes for streak and daily progress rewards. */
   dailyGoalMinutes: number;
+  /** Flight speed mode: "express" (50 km/min) or "real" (15 km/min). */
+  speedMode: SpeedMode;
 }
 
 export interface CancelledSession { id: string; cancelledAt: number; focusedMs: number }
@@ -66,7 +68,7 @@ export interface AppState {
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50 },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express" },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -107,8 +109,9 @@ export function flightLeftMs(state: AppState): number | undefined {
   if (!state.plan) return undefined;
   const journey = computeJourney(state.plan, state.ledger);
   const km = routeRemainingKm(state.plan, journey);
+  const rate = rateOf(state.settings.speedMode);
   // never shorter than the minimum recorded session, or a sub-minute hop (Osaka → Kyoto) could never land
-  return km > 0 ? Math.max(MIN_RECORD_MS, (km / TRAVEL_CONFIG.kmPerMinute) * 60_000) : undefined;
+  return km > 0 ? Math.max(MIN_RECORD_MS, (km / rate) * 60_000) : undefined;
 }
 
 /** The session length a start button should promise: the chosen minutes, or less if the flight lands sooner. */
@@ -159,7 +162,7 @@ export function reduce(state: AppState, action: Action): AppState {
         ...state,
         active: startSession({
           id: action.id, kind: action.kind, activity: action.activity, customActivity: action.customActivity,
-          minutes: action.minutes, kmPerMinute: TRAVEL_CONFIG.kmPerMinute, now: action.now,
+          minutes: action.minutes, kmPerMinute: rateOf(state.settings.speedMode), now: action.now,
           maxMs: (action.kind ?? "focus") === "focus" ? flightLeftMs(state) : undefined,
           note: (action.kind ?? "focus") === "focus" ? action.note : undefined,
         }),
@@ -276,7 +279,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const cabinVolume = finite(s.settings?.cabinVolume) ? Math.max(0.1, Math.min(1, s.settings.cabinVolume)) : 0.6;
   const cabinMode: CabinMode = s.settings?.cabinMode === "night" || s.settings?.cabinMode === "rain" ? s.settings.cabinMode : "jet";
   const dailyGoalMinutes = finite(s.settings?.dailyGoalMinutes) ? Math.max(10, Math.min(300, Math.round(s.settings.dailyGoalMinutes))) : 50;
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  const speedMode: SpeedMode = s.settings?.speedMode === "real" ? "real" : "express";
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

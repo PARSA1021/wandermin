@@ -98,6 +98,17 @@ export default function ProfilePage() {
             ))}
           </div>
         </Row>
+        <Row title={t("speed.label")}>
+          <div role="radiogroup" aria-label={t("speed.label")} className="flex flex-wrap gap-1.5">
+            {(["express", "real"] as const).map((m) => (
+              <button key={m} role="radio" aria-checked={s.speedMode === m} onClick={() => dispatch({ type: "settings", patch: { speedMode: m } })}
+                className={`min-h-10 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold ${s.speedMode === m ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft"}`}>
+                <span className="block">{t(`speed.${m}.name`)}</span>
+                <span className="text-[11px] font-normal opacity-80">{t(`speed.${m}.short`)}</span>
+              </button>
+            ))}
+          </div>
+        </Row>
         <Row title={t("settings.reduceMotion")}>
           <button role="switch" aria-checked={s.reduceMotion} onClick={() => dispatch({ type: "settings", patch: { reduceMotion: !s.reduceMotion } })}
             className={`min-h-11 rounded-full px-5 font-semibold ${s.reduceMotion ? "bg-ink text-paper" : "border border-line"}`}>{s.reduceMotion ? t("common.on") : t("common.off")}</button>

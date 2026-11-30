@@ -7,6 +7,7 @@ import { Onboarding } from "@/components/Onboarding";
 import { useState } from "react";
 import { PostcardViewer } from "@/components/PostcardViewer";
 import { CollectionBoard } from "@/components/CollectionBoard";
+import { HowItWorksSheet } from "@/components/HowItWorks";
 import { Passport } from "@/components/Passport";
 import { ArtImage } from "@/components/ArtImage";
 import { shareFlightSummary } from "@/components/FlightCardShare";
@@ -25,6 +26,7 @@ export default function JournalPage() {
   const [viewing, setViewing] = useState<Arrival | null>(null);
   const [view, setView] = useState<JournalView>("all");
   const [showAllPasses, setShowAllPasses] = useState(false);
+  const [showManual, setShowManual] = useState(false);
   const [sharingSummary, setSharingSummary] = useState(false);
   const now = useNow(60_000);
   if (!state.plan || !journey) return <Onboarding />;
@@ -130,11 +132,17 @@ export default function JournalPage() {
                   <p className="mt-1 text-xs text-[#f2d9a0]">{t("rewards.maxRank")}</p>
                 )}
               </div>
-              <button type="button" disabled={sharingSummary} onClick={handleShareLog}
-                className="tap flex min-h-11 items-center gap-2 rounded-xl bg-[#f4ecd8] px-4 text-sm font-bold text-[#283152] disabled:opacity-50">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
-                {t("rewards.shareSummary")}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => setShowManual(true)}
+                  className="tap flex min-h-11 items-center gap-1.5 rounded-xl border border-white/25 px-3.5 text-xs font-semibold text-[#f4ecd8]">
+                  ? {t("manual.tab.manual")}
+                </button>
+                <button type="button" disabled={sharingSummary} onClick={handleShareLog}
+                  className="tap flex min-h-11 items-center gap-2 rounded-xl bg-[#f4ecd8] px-4 text-sm font-bold text-[#283152] disabled:opacity-50">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+                  {t("rewards.shareSummary")}
+                </button>
+              </div>
             </div>
 
             <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/15">
@@ -262,6 +270,7 @@ export default function JournalPage() {
       )}
 
       <PostcardViewer arrival={viewing} timeZone={timeZone} onClose={() => setViewing(null)} />
+      <HowItWorksSheet open={showManual} onClose={() => setShowManual(false)} initialTab="manual" />
     </div>
   );
 }

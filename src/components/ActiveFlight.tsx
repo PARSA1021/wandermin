@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { getCity } from "@/data";
-import { TRAVEL_CONFIG } from "@/config/travel";
 import { ceilMinutes, elapsedMs, expectedEndAt, formatClock, isPaused, remainingMs, type ActiveSession } from "@/features/focus/timer";
 import { livePass } from "@/features/tickets/passes";
 import { localClock } from "@/features/travel/localTime";
@@ -135,7 +134,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
         <p className="calm-fade text-sm font-semibold text-ink-soft">{paused ? t("focus.paused") : label}</p>
         {pass && !paused && (
           <p className="calm-fade -mt-1 text-xs text-ink-soft">
-            {t("focus.inFlightHint", { city: name(getCity(pass.toId).name), rate: TRAVEL_CONFIG.kmPerMinute })}
+            {t("focus.inFlightHint", { city: name(getCity(pass.toId).name), rate: active.kmPerMinute })}
             <span className="mt-0.5 block tabular" data-dest-time="">
               {t("focus.localAt", { city: name(getCity(pass.toId).name), time: localClock(now, getCity(pass.toId).tz) })} · {t("companion.lands", { time: landsClock })}
             </span>

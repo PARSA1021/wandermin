@@ -435,5 +435,21 @@
       "ten-hours": { "name": "10-Hour Club", "desc": "Logged 600+ minutes of focus" },
       "around-world": { "name": "Around the World", "desc": "Flew 40,075 km or more" }
     }
+  },
+  "speed": {
+    "label": "Flight speed mode",
+    "express": { "name": "Focus Express (Default)", "short": "50 km/min · 1 hop per 25m" },
+    "real": { "name": "Real Jetliner", "short": "15 km/min · ~900 km/h cruise" }
+  },
+  "manual": {
+    "tab": { "guide": "Quick guide", "manual": "Flight rules" },
+    "speedTitle": "1. Why 1 min = 50 km? (Two speed modes)",
+    "speedBody": "Default Focus Express (50 km/min = 1,250 km in 25 min) is tuned so a single Pomodoro lands in neighbouring hubs like Seoul → Tokyo (1,149 km). For deep multi-hour sessions, switch to Real Jetliner (15 km/min, ~900 km/h) in Settings. Past logs always keep the rate they were flown at.",
+    "navTitle": "2. Real great-circle math & local time zones",
+    "navBody": "Distances follow Earth's great-circle Haversine curve. The window sky (dawn, day, dusk, night), postcard postmarks, and arrival clocks all follow each destination's real IANA time zone.",
+    "honestTitle": "3. Honest focus accounting & timestamps",
+    "honestBody": "Progress is computed from UTC start and pause timestamps rather than counting down a variable, so it stays exact even when locked or closed. Sessions under 1 minute and breaks earn 0 km, and distance stops on landing (never banked) so boarding passes and logs match 1:1. Nonstop requires completing a flight with zero pauses.",
+    "ranksTitle": "4. Pilot ranks & shame-free streaks",
+    "ranksBody": "Your pilot rank rises across 6 tiers by total km flown. Your streak stays alive through today until midnight so taking a breather never feels punishing."
   }
 }
