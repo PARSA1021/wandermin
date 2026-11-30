@@ -4,8 +4,11 @@ import { useRouter } from "next/navigation";
 import { getCity, getCountry } from "@/data";
 import { getSceneAvailable } from "@/features/art/available";
 import { legPasses } from "@/features/tickets/passes";
+import { computeJourney } from "@/features/travel/journey";
+import { computeBadges, computeFlightStats, getPilotRank } from "@/features/travel/rewards";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
+import type { MessageKey } from "@/i18n";
 import { ArtImage } from "./ArtImage";
 import { BottomSheet } from "./BottomSheet";
 import { Stamp, fmtDate } from "./Passport";
@@ -16,16 +19,15 @@ import { hoursAhead, localClock } from "@/features/travel/localTime";
 
 const fmtHours = (h: number) => (Number.isInteger(h) ? String(h) : h.toFixed(1).replace(/\.0$/, ""));
 
-/** Pixel confetti bursting from the arrival stamp: fixed directions, so it looks the same every time. */
 const CONFETTI = Array.from({ length: 14 }, (_, i) => {
   const a = (i / 14) * Math.PI * 2, r = 46 + (i % 3) * 18;
   return { dx: Math.round(Math.cos(a) * r), dy: Math.round(Math.sin(a) * r * 0.8 - 10), rot: (i * 47) % 360, color: ["#c8322a", "#f2c14e", "#2f8f6a", "#3a78c8", "#e88aa0"][i % 5]! };
 });
 
-/** The arrival celebration: stamped boarding pass, the new postcard and the country card. */
+/** The arrival celebration: stamped boarding pass, the new postcard, country stamp, and earned rewards. */
 export function ArrivalSheet() {
   const { state, journey, dispatch, timeZone } = useApp();
-  const { t, name } = useI18n();
+  const { t, name, fmt } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const cityId = state.pendingArrivals[0];
@@ -39,31 +41,41 @@ export function ArrivalSheet() {
   const firstInCountry = journey.arrivals.findIndex((a) => getCity(a.cityId).countryCode === city.countryCode) === journey.arrivals.indexOf(arrival)
     && city.countryCode !== getCity(state.plan.departureId).countryCode;
   const ack = () => dispatch({ type: "ack-arrival", cityId });
-  // last of the queued arrivals and no leg left to fly: lead straight to choosing the next city
   const routeDone = !journey.currentLeg && state.pendingArrivals.length === 1;
   const job = postcardJob(arrival, timeZone);
   const hasCard = getSceneAvailable(cityId);
+
+  // Compare rewards before and after the arriving session to highlight newly unlocked milestones
+  const prevLedger = state.ledger.filter((s) => s.id !== arrival.sessionId);
+  const prevJourney = computeJourney(state.plan, prevLedger);
+  const prevRank = getPilotRank(prevJourney.totalKm);
+  const currRank = getPilotRank(journey.totalKm);
+  const rankedUp = currRank.current.id !== prevRank.current.id;
+  const prevStats = computeFlightStats(prevLedger, prevJourney, state.plan.departureId, state.settings.dailyGoalMinutes, arrival.arrivedAt, timeZone);
+  const currStats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, arrival.arrivedAt, timeZone);
+  const prevEarned = new Set(computeBadges(prevStats, prevJourney).filter((b) => b.earned).map((b) => b.id));
+  const newBadges = computeBadges(currStats, journey).filter((b) => b.earned && !prevEarned.has(b.id));
 
   return (
     <BottomSheet open onClose={ack} labelledBy="arrival-title" initialFocus={closeRef} wide>
       <div className="px-5 pb-6 pt-2 sm:p-7 wideland:grid wideland:grid-cols-2 wideland:items-start wideland:gap-x-6 short:p-4">
         <div className="wideland:col-start-1">
-        <p className="text-xs font-black tracking-[0.25em] text-accent">{t("journey.arrived").toUpperCase()}</p>
-        <h2 id="arrival-title" className="mt-1 text-2xl font-bold sm:text-3xl">{t("arrival.title", { city: name(city.name) })}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t("arrival.reached", { minutes: Math.round(arrival.focusMinutesAtArrival) })}</p>
-        {journey.arrivals.length === 1 && <p className="mt-2 text-sm font-semibold text-ink" data-where-cards="">📮 {t("arrival.whereCards")}</p>}
-        {state.ledger.find((s) => s.id === arrival.sessionId)?.nonstop && (
-          <p className="nonstop-badge mt-2 inline-flex items-center gap-2 rounded-full border border-[#c9a13b]/60 bg-[#f6e7b8] px-3 py-1 text-xs font-bold text-[#6b5210]" data-nonstop="">
-            <span aria-hidden="true">✦</span>{t("flight.nonstop")} · <span className="font-semibold">{t("flight.nonstopBody")}</span>
-          </p>
-        )}
+          <p className="text-xs font-black tracking-[0.25em] text-accent">{t("journey.arrived").toUpperCase()}</p>
+          <h2 id="arrival-title" className="mt-1 text-2xl font-bold sm:text-3xl">{t("arrival.title", { city: name(city.name) })}</h2>
+          <p className="mt-1 text-sm text-ink-soft">{t("arrival.reached", { minutes: Math.round(arrival.focusMinutesAtArrival) })}</p>
+          {journey.arrivals.length === 1 && <p className="mt-2 text-sm font-semibold text-ink" data-where-cards="">📮 {t("arrival.whereCards")}</p>}
+          {state.ledger.find((s) => s.id === arrival.sessionId)?.nonstop && (
+            <p className="nonstop-badge mt-2 inline-flex items-center gap-2 rounded-full border border-[#c9a13b]/60 bg-[#f6e7b8] px-3 py-1 text-xs font-bold text-[#6b5210]" data-nonstop="">
+              <span aria-hidden="true">✦</span>{t("flight.nonstop")} · <span className="font-semibold">{t("flight.nonstopBody")}</span>
+            </p>
+          )}
 
-        {pass && (
-          <div className="relative mt-5 short:mt-3">
-            <ArtImage eager className="stamp-hit" job={{ kind: "pass", input: pass }} alt={`${name(getCity(pass.fromId).name)} → ${name(city.name)}`} />
-            {CONFETTI.map((c, i) => <span key={i} aria-hidden="true" className="confetti" style={{ left: "38%", top: "36%", background: c.color, ["--dx" as string]: `${c.dx}px`, ["--dy" as string]: `${c.dy}px`, ["--rot" as string]: `${c.rot}deg` }} />)}
-          </div>
-        )}
+          {pass && (
+            <div className="relative mt-5 short:mt-3">
+              <ArtImage eager className="stamp-hit" job={{ kind: "pass", input: pass }} alt={`${name(getCity(pass.fromId).name)} → ${name(city.name)}`} />
+              {CONFETTI.map((c, i) => <span key={i} aria-hidden="true" className="confetti" style={{ left: "38%", top: "36%", background: c.color, ["--dx" as string]: `${c.dx}px`, ["--dy" as string]: `${c.dy}px`, ["--rot" as string]: `${c.rot}deg` }} />)}
+            </div>
+          )}
         </div>
         {hasCard && <ArtImage eager className="deal-in mt-4 rounded-lg shadow-lg wideland:col-start-2 wideland:row-span-3 wideland:row-start-1 wideland:mt-0" job={job} alt={`${name(city.name)} postcard`} />}
 
@@ -80,6 +92,21 @@ export function ArrivalSheet() {
             </dd>
           </div>
         </dl>
+
+        {/* Reward unlock summary (rank up, new badges, daily progress) */}
+        <div className="rise-late mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-paper/70 px-4 py-3 text-xs wideland:col-start-1">
+          <span className="rounded-md bg-ink px-2 py-0.5 font-mono font-bold text-paper">{currRank.current.code}</span>
+          <span className="font-bold text-ink">
+            {rankedUp ? t("rewards.rankUp", { rank: t(`rewards.rank.${currRank.current.id}` as MessageKey) }) : t(`rewards.rank.${currRank.current.id}` as MessageKey)}
+          </span>
+          <span className="text-ink-soft tabular">· {t("rewards.dailyProgressInline", { done: fmt(Math.round(currStats.todayMinutes)), goal: fmt(currStats.dailyGoalMinutes) })}</span>
+          {newBadges.map((b) => (
+            <span key={b.id} className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-bold text-accent">
+              ★ {t(`rewards.badge.${b.id}.name` as MessageKey)}
+            </span>
+          ))}
+        </div>
+
         {routeDone && <div className="wideland:col-start-1"><NextFlights onPick={ack} navigate={(go) => setTimeout(() => afterLayersClosed(go), 0)} /></div>}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse wideland:col-start-1 short:mt-3 tiny:flex-col">

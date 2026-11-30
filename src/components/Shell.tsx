@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { formatClock, remainingMs } from "@/features/focus/timer";
+import { computeFlightStats, getPilotRank } from "@/features/travel/rewards";
 import type { MessageKey } from "@/i18n";
 import { secondPhase, useNow } from "./hooks";
 import { UndoToast } from "./UndoToast";
@@ -31,10 +32,39 @@ function SessionChip() {
   const now = useNow(1000, !!active && !active.pausedAt, secondPhase(active));
   if (!active) return null;
   return (
-    <Link href="/focus" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-paper tabular">
+    <Link href="/focus" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-paper tabular shadow-sm">
       <span className={`h-2 w-2 rounded-full ${active.pausedAt ? "bg-paper-deep" : "bg-[#7fd18f]"}`} />
       {formatClock(remainingMs(active, now))}
       <span className="sr-only">{active.pausedAt ? t("focus.paused") : t("nav.focus")}</span>
+    </Link>
+  );
+}
+
+/** Compact pilot progress card in the desktop sidebar so momentum stays visible. */
+function SidebarPilotCard() {
+  const { state, journey, timeZone } = useApp();
+  const { t } = useI18n();
+  const now = useNow(60_000, !!state.plan);
+  if (!state.plan || !journey) return null;
+  const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
+  const rank = getPilotRank(journey.totalKm);
+  return (
+    <Link href="/journal" className="hidden rounded-2xl border border-line bg-paper/70 p-3 text-xs transition-colors hover:border-ink lg:block">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-bold text-ink">{t(`rewards.rank.${rank.current.id}` as MessageKey)}</span>
+        {stats.currentStreak > 0 && (
+          <span className="rounded-full bg-accent/15 px-2 py-0.5 font-bold text-accent tabular">
+            {t("rewards.streakShort", { days: stats.currentStreak })}
+          </span>
+        )}
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-deep">
+        <div className={`h-full rounded-full transition-[width] ${stats.dailyGoalMet ? "bg-ok" : "bg-accent"}`} style={{ width: `${Math.max(4, stats.dailyProgress * 100)}%` }} />
+      </div>
+      <p className="mt-1.5 flex justify-between text-[11px] text-ink-soft tabular">
+        <span>{t("rewards.dailyGoalLabel")}</span>
+        <span>{Math.round(stats.todayMinutes)}/{stats.dailyGoalMinutes}m</span>
+      </p>
     </Link>
   );
 }
@@ -58,16 +88,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { state } = useApp();
   const { t } = useI18n();
-  // distraction-free focus screen on phones while a session runs
-  // and during first-run onboarding, which is its own full-screen flow
-  // the welcome flow (shown on the main tabs until a trip exists) hides the tabs; Profile always keeps them
   const immersive = (pathname === "/focus" && !!state.active) || (!state.plan && !pathname.startsWith("/profile"));
 
   useEffect(() => {
     document.documentElement.dataset.motion = state.settings.reduceMotion ? "reduce" : "full";
   }, [state.settings.reduceMotion]);
 
-  // light / dark / follow the device (and keep following it if it changes)
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
@@ -86,7 +112,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <TabTitle />
       <UndoToast />
       {/* tablet rail / desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-line bg-card/60 pl-[env(safe-area-inset-left)] sm:flex sm:w-[calc(5rem+env(safe-area-inset-left))] lg:w-60">
+      <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-line bg-card/60 pl-[env(safe-area-inset-left)] sm:flex sm:w-[calc(5rem+env(safe-area-inset-left))] lg:w-64">
         <div className="px-3 pb-6 pt-6 lg:px-6">
           <div className="text-center text-sm font-black tracking-[0.18em] text-ink lg:text-left lg:text-lg">
             <span className="lg:hidden">WM</span><span className="hidden lg:inline">WANDERMIN</span>
@@ -96,31 +122,42 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-2 lg:px-3">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-medium transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${isActive(n.href) ? "bg-ink text-paper" : "text-ink-soft hover:bg-paper-deep hover:text-ink"}`}>
+              className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-medium transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${isActive(n.href) ? "bg-ink text-paper" : "text-ink-soft hover:bg-paper-deep hover:text-ink"}`}>
               <Icon>{n.icon}</Icon>
               <span className="leading-tight">{t(n.key)}</span>
+              {n.href === "/focus" && state.active && !isActive("/focus") && (
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#7fd18f] lg:static lg:ml-auto" aria-hidden="true" />
+              )}
             </Link>
           ))}
         </nav>
-        <div className="hidden p-4 lg:block"><SessionChip /></div>
+        <div className="hidden flex-col gap-3 p-4 lg:flex">
+          <SessionChip />
+          <SidebarPilotCard />
+        </div>
       </aside>
 
       <div className="min-w-0 flex-1">
         {!immersive && pathname !== "/focus" && state.active && (
           <div className="sticky top-0 z-20 flex justify-end px-4 pt-3 lg:hidden"><SessionChip /></div>
         )}
-        <main key={pathname} className={`page-in mx-auto w-full max-w-5xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 sm:pt-8 sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:px-10 short:pt-3 ${immersive ? "pb-8" : "pb-28 sm:pb-10"}`}>{children}</main>
+        <main key={pathname} className={`page-in mx-auto w-full max-w-5xl xl:max-w-6xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 sm:pt-8 sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:px-10 short:pt-3 ${immersive ? "pb-8" : "pb-28 sm:pb-10"}`}>{children}</main>
       </div>
 
       {/* phone bottom tabs */}
       {!immersive && (
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden">
           <ul className="grid grid-cols-5">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} aria-current={isActive(n.href) ? "page" : undefined} onClick={() => { if (!isActive(n.href)) buzz(8); }}
-                  className={`tap flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${isActive(n.href) ? "text-accent" : "text-ink-soft"}`}>
-                  <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive(n.href) ? "bg-accent/15" : ""}`}><Icon>{n.icon}</Icon></span>
+                  className={`tap relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${isActive(n.href) ? "text-accent" : "text-ink-soft"}`}>
+                  <span className={`relative grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive(n.href) ? "bg-accent/15" : ""}`}>
+                    <Icon>{n.icon}</Icon>
+                    {n.href === "/focus" && state.active && (
+                      <span className="absolute right-2.5 top-1 h-2 w-2 rounded-full bg-ok ring-2 ring-card" aria-hidden="true" />
+                    )}
+                  </span>
                   <span className={`max-w-full truncate px-1 ${isActive(n.href) ? "font-bold" : ""}`}>{t(n.key)}</span>
                 </Link>
               </li>

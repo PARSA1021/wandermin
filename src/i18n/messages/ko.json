@@ -138,7 +138,12 @@
     "setupDone": "접기",
     "calmHint": "화면을 탭하면 버튼이 다시 보여요",
     "untilLanding": "{city} 도착까지",
-    "localAt": "{city} 현지 시각 {time}"
+    "localAt": "{city} 현지 시각 {time}",
+    "cabinToggleAria": "기내 백색소음 켜기 또는 끄기",
+    "cabinOn": "기내 소음 켜짐",
+    "cabinOff": "기내 소음 꺼짐",
+    "cabinAudioLabel": "비행기 기내 소음",
+    "lightsOff": "소등 모드"
   },
   "arrival": {
     "title": "{city}에 오신 걸 환영해요!",
@@ -238,7 +243,8 @@
     "arrivedBody": "새 엽서가 기다리고 있어요.",
     "doneTitle": "세션 완료",
     "doneBody": "집중 {minutes}분을 비행했어요.",
-    "lockTitle": "잠금 화면에 비행 보기"
+    "lockTitle": "잠금 화면에 비행 보기",
+    "volume": "소리 크기"
   },
   "theme": {
     "system": "기기 설정",
@@ -365,5 +371,45 @@
     "available": "새 버전이 있어요",
     "offline": "인터넷에 연결되면 확인할 수 있어요",
     "hint": "업데이트해도 여행 기록과 진행 중인 비행은 그대로예요."
+  },
+  "rewards": {
+    "dailyGoalLabel": "오늘의 비행 목표",
+    "dailyGoalDone": "오늘의 목표 달성!",
+    "dailyGoalShort": "목표 {min}분",
+    "dailyProgressInline": "오늘 {done}/{goal}분",
+    "minUnit": "분",
+    "streakLabel": "연속 비행",
+    "bestStreak": "최고 연속",
+    "streakShort": "{days}일 연속",
+    "streakDays": "{days}일",
+    "earthLaps": "지구 일주",
+    "viewBadges": "배지 보기",
+    "badgesTitle": "비행 기념 배지",
+    "nextRank": "다음 등급 [{rank}]까지 {km}km",
+    "maxRank": "최고 등급에 도달했어요!",
+    "rankUp": "승급! {rank}",
+    "shareSummary": "비행 기록 공유",
+    "shareSummaryText": "WANDERMIN에서 {rank} 등급 · {km}km 비행 · {cities}개 도시 여행 ✈️",
+    "rhythmTitle": "최근 4주 비행 리듬",
+    "rhythmHint": "하루 쉬어도 연속 기록이 바로 사라지지 않아요. 오늘 비행하면 이어집니다.",
+    "rank": {
+      "cadet": "수습 조종사",
+      "officer": "부기장",
+      "captain": "기장",
+      "senior": "선임 기장",
+      "globe": "세계 일주 파일럿",
+      "legend": "성층권 레전드"
+    },
+    "badge": {
+      "first-flight": { "name": "첫 이륙", "desc": "첫 집중 비행을 완료했어요" },
+      "first-postcard": { "name": "첫 엽서", "desc": "첫 도시에 도착해 엽서를 받았어요" },
+      "nonstop-ace": { "name": "논스톱 에이스", "desc": "멈춤 없이 논스톱 비행 3회 완료" },
+      "streak-3": { "name": "3일 연속 비행", "desc": "3일 연속으로 집중 비행을 했어요" },
+      "border-crosser": { "name": "국경 넘기", "desc": "서로 다른 5개 나라 도장 획득" },
+      "explorer-3": { "name": "대륙 탐험가", "desc": "3개 이상의 대륙에 도착했어요" },
+      "streak-7": { "name": "7일 파일럿", "desc": "일주일 연속 비행 달성" },
+      "ten-hours": { "name": "10시간 클럽", "desc": "누적 집중 600분을 달성했어요" },
+      "around-world": { "name": "지구 한 바퀴", "desc": "누적 40,075km 이상 비행" }
+    }
   }
 }

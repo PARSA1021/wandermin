@@ -138,7 +138,12 @@
     "setupDone": "閉じる",
     "calmHint": "タップで操作ボタンを表示",
     "untilLanding": "{city}到着まで",
-    "localAt": "{city}の現地時刻 {time}"
+    "localAt": "{city}の現地時刻 {time}",
+    "cabinToggleAria": "機内環境音のオン・オフ",
+    "cabinOn": "機内音オン",
+    "cabinOff": "機内音オフ",
+    "cabinAudioLabel": "飛行機の機内環境音",
+    "lightsOff": "消灯モード"
   },
   "arrival": {
     "title": "{city}へようこそ！",
@@ -238,7 +243,8 @@
     "arrivedBody": "新しいポストカードが届きました。",
     "doneTitle": "セッション完了",
     "doneBody": "集中{minutes}分を飛行しました。",
-    "lockTitle": "ロック画面にフライトを表示"
+    "lockTitle": "ロック画面にフライトを表示",
+    "volume": "音量"
   },
   "theme": {
     "system": "端末に合わせる",
@@ -365,5 +371,45 @@
     "available": "新しいバージョンがあります",
     "offline": "インターネットに接続すると確認できます",
     "hint": "更新しても旅の記録と進行中のフライトはそのままです。"
+  },
+  "rewards": {
+    "dailyGoalLabel": "今日のフライト目標",
+    "dailyGoalDone": "今日の目標を達成！",
+    "dailyGoalShort": "目標 {min}分",
+    "dailyProgressInline": "今日 {done}/{goal}分",
+    "minUnit": "分",
+    "streakLabel": "連続フライト",
+    "bestStreak": "最長記録",
+    "streakShort": "{days}日連続",
+    "streakDays": "{days}日",
+    "earthLaps": "地球周回数",
+    "viewBadges": "バッジ",
+    "badgesTitle": "フライト記念バッジ",
+    "nextRank": "次のランク[{rank}]まであと{km}km",
+    "maxRank": "最高ランクに到達しました！",
+    "rankUp": "昇格！{rank}",
+    "shareSummary": "飛行記録を共有",
+    "shareSummaryText": "WANDERMINで{rank}ランク · {km}km飛行 · {cities}都市を旅しました ✈️",
+    "rhythmTitle": "直近28日のフライトリズム",
+    "rhythmHint": "休む日があってもマイルは消えません。今日飛ぶと記録がつながります。",
+    "rank": {
+      "cadet": "訓練生パイロット",
+      "officer": "副操縦士",
+      "captain": "機長",
+      "senior": "シニア機長",
+      "globe": "世界一周パイロット",
+      "legend": "成層圏レジェンド"
+    },
+    "badge": {
+      "first-flight": { "name": "初離陸", "desc": "最初の集中フライトを完了しました" },
+      "first-postcard": { "name": "初ポストカード", "desc": "最初の都市に到着しました" },
+      "nonstop-ace": { "name": "ノンストップエース", "desc": "一時停止なしで3回フライト完了" },
+      "streak-3": { "name": "3日連続フライト", "desc": "3日連続で集中フライトを達成" },
+      "border-crosser": { "name": "国境越え", "desc": "5か国のパスポートスタンプ獲得" },
+      "explorer-3": { "name": "大陸エクスプローラー", "desc": "3つ以上の地域に到着しました" },
+      "streak-7": { "name": "7日パイロット", "desc": "7日連続でフライトを達成" },
+      "ten-hours": { "name": "10時間クラブ", "desc": "累計600分の集中を達成しました" },
+      "around-world": { "name": "世界一周", "desc": "累計40,075km以上を飛行" }
+    }
   }
 }

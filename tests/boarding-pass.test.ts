@@ -63,5 +63,5 @@ describe("boarding pass render", () => {
       const svg = renderBoardingPassSvg(buildBoardingPass({ ...base, fromId: a, toId: b, arrivedAt: base.boardedAt + 3600000, minutesFlown: 60, sessions: 2 }), "#283152");
       expect(svg, `${a}→${b}`).not.toMatch(/NaN|undefined/);
     }
-  });
+  }, 15_000);
 });

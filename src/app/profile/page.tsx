@@ -88,6 +88,16 @@ export default function ProfilePage() {
             {PRESET_MINUTES.map((m) => <option key={m} value={m}>{t("timer.duration", { count: m })}</option>)}
           </select>
         </Row>
+        <Row title={t("rewards.dailyGoalLabel")}>
+          <div role="radiogroup" aria-label={t("rewards.dailyGoalLabel")} className="flex flex-wrap gap-1.5">
+            {([25, 50, 75, 100, 120] as const).map((g) => (
+              <button key={g} role="radio" aria-checked={s.dailyGoalMinutes === g} onClick={() => dispatch({ type: "settings", patch: { dailyGoalMinutes: g } })}
+                className={`min-h-10 rounded-full border px-3 text-xs font-semibold tabular ${s.dailyGoalMinutes === g ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft"}`}>
+                {t("timer.duration", { count: g })}
+              </button>
+            ))}
+          </div>
+        </Row>
         <Row title={t("settings.reduceMotion")}>
           <button role="switch" aria-checked={s.reduceMotion} onClick={() => dispatch({ type: "settings", patch: { reduceMotion: !s.reduceMotion } })}
             className={`min-h-11 rounded-full px-5 font-semibold ${s.reduceMotion ? "bg-ink text-paper" : "border border-line"}`}>{s.reduceMotion ? t("common.on") : t("common.off")}</button>

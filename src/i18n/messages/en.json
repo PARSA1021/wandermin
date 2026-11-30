@@ -138,7 +138,12 @@
     "setupDone": "Done",
     "calmHint": "Tap to show the controls",
     "untilLanding": "until {city}",
-    "localAt": "{time} local time in {city}"
+    "localAt": "{time} local time in {city}",
+    "cabinToggleAria": "Toggle cabin ambient sound",
+    "cabinOn": "Cabin sound on",
+    "cabinOff": "Cabin sound off",
+    "cabinAudioLabel": "Airplane cabin sound",
+    "lightsOff": "Lights off"
   },
   "arrival": {
     "title": "Welcome to {city}!",
@@ -238,7 +243,8 @@
     "arrivedBody": "A new postcard is waiting for you.",
     "doneTitle": "Session complete",
     "doneBody": "{minutes} focus minutes flown.",
-    "lockTitle": "Show the flight on the lock screen"
+    "lockTitle": "Show the flight on the lock screen",
+    "volume": "Volume"
   },
   "theme": {
     "system": "Match device",
@@ -365,5 +371,45 @@
     "available": "A new version is available",
     "offline": "Connect to the internet to check",
     "hint": "Updating keeps your travel record and any flight in progress."
+  },
+  "rewards": {
+    "dailyGoalLabel": "Today's flight goal",
+    "dailyGoalDone": "Daily goal complete!",
+    "dailyGoalShort": "Goal {min} min",
+    "dailyProgressInline": "Today {done}/{goal} min",
+    "minUnit": "min",
+    "streakLabel": "Flight streak",
+    "bestStreak": "Best streak",
+    "streakShort": "{days}d streak",
+    "streakDays": "{days} days",
+    "earthLaps": "Earth laps",
+    "viewBadges": "Badges",
+    "badgesTitle": "Flight badges",
+    "nextRank": "{km} km to {rank}",
+    "maxRank": "Highest pilot rank reached!",
+    "rankUp": "Promoted to {rank}!",
+    "shareSummary": "Share flight log",
+    "shareSummaryText": "{rank} on WANDERMIN · {km} km flown · {cities} cities visited ✈️",
+    "rhythmTitle": "28-day flight rhythm",
+    "rhythmHint": "Missed days never erase past miles. Fly today to keep your streak alive.",
+    "rank": {
+      "cadet": "Cadet Pilot",
+      "officer": "First Officer",
+      "captain": "Captain",
+      "senior": "Senior Captain",
+      "globe": "Globe Trotter",
+      "legend": "Stratosphere Legend"
+    },
+    "badge": {
+      "first-flight": { "name": "First Takeoff", "desc": "Completed your first focus flight" },
+      "first-postcard": { "name": "First Postcard", "desc": "Landed in your first city" },
+      "nonstop-ace": { "name": "Nonstop Ace", "desc": "3 flights completed without pausing" },
+      "streak-3": { "name": "3-Day Flyer", "desc": "Flew 3 days in a row" },
+      "border-crosser": { "name": "Border Crosser", "desc": "Collected stamps from 5 countries" },
+      "explorer-3": { "name": "Continent Hopper", "desc": "Landed in 3 or more world regions" },
+      "streak-7": { "name": "7-Day Pilot", "desc": "Flew 7 days in a row" },
+      "ten-hours": { "name": "10-Hour Club", "desc": "Logged 600+ minutes of focus" },
+      "around-world": { "name": "Around the World", "desc": "Flew 40,075 km or more" }
+    }
   }
 }

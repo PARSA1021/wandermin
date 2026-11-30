@@ -92,6 +92,11 @@ html[data-motion="reduce"] :is(.rise, .rise-late, .sheet-panel, .sheet-backdrop,
 @media (min-width: 1920px) and (min-height: 1000px) { html { font-size: 112.5%; } }
 @media (min-width: 2400px) and (min-height: 1300px) { html { font-size: 125%; } }
 
+/* badge & reward accents */
+.badge-earned { background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 12%, var(--color-card)), var(--color-card)); border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line)); }
+.pilot-card { background: linear-gradient(135deg, #283152 0%, #1d2540 100%); color: #f4ecd8; }
+html[data-theme="dark"] .pilot-card { background: linear-gradient(135deg, #232a44 0%, #161b2e 100%); border-color: #3f4868; }
+
 /* collection board: places not visited yet show as faded, sepia ghosts of their postcard */
 .ghost-card { background: var(--color-paper-deep); position: relative; }
 /* hide the card's text strip: an unvisited city has no arrival date or route yet */

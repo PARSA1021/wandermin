@@ -18,6 +18,8 @@ export interface Settings {
   wakeLock: boolean;
   /** Opt-in in-flight cabin sound; also puts the flight on the lock screen via Media Session. */
   cabinSound: boolean;
+  /** Cabin ambient audio volume (0..1). */
+  cabinVolume: number;
   /** Opt-in lock-screen notification with the landing time. */
   lockNotice: boolean;
   installDismissed: boolean;
@@ -27,6 +29,8 @@ export interface Settings {
   showLockOptions: boolean;
   /** Show the view from the plane window inside the timer ring (off = classic timer). */
   windowView: boolean;
+  /** Daily focus goal in minutes for streak and daily progress rewards. */
+  dailyGoalMinutes: number;
 }
 
 export interface CancelledSession { id: string; cancelledAt: number; focusedMs: number }
@@ -58,7 +62,7 @@ export interface AppState {
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", wakeLock: false, cabinSound: false, lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", wakeLock: false, cabinSound: false, cabinVolume: 0.6, lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50 },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -265,7 +269,9 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const active = a && finite(a.startedAt) && finite(a.plannedMs) && finite(a.pausedTotalMs) && finite(a.kmPerMinute) ? a : null;
   if (a && !active) lost = true;
   const pendingArrivals = Array.isArray(s.pendingArrivals) ? s.pendingArrivals.filter((id) => KNOWN_CITIES.has(id)) : [];
-  return { state: { ...s, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  const cabinVolume = finite(s.settings?.cabinVolume) ? Math.max(0.1, Math.min(1, s.settings.cabinVolume)) : 0.6;
+  const dailyGoalMinutes = finite(s.settings?.dailyGoalMinutes) ? Math.max(10, Math.min(300, Math.round(s.settings.dailyGoalMinutes))) : 50;
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, dailyGoalMinutes }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

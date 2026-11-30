@@ -31,7 +31,7 @@ export function LockScreenOptions({ collapsible = false }: { collapsible?: boole
   const toggleCabin = () => {
     const next = !s.cabinSound;
     dispatch({ type: "settings", patch: { cabinSound: next } });
-    if (next && state.active && !state.active.pausedAt) cabin.start(); // must start inside the tap on iOS
+    if (next && state.active && !state.active.pausedAt) cabin.start(s.cabinVolume); // must start inside the tap on iOS
     if (!next) cabin.stop();
   };
 
@@ -47,6 +47,15 @@ export function LockScreenOptions({ collapsible = false }: { collapsible?: boole
   const body = (
     <>
       <Switch on={s.cabinSound} label={t("companion.cabin")} hint={t("companion.cabinHint")} onChange={toggleCabin} />
+      {s.cabinSound && (
+        <div className="flex items-center gap-3 pb-3">
+          <label htmlFor="cabin-volume" className="text-xs font-semibold text-ink-soft">{t("companion.volume")}</label>
+          <input id="cabin-volume" type="range" min={10} max={100} step={5} value={Math.round(s.cabinVolume * 100)}
+            onChange={(e) => { const v = Number(e.target.value) / 100; cabin.setVolume(v); dispatch({ type: "settings", patch: { cabinVolume: v } }); }}
+            className="h-2 flex-1 cursor-pointer accent-[var(--color-accent)]" />
+          <span className="w-10 text-right text-xs font-semibold text-ink-soft tabular">{Math.round(s.cabinVolume * 100)}%</span>
+        </div>
+      )}
       <div className="border-t border-line" />
       <Switch on={s.lockNotice} label={t("companion.notify")} hint={t("companion.notifyHint")} onChange={toggleNotice} note={note} />
     </>
