@@ -159,7 +159,11 @@
       "jet": "기내 소음",
       "night": "야간 비행",
       "rain": "창가 빗소리"
-    }
+    },
+    "exactLandChip": "도착 · {time}",
+    "cappedNote": "{chosen}분을 골랐지만 {city}까지 {actual}분 남아서 도착 시 자동 착륙해요.",
+    "exactNote": "이번 {actual}분 비행으로 {km}km를 날아 {city}에 도착해요.",
+    "partialNote": "이번 {actual}분 비행으로 {km}km 날아가요 (현재 구간 {pct}% 완료)."
   },
   "arrival": {
     "title": "{city}에 오신 걸 환영해요!",
@@ -225,7 +229,8 @@
     "unreadableTitle": "읽지 못한 이전 기록이 있어요",
     "unreadableBody": "원본을 파일로 저장해 두면 나중에 복구를 도와드릴 수 있어요.",
     "unreadableSave": "원본 파일로 저장",
-    "unreadableForget": "보관한 원본 지우기"
+    "unreadableForget": "보관한 원본 지우기",
+    "flightPreview": "현재 설정 기준: 기본 1회({minutes}분) = {km}km 비행 · 하루 목표({goal}분) = 약 {sessions}회 비행"
   },
   "common": {
     "confirm": "확인",

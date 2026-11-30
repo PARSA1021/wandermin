@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { afterLayersClosed } from "@/components/backStack";
 import { getCity } from "@/data";
+import { rateOf } from "@/config/travel";
 import { PRESET_MINUTES } from "@/features/focus/timer";
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from "@/i18n";
 import { RECOVERED_KEY, useApp } from "@/store/AppProvider";
@@ -20,8 +21,11 @@ function Row({ title, children }: { title: string; children: React.ReactNode }) 
 
 export default function ProfilePage() {
   const { state, dispatch } = useApp();
-  const { t, name } = useI18n();
+  const { t, name, fmt } = useI18n();
   const s = state.settings;
+  const rate = rateOf(s.speedMode);
+  const sessionKm = s.defaultMinutes * rate;
+  const dailySessions = Math.max(1, Math.round((s.dailyGoalMinutes / s.defaultMinutes) * 10) / 10);
   const [confirmReset, setConfirmReset] = useState(false);
   const router = useRouter();
   /** Start over: clear the trip and take the user straight to the welcome screen to plan a new one. */
@@ -109,6 +113,9 @@ export default function ProfilePage() {
             ))}
           </div>
         </Row>
+        <div className="mb-3 rounded-2xl border border-line bg-paper px-4 py-3 text-xs text-ink-soft tabular">
+          {t("profile.flightPreview", { minutes: s.defaultMinutes, km: fmt(sessionKm), goal: s.dailyGoalMinutes, sessions: dailySessions })}
+        </div>
         <Row title={t("settings.reduceMotion")}>
           <button role="switch" aria-checked={s.reduceMotion} onClick={() => dispatch({ type: "settings", patch: { reduceMotion: !s.reduceMotion } })}
             className={`min-h-11 rounded-full px-5 font-semibold ${s.reduceMotion ? "bg-ink text-paper" : "border border-line"}`}>{s.reduceMotion ? t("common.on") : t("common.off")}</button>

@@ -159,7 +159,11 @@
       "jet": "機内音",
       "night": "夜間飛行",
       "rain": "窓の雨音"
-    }
+    },
+    "exactLandChip": "到着 · {time}",
+    "cappedNote": "{chosen}分を選びましたが、{city}まで残り{actual}分のため着陸と同時に終了します。",
+    "exactNote": "この{actual}分のフライトで{km}km進み、{city}に到着します。",
+    "partialNote": "この{actual}分のフライトで{km}km進みます（この区間の{pct}%）。"
   },
   "arrival": {
     "title": "{city}へようこそ！",
@@ -225,7 +229,8 @@
     "unreadableTitle": "読み込めなかった以前の記録があります",
     "unreadableBody": "元データをファイルに保存しておけば、後で復元を手伝えます。",
     "unreadableSave": "元データを保存",
-    "unreadableForget": "保管データを削除"
+    "unreadableForget": "保管データを削除",
+    "flightPreview": "現在の設定：基本1回（{minutes}分）＝ {km}km 飛行 · 1日の目標（{goal}分）＝ 約{sessions}回"
   },
   "common": {
     "confirm": "確認",
