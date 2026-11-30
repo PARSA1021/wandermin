@@ -143,7 +143,19 @@
     "cabinOn": "機内音オン",
     "cabinOff": "機内音オフ",
     "cabinAudioLabel": "飛行機の機内環境音",
-    "lightsOff": "消灯モード"
+    "lightsOff": "消灯モード",
+    "seatbeltOn": "シートベルト着用",
+    "phase": {
+      "hold": "HOLD · 一時停止",
+      "climb": "CLIMB · 上昇中",
+      "cruise": "CRUISE · 巡航中",
+      "approach": "APPROACH · 着陸進入"
+    },
+    "sound": {
+      "jet": "機内音",
+      "night": "夜間飛行",
+      "rain": "窓の雨音"
+    }
   },
   "arrival": {
     "title": "{city}へようこそ！",
@@ -159,7 +171,8 @@
     "ahead": "あなたより{hours}時間進んでいる",
     "behind": "あなたより{hours}時間遅れている",
     "otherPlaces": "ほかの場所を選ぶ",
-    "nextFlights": "次のフライト・タップですぐ出発"
+    "nextFlights": "次のフライト・タップですぐ出発",
+    "connectingHint": "予定より{leftover}分早く着陸しました。下の乗り継ぎ便をタップしてそのまま集中を続けられます！"
   },
   "journal": {
     "totalFocus": "累計集中",
@@ -173,7 +186,13 @@
     "week": "今週",
     "hours": "{hours}時間{minutes}分",
     "minutesShort": "{minutes}分",
-    "subtitle": "到着した都市ごとにポストカードと搭乗券がここに集まります。"
+    "subtitle": "到着した都市ごとにポストカードと搭乗券がここに集まります。",
+    "viewAll": "すべて",
+    "viewPostcards": "はがき 50",
+    "viewPassport": "パスポート・バッジ",
+    "viewLog": "記録・搭乗券",
+    "showMorePasses": "過去の搭乗券をあと{n}枚見る",
+    "showLessPasses": "最近の搭乗券だけ表示"
   },
   "journey": {
     "title": "あなたのルート",
@@ -256,7 +275,9 @@
     "world": "世界全体",
     "you": "現在地",
     "credit": "海岸線：Natural Earth（パブリックドメイン）",
-    "label": "ルートを表示した世界地図"
+    "label": "ルートを表示した世界地図",
+    "tapHint": "地図上の都市をタップするとルートと飛行時間を確認できます",
+    "setRoute": "ルートだけ変更"
   },
   "welcome": {
     "lead": "集中している間、実在の都市のあいだを飛びます。到着するたびにポストカードが届きます。",
@@ -360,7 +381,8 @@
   },
   "notice": {
     "recovered": "保存データの一部を読み込めませんでした。元のデータは消さずに保管してあります。",
-    "recoveredCta": "元データを確認"
+    "recoveredCta": "元データを確認",
+    "storageFull": "端末の空き容量が不足し、新しい記録が保存できない場合があります。バックアップを保存してください。"
   },
   "about": {
     "title": "アプリ情報",
@@ -383,6 +405,8 @@
     "streakShort": "{days}日連続",
     "streakDays": "{days}日",
     "earthLaps": "地球周回数",
+    "longestFlight": "最長フライト",
+    "nightFlights": "夜間飛行",
     "viewBadges": "バッジ",
     "badgesTitle": "フライト記念バッジ",
     "nextRank": "次のランク[{rank}]まであと{km}km",

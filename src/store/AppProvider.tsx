@@ -12,6 +12,7 @@ interface Ctx {
   journey: Journey | null;
   dispatch: (a: Action) => void;
   timeZone: string;
+  storageWarning: boolean;
 }
 
 const AppContext = createContext<Ctx | null>(null);
@@ -30,8 +31,8 @@ function load(): AppState {
     return initialState();
   }
 }
-function save(s: AppState) {
-  try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode / quota: keep running in memory */ }
+function save(s: AppState): boolean {
+  try { window.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; }
 }
 
 /**
@@ -40,6 +41,7 @@ function save(s: AppState) {
  */
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState | null>(null);
+  const [storageWarning, setStorageWarning] = useState(false);
   const ref = useRef<AppState | null>(null);
 
   const dispatch = useCallback((a: Action) => {
@@ -47,14 +49,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const next = reduce(current, a);
     if (next === current) return;
     ref.current = next;
-    save(next);
+    setStorageWarning(!save(next));
     setState(next);
   }, []);
 
   useEffect(() => {
     const s = reduce(load(), { type: "reconcile", now: Date.now() });
     ref.current = s;
-    save(s);
+    setStorageWarning(!save(s));
     setState(s);
     try { navigator.storage?.persist?.(); } catch { /* best effort */ }
     const onStorage = (e: StorageEvent) => {
@@ -78,7 +80,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", []);
 
   if (!state) return <AppSkeleton />;
-  return <AppContext.Provider value={{ state, journey, dispatch, timeZone }}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={{ state, journey, dispatch, timeZone, storageWarning }}>{children}</AppContext.Provider>;
 }
 
 export function useApp(): Ctx {

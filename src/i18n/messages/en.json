@@ -143,7 +143,19 @@
     "cabinOn": "Cabin sound on",
     "cabinOff": "Cabin sound off",
     "cabinAudioLabel": "Airplane cabin sound",
-    "lightsOff": "Lights off"
+    "lightsOff": "Lights off",
+    "seatbeltOn": "Seatbelt sign",
+    "phase": {
+      "hold": "HOLD · Paused",
+      "climb": "CLIMB · Ascending",
+      "cruise": "CRUISE · In flight",
+      "approach": "APPROACH · Descending"
+    },
+    "sound": {
+      "jet": "Cabin hum",
+      "night": "Night flight",
+      "rain": "Cockpit rain"
+    }
   },
   "arrival": {
     "title": "Welcome to {city}!",
@@ -159,7 +171,8 @@
     "ahead": "{hours} h ahead of you",
     "behind": "{hours} h behind you",
     "otherPlaces": "Somewhere else",
-    "nextFlights": "Next flights · tap to take off"
+    "nextFlights": "Next flights · tap to take off",
+    "connectingHint": "You landed {leftover} min early — tap a connecting flight below to keep your focus flowing!"
   },
   "journal": {
     "totalFocus": "Total focus",
@@ -173,7 +186,13 @@
     "week": "This week",
     "hours": "{hours} h {minutes} min",
     "minutesShort": "{minutes} min",
-    "subtitle": "Every city you reach leaves a postcard and a boarding pass here."
+    "subtitle": "Every city you reach leaves a postcard and a boarding pass here.",
+    "viewAll": "All",
+    "viewPostcards": "Postcards 50",
+    "viewPassport": "Passport & badges",
+    "viewLog": "Logbook & passes",
+    "showMorePasses": "Show {n} older boarding passes",
+    "showLessPasses": "Show recent passes only"
   },
   "journey": {
     "title": "Your route",
@@ -256,7 +275,9 @@
     "world": "Whole world",
     "you": "You are here",
     "credit": "Coastlines: Natural Earth (public domain)",
-    "label": "World map showing your route"
+    "label": "World map showing your route",
+    "tapHint": "Tap any city dot on the map to preview its route and flight time",
+    "setRoute": "Set route only"
   },
   "welcome": {
     "lead": "Focus, and you fly between real cities. Every arrival leaves you a postcard.",
@@ -360,7 +381,8 @@
   },
   "notice": {
     "recovered": "Part of your saved data couldn't be read. The original was kept aside, untouched.",
-    "recoveredCta": "See the original"
+    "recoveredCta": "See the original",
+    "storageFull": "Device storage is full, so new flights may not save. Export a backup file to keep your log safe."
   },
   "about": {
     "title": "About this app",
@@ -383,6 +405,8 @@
     "streakShort": "{days}d streak",
     "streakDays": "{days} days",
     "earthLaps": "Earth laps",
+    "longestFlight": "Longest flight",
+    "nightFlights": "Night flights",
     "viewBadges": "Badges",
     "badgesTitle": "Flight badges",
     "nextRank": "{km} km to {rank}",

@@ -72,7 +72,14 @@ export function artUrl(job: ArtJob): Promise<string> {
   })();
   memory.set(key, p);
   p.catch(() => memory.delete(key));
-  if (memory.size > 150) memory.delete(memory.keys().next().value!);
+  if (memory.size > 150) {
+    const oldestKey = memory.keys().next().value;
+    if (oldestKey) {
+      const oldestPromise = memory.get(oldestKey);
+      memory.delete(oldestKey);
+      oldestPromise?.then((u) => { if (u.startsWith("blob:")) URL.revokeObjectURL(u); }).catch(() => {});
+    }
+  }
   return p;
 }
 

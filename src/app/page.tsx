@@ -74,7 +74,6 @@ export default function HomePage() {
       </header>
       <Notice />
       <NoteReview />
-      <InstallCard dismissible />
 
       {leg ? (
         <section className="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
@@ -146,6 +145,7 @@ export default function HomePage() {
       )}
 
       <FirstTrip />
+      <InstallCard dismissible />
 
       {state.ledger.length > 0 && (
         <section aria-label={t("home.statsLabel")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">

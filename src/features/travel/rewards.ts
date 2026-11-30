@@ -74,6 +74,8 @@ export interface FlightStats {
   bestStreak: number;
   totalSessions: number;
   nonstopCount: number;
+  longestSessionMin: number;
+  nightFlights: number;
   uniqueCities: number;
   uniqueCountries: number;
   uniqueRegions: number;
@@ -90,11 +92,19 @@ export function computeFlightStats(
 ): FlightStats {
   const byDay = new Map<string, number>();
   let nonstopCount = 0;
+  let longestSessionMin = 0;
+  let nightFlights = 0;
 
   for (const s of ledger) {
     const key = localDayKey(s.completedAt, timeZone);
-    byDay.set(key, (byDay.get(key) ?? 0) + s.focusedMs / 60_000);
+    const min = s.focusedMs / 60_000;
+    byDay.set(key, (byDay.get(key) ?? 0) + min);
     if (s.nonstop) nonstopCount++;
+    if (min > longestSessionMin) longestSessionMin = min;
+    try {
+      const hr = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date(s.completedAt)));
+      if (hr >= 20 || hr < 5) nightFlights++;
+    } catch { /* ignore */ }
   }
 
   const todayKey = localDayKey(now, timeZone);
@@ -150,6 +160,8 @@ export function computeFlightStats(
     bestStreak,
     totalSessions: ledger.length,
     nonstopCount,
+    longestSessionMin: Math.round(longestSessionMin),
+    nightFlights,
     uniqueCities: cities.size,
     uniqueCountries: countries.size,
     uniqueRegions: regions.size,

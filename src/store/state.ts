@@ -10,6 +10,8 @@ import type { Locale } from "@/i18n/config";
 
 export const STATE_VERSION = 1;
 
+export type CabinMode = "jet" | "night" | "rain";
+
 export interface Settings {
   locale: Locale | null; // null = follow the browser
   reduceMotion: boolean;
@@ -20,6 +22,8 @@ export interface Settings {
   cabinSound: boolean;
   /** Cabin ambient audio volume (0..1). */
   cabinVolume: number;
+  /** Cabin soundscape channel. */
+  cabinMode: CabinMode;
   /** Opt-in lock-screen notification with the landing time. */
   lockNotice: boolean;
   installDismissed: boolean;
@@ -62,7 +66,7 @@ export interface AppState {
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", wakeLock: false, cabinSound: false, cabinVolume: 0.6, lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50 },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50 },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -270,8 +274,9 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   if (a && !active) lost = true;
   const pendingArrivals = Array.isArray(s.pendingArrivals) ? s.pendingArrivals.filter((id) => KNOWN_CITIES.has(id)) : [];
   const cabinVolume = finite(s.settings?.cabinVolume) ? Math.max(0.1, Math.min(1, s.settings.cabinVolume)) : 0.6;
+  const cabinMode: CabinMode = s.settings?.cabinMode === "night" || s.settings?.cabinMode === "rain" ? s.settings.cabinMode : "jet";
   const dailyGoalMinutes = finite(s.settings?.dailyGoalMinutes) ? Math.max(10, Math.min(300, Math.round(s.settings.dailyGoalMinutes))) : 50;
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, dailyGoalMinutes }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

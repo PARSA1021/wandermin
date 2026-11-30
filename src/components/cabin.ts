@@ -8,11 +8,12 @@
  * 2. Here, the decoded cabin buffer has edge silence trimmed and its tail crossfaded into its head
  *    using an equal-power cosine/sine curve, then loops sample-accurately in AudioBufferSourceNode
  *    (0 ms gap, zero clicks).
- * 3. While decoding (or if offline without cache), a warm procedural cabin-hum buffer starts
- *    instantly so playback begins with zero delay and crossfades into the full cabin recording.
+ * 3. Supports 3 gapless channels: "jet" (cabin recording + fallback), "night" (deep red-eye hum),
+ *    and "rain" (soft rain on cockpit canopy).
  * 4. A separate 4-second all-zero silent WAV <audio> element anchors OS Media Session lock-screen
  *    controls and screen-off `timeupdate` events without adding any gap or audible artifact.
  */
+import type { CabinMode } from "@/store/state";
 
 let anchor: HTMLAudioElement | null = null;
 let chime: HTMLAudioElement | null = null;
@@ -23,11 +24,12 @@ let masterGain: GainNode | null = null;
 let activeSource: AudioBufferSourceNode | null = null;
 let activeGain: GainNode | null = null;
 let decodedLoop: AudioBuffer | null = null;
-let proceduralLoop: AudioBuffer | null = null;
+const proceduralCache = new Map<string, AudioBuffer>();
 let decodePromise: Promise<AudioBuffer | null> | null = null;
 
 let wantPlaying = false;
 let targetVolume = 0.6;
+let currentMode: CabinMode = "jet";
 let suppressAnchorPause = false;
 let playbackSeq = 0;
 
@@ -53,9 +55,9 @@ function getSilentWavUrl(): string | null {
   v.setUint32(4, 36 + dataBytes, true);
   str(8, "WAVE");
   str(12, "fmt ");
-  v.setUint32(16, 16, true); // PCM
-  v.setUint16(20, 1, true); // linear PCM
-  v.setUint16(22, 1, true); // mono
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
   v.setUint32(24, sampleRate, true);
   v.setUint32(28, sampleRate * 2, true);
   v.setUint16(32, 2, true);
@@ -118,31 +120,31 @@ function makeSeamlessLoop(ac: AudioContext, raw: AudioBuffer): AudioBuffer {
     const dst = out.getChannelData(ch);
     for (let i = 0; i < fade; i++) {
       const t = i / fade;
-      const inGain = Math.sin(t * Math.PI * 0.5);
-      const outGain = Math.cos(t * Math.PI * 0.5);
-      dst[i] = src[start + i]! * inGain + src[start + outLen + i]! * outGain;
+      dst[i] = src[start + i]! * Math.sin(t * Math.PI * 0.5) + src[start + outLen + i]! * Math.cos(t * Math.PI * 0.5);
     }
-    for (let i = fade; i < outLen; i++) {
-      dst[i] = src[start + i]!;
-    }
+    for (let i = fade; i < outLen; i++) dst[i] = src[start + i]!;
   }
   return out;
 }
 
 /**
- * Warm procedural cabin hum (filtered brown/pink noise + gentle twin-engine fundamental),
- * pre-crossfaded for instant zero-latency start and offline resilience.
+ * Procedural seamless soundscape buffers:
+ * - "jet": warm filtered cabin hum fallback
+ * - "night": deeper, calmer low-frequency red-eye drone
+ * - "rain": soft rain-on-canopy pink noise with subtle droplet modulation
  */
-function getProceduralLoop(ac: AudioContext): AudioBuffer {
-  if (proceduralLoop && proceduralLoop.sampleRate === ac.sampleRate) return proceduralLoop;
+function getProceduralLoop(ac: AudioContext, mode: CabinMode): AudioBuffer {
+  const key = `${mode}:${ac.sampleRate}`;
+  const hit = proceduralCache.get(key);
+  if (hit) return hit;
+
   const sr = ac.sampleRate;
   const rawSeconds = 10;
   const rawLen = sr * rawSeconds;
   const fade = Math.floor(sr * 1.5);
   const raw = new Float32Array(rawLen);
 
-  // Deterministic PRNG + 2-stage low-pass brown/pink noise + soft 58Hz/116Hz cabin hum
-  let seed = 0x574d_4341;
+  let seed = mode === "rain" ? 0x5241_494e : mode === "night" ? 0x4e49_4748 : 0x574d_4341;
   let b0 = 0, b1 = 0, b2 = 0, lp1 = 0, lp2 = 0;
   for (let i = 0; i < rawLen; i++) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -151,11 +153,26 @@ function getProceduralLoop(ac: AudioContext): AudioBuffer {
     b1 = 0.985 * b1 + white * 0.032;
     b2 = 0.950 * b2 + white * 0.048;
     const pink = (b0 + b1 + b2 + white * 0.06) * 0.35;
-    lp1 += (pink - lp1) * 0.038;
-    lp2 += (lp1 - lp2) * 0.045;
     const t = i / sr;
-    const hum = Math.sin(2 * Math.PI * 58 * t) * 0.018 + Math.sin(2 * Math.PI * 116 * t) * 0.008;
-    raw[i] = Math.max(-0.9, Math.min(0.9, (lp2 * 1.45 + hum) * 0.45));
+
+    if (mode === "rain") {
+      // Rain on cockpit glass: warmer pink hiss + gentle rolling intensity
+      lp1 += (pink - lp1) * 0.22;
+      const swell = 0.88 + 0.12 * Math.sin(2 * Math.PI * 0.15 * t);
+      const drop = (seed & 4095) === 1 ? white * 0.14 : 0;
+      raw[i] = Math.max(-0.9, Math.min(0.9, (lp1 * 0.95 + drop) * swell * 0.42));
+    } else if (mode === "night") {
+      // Red-eye night cruise: extra deep low-pass + soothing 48Hz harmonic
+      lp1 += (pink - lp1) * 0.022;
+      lp2 += (lp1 - lp2) * 0.028;
+      const hum = Math.sin(2 * Math.PI * 48 * t) * 0.016 + Math.sin(2 * Math.PI * 96 * t) * 0.006;
+      raw[i] = Math.max(-0.9, Math.min(0.9, (lp2 * 1.55 + hum) * 0.42));
+    } else {
+      lp1 += (pink - lp1) * 0.038;
+      lp2 += (lp1 - lp2) * 0.045;
+      const hum = Math.sin(2 * Math.PI * 58 * t) * 0.018 + Math.sin(2 * Math.PI * 116 * t) * 0.008;
+      raw[i] = Math.max(-0.9, Math.min(0.9, (lp2 * 1.45 + hum) * 0.45));
+    }
   }
 
   const outLen = rawLen - fade;
@@ -166,7 +183,7 @@ function getProceduralLoop(ac: AudioContext): AudioBuffer {
     dst[i] = raw[i]! * Math.sin(k * Math.PI * 0.5) + raw[outLen + i]! * Math.cos(k * Math.PI * 0.5);
   }
   for (let i = fade; i < outLen; i++) dst[i] = raw[i]!;
-  proceduralLoop = buf;
+  proceduralCache.set(key, buf);
   return buf;
 }
 
@@ -234,7 +251,6 @@ function ensureElements() {
     anchor.loop = true;
     anchor.volume = url ? 0.05 : 0.001;
     anchor.preload = "auto";
-    // Keep Web Audio synchronized if the OS pauses playback from Lock Screen / Control Center
     anchor.addEventListener("pause", () => {
       if (!suppressAnchorPause && wantPlaying) stopWebAudio(0.2);
     });
@@ -270,7 +286,7 @@ function playSynthChime(ac: AudioContext) {
   try {
     if (ac.state === "suspended") void ac.resume();
     const now = ac.currentTime;
-    const notes = [659.25, 830.61]; // E5 -> G#5 warm cabin ding
+    const notes = [659.25, 830.61];
     notes.forEach((freq, idx) => {
       const osc = ac.createOscillator();
       const g = ac.createGain();
@@ -287,6 +303,22 @@ function playSynthChime(ac: AudioContext) {
   } catch { /* unsupported */ }
 }
 
+async function playModeBuffer(ac: AudioContext, mode: CabinMode, seq: number, fadeSeconds = 0.65) {
+  if (mode !== "jet") {
+    startBufferSource(ac, getProceduralLoop(ac, mode), fadeSeconds);
+    return;
+  }
+  if (decodedLoop) {
+    startBufferSource(ac, decodedLoop, fadeSeconds);
+    return;
+  }
+  if (!activeSource) startBufferSource(ac, getProceduralLoop(ac, "jet"), fadeSeconds);
+  const decoded = await loadDecodedCabin(ac);
+  if (decoded && wantPlaying && currentMode === "jet" && seq === playbackSeq) {
+    startBufferSource(ac, decoded, 1.2);
+  }
+}
+
 export const cabin = {
   element(): HTMLAudioElement | null {
     ensureElements();
@@ -301,18 +333,25 @@ export const cabin = {
       masterGain.gain.linearRampToValueAtTime(mappedGain(targetVolume), now + 0.15);
     }
   },
-  async start(vol?: number) {
+  setMode(mode: CabinMode) {
+    if (mode === currentMode) return;
+    currentMode = mode;
+    if (ctx && wantPlaying) {
+      const seq = ++playbackSeq;
+      void playModeBuffer(ctx, mode, seq, 0.8);
+    }
+  },
+  async start(vol?: number, mode?: CabinMode) {
     if (vol !== undefined) targetVolume = Math.max(0, Math.min(1, vol));
+    if (mode !== undefined) currentMode = mode;
     ensureElements();
     wantPlaying = true;
     const seq = ++playbackSeq;
 
-    // 1. Start silent Media Session anchor inside tap gesture
     if (anchor) {
       try { await anchor.play(); } catch { /* blocked: user can tap play on lock screen */ }
     }
 
-    // 2. Start gapless Web Audio engine inside tap gesture
     const ac = getAudioContext();
     if (!ac || !masterGain) return;
     try {
@@ -325,18 +364,7 @@ export const cabin = {
     masterGain.gain.setValueAtTime(masterGain.gain.value, now);
     masterGain.gain.linearRampToValueAtTime(mappedGain(targetVolume), now + 0.55);
 
-    if (decodedLoop) {
-      if (!activeSource) startBufferSource(ac, decodedLoop, 0.45);
-      return;
-    }
-
-    // Start procedural seamless buffer at t=0ms so there is zero startup delay,
-    // then crossfade smoothly into the full decoded cabin recording once ready.
-    if (!activeSource) startBufferSource(ac, getProceduralLoop(ac), 0.55);
-    const decoded = await loadDecodedCabin(ac);
-    if (decoded && wantPlaying && seq === playbackSeq) {
-      startBufferSource(ac, decoded, 1.2);
-    }
+    if (!activeSource) void playModeBuffer(ac, currentMode, seq, 0.55);
   },
   pause() {
     suppressAnchorPause = true;

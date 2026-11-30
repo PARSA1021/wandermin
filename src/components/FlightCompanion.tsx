@@ -60,10 +60,11 @@ export function FlightCompanion() {
   // cabin sound follows the session
   useEffect(() => {
     cabin.setVolume(state.settings.cabinVolume);
-    if (active && state.settings.cabinSound && !paused) { if (!cabin.playing()) cabin.start(state.settings.cabinVolume); }
+    cabin.setMode(state.settings.cabinMode);
+    if (active && state.settings.cabinSound && !paused) { if (!cabin.playing()) cabin.start(state.settings.cabinVolume, state.settings.cabinMode); }
     else if (active && paused) cabin.pause();
     else cabin.stop();
-  }, [active?.id, paused, state.settings.cabinSound, state.settings.cabinVolume]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active?.id, paused, state.settings.cabinSound, state.settings.cabinVolume, state.settings.cabinMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // lock-screen media card
   useEffect(() => {
@@ -111,7 +112,7 @@ export function FlightCompanion() {
     const first = window.setTimeout(later, 2600);
     const every = window.setInterval(later, 60_000);
     const set = (action: MediaSessionAction, handler: MediaSessionActionHandler | null) => { try { ms.setActionHandler(action, handler); } catch { /* unsupported action */ } };
-    set("play", () => { dispatch({ type: "resume", now: Date.now() }); cabin.start(stateRef.current.settings.cabinVolume); });
+    set("play", () => { dispatch({ type: "resume", now: Date.now() }); cabin.start(stateRef.current.settings.cabinVolume, stateRef.current.settings.cabinMode); });
     set("pause", () => { dispatch({ type: "pause", now: Date.now() }); cabin.pause(); });
     for (const a of ["seekto", "seekbackward", "seekforward", "previoustrack", "nexttrack"] as MediaSessionAction[]) set(a, null);
     const el = cabin.element();

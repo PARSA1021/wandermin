@@ -55,6 +55,9 @@ export function ArrivalSheet() {
   const currStats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, arrival.arrivedAt, timeZone);
   const prevEarned = new Set(computeBadges(prevStats, prevJourney).filter((b) => b.earned).map((b) => b.id));
   const newBadges = computeBadges(currStats, journey).filter((b) => b.earned && !prevEarned.has(b.id));
+  const sessionInfo = state.ledger.find((s) => s.id === arrival.sessionId);
+  const flownMin = sessionInfo ? Math.round(sessionInfo.focusedMs / 60_000) : 0;
+  const leftoverMin = state.settings.defaultMinutes - flownMin;
 
   return (
     <BottomSheet open onClose={ack} labelledBy="arrival-title" initialFocus={closeRef} wide>
@@ -107,6 +110,11 @@ export function ArrivalSheet() {
           ))}
         </div>
 
+        {routeDone && leftoverMin >= 5 && (
+          <p className="mt-3 rounded-xl border border-accent/30 bg-accent/10 px-4 py-2.5 text-xs font-semibold text-ink wideland:col-start-1">
+            ✈ {t("arrival.connectingHint", { leftover: leftoverMin })}
+          </p>
+        )}
         {routeDone && <div className="wideland:col-start-1"><NextFlights onPick={ack} navigate={(go) => setTimeout(() => afterLayersClosed(go), 0)} /></div>}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse wideland:col-start-1 short:mt-3 tiny:flex-col">

@@ -215,7 +215,7 @@ export function Onboarding() {
             <Footer>
               <button onClick={() => {
                 buzz(20);
-                if (state.settings.cabinSound) cabin.start(state.settings.cabinVolume); // audio must start inside the tap (iOS)
+                if (state.settings.cabinSound) cabin.start(state.settings.cabinVolume, state.settings.cabinMode); // audio must start inside the tap (iOS)
                 leave(() => { commitPlan(); startSession(dispatch, state.settings, { minutes, activity: state.settings.activity }); router.push("/focus"); });
               }} className={primary}>
                 {landsFirst ? t("welcome.boardTime", { time: t("timer.duration", { count: ceilMinutes(flightMs) }) }) : t("welcome.board", { minutes })}

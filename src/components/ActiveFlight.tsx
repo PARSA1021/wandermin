@@ -105,12 +105,14 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
     : null;
   const landsClock = date(expectedEndAt(active, now), undefined, { hour: "2-digit", minute: "2-digit" });
   const soundOn = state.settings.cabinSound;
+  const phase: "hold" | "climb" | "cruise" | "approach" = paused ? "hold" : flightProgress < 0.12 ? "climb" : flightProgress >= 0.8 ? "approach" : "cruise";
+  const seatbeltOn = phase === "climb" || phase === "approach" || phase === "hold";
 
   const toggleSound = () => {
     const next = !soundOn;
     buzz(10);
     dispatch({ type: "settings", patch: { cabinSound: next } });
-    if (next && !paused) cabin.start(state.settings.cabinVolume);
+    if (next && !paused) cabin.start(state.settings.cabinVolume, state.settings.cabinMode);
     if (!next) cabin.stop();
   };
 
@@ -138,6 +140,16 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
               {t("focus.localAt", { city: name(getCity(pass.toId).name), time: localClock(now, getCity(pass.toId).tz) })} · {t("companion.lands", { time: landsClock })}
             </span>
           </p>
+        )}
+        {active.kind === "focus" && (
+          <div className="calm-fade flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold tracking-wider">
+            <span className="rounded-full border border-line bg-card px-2.5 py-0.5 text-ink">
+              {t(`focus.phase.${phase}`)}
+            </span>
+            <span className={`rounded-full px-2.5 py-0.5 ${seatbeltOn ? "bg-accent/15 text-accent" : "bg-ok/15 text-ok"}`}>
+              {seatbeltOn ? t("focus.seatbeltOn") : "38,000 FT"}
+            </span>
+          </div>
         )}
         {active.note && <p className="max-w-xs rounded-full bg-paper-deep/70 px-4 py-1.5 text-sm font-semibold">{t("note.onboard", { note: active.note })}</p>}
         {windowOn ? (
@@ -196,12 +208,23 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
             )}
           </div>
           {soundOn && (
-            <div className="flex items-center gap-3 px-1 pt-1">
-              <label htmlFor="active-cabin-vol" className="text-xs font-semibold text-ink-soft">{t("companion.volume")}</label>
-              <input id="active-cabin-vol" type="range" min={10} max={100} step={5} value={Math.round(state.settings.cabinVolume * 100)}
-                onChange={(e) => { const v = Number(e.target.value) / 100; cabin.setVolume(v); dispatch({ type: "settings", patch: { cabinVolume: v } }); }}
-                className="h-2 flex-1 cursor-pointer accent-[var(--color-accent)]" />
-              <span className="w-10 text-right text-xs font-semibold text-ink-soft tabular">{Math.round(state.settings.cabinVolume * 100)}%</span>
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("focus.cabinAudioLabel")}>
+                {(["jet", "night", "rain"] as const).map((m) => (
+                  <button key={m} type="button" aria-pressed={state.settings.cabinMode === m}
+                    onClick={() => { buzz(6); cabin.setMode(m); dispatch({ type: "settings", patch: { cabinMode: m } }); }}
+                    className={`tap min-h-9 flex-1 rounded-lg border px-2 text-xs font-semibold ${state.settings.cabinMode === m ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft"}`}>
+                    {t(`focus.sound.${m}`)}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3 px-1">
+                <label htmlFor="active-cabin-vol" className="text-xs font-semibold text-ink-soft">{t("companion.volume")}</label>
+                <input id="active-cabin-vol" type="range" min={10} max={100} step={5} value={Math.round(state.settings.cabinVolume * 100)}
+                  onChange={(e) => { const v = Number(e.target.value) / 100; cabin.setVolume(v); dispatch({ type: "settings", patch: { cabinVolume: v } }); }}
+                  className="h-2 flex-1 cursor-pointer accent-[var(--color-accent)]" />
+                <span className="w-10 text-right text-xs font-semibold text-ink-soft tabular">{Math.round(state.settings.cabinVolume * 100)}%</span>
+              </div>
             </div>
           )}
         </div>

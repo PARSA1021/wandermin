@@ -71,6 +71,7 @@ export function WindowView({ progress, paused, now, destination, skyZone, calm =
   const phase = phaseOf(hh! + mm! / 60);
   const [body, shade] = CLOUD[phase];
   const approach = destination ? Math.max(0, Math.min(1, (progress - 0.8) / 0.2)) : 0;
+  const wingAngle = paused ? 0 : progress < 0.12 ? -1.8 : progress >= 0.8 ? 1.4 : 0;
   // when the smooth drift resumes, start it from where the stepped clouds are (no jump)
   const resumeAt = useMemo(() => now, [calm]); // eslint-disable-line react-hooks/exhaustive-deps
   const stars = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: hash(i, 1) * 100, y: hash(i, 2) * 55, s: hash(i, 3) < 0.2 ? 2 : 1 })), []);
@@ -103,7 +104,7 @@ export function WindowView({ progress, paused, now, destination, skyZone, calm =
         </div>
       )}
       {/* the wing, from the lower left, with its navigation light */}
-      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" shapeRendering="crispEdges" aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full transition-transform duration-1000" style={{ transform: `rotate(${wingAngle}deg)` }} shapeRendering="crispEdges" aria-hidden="true">
         <polygon points="0,100 0,70 62,52 66,53 26,100" fill={phase === "night" ? "#3a4058" : "#b9c0cc"} />
         <polygon points="0,70 62,52 62,55 0,74" fill={phase === "night" ? "#4c5270" : "#e2e6ee"} />
         <rect x="60" y="46" width="3" height="7" fill={phase === "night" ? "#2a2f44" : "#8e96a6"} />

@@ -1,13 +1,19 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CITIES, getCity } from "@/data";
+import { useRouter } from "next/navigation";
+import { CITIES, getCity, getCountry } from "@/data";
+import { TRAVEL_CONFIG } from "@/config/travel";
 import { LAND_PATH } from "@/features/map/land";
 import { MAP_H, MAP_W, fitBox, projX, projY, type Box } from "@/features/map/projection";
 import { elapsedMs } from "@/features/focus/timer";
+import { legDistanceKm, shortestPath } from "@/features/travel/graph";
+import { localClock } from "@/features/travel/localTime";
+import { fitSessionMinutes } from "@/features/travel/next";
 import { greatCircleLine, interpolateGreatCircle } from "@/lib/geo";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { useNow } from "./hooks";
+import { buzz, startSession } from "./session";
 
 type Pt = [number, number];
 const toXY = ([lng, lat]: Pt): Pt => [projX(lng), projY(lat)];
@@ -82,10 +88,10 @@ function placeLabels(ids: string[], s: (n: number) => number): Label[] {
   const seen = new Set<string>();
   const out: Label[] = [];
   ids.forEach((id, i) => {
-    if (seen.has(id)) return; // a city visited twice is labelled once
+    if (seen.has(id)) return;
     seen.add(id);
     const c = getCity(id), x = projX(c.lng), y = projY(c.lat);
-    const w = [...c.name.en].length * size * 0.62 + size * 0.5; // a little room for wider scripts
+    const w = [...c.name.en].length * size * 0.62 + size * 0.5;
     const options = [
       { anchor: "start" as const, tx: x + pad, ty: y - pad * 0.6 },
       { anchor: "start" as const, tx: x + pad, ty: y + pad + size * 0.6 },
@@ -101,11 +107,13 @@ function placeLabels(ids: string[], s: (n: number) => number): Label[] {
 }
 
 export function WorldMap() {
-  const { state, journey } = useApp();
-  const { t, name } = useI18n();
+  const { state, journey, dispatch } = useApp();
+  const { t, name, fmt } = useI18n();
+  const router = useRouter();
   const [mode, setMode] = useState<"route" | "world">("route");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const active = state.active?.kind === "focus" ? state.active : null;
-  const now = useNow(5_000, !!active);
+  const now = useNow(5_000, !!active || !!selectedId);
   const plan = state.plan;
 
   const model = useMemo(() => {
@@ -117,23 +125,44 @@ export function WorldMap() {
     const here = leg && progress > 0 ? interpolateGreatCircle(getCity(leg.fromId), getCity(leg.toId), progress) : getCity(journey.lastCityId);
     const heading = leg ? bearing(here, getCity(leg.toId)) : 0;
     const visited = new Set([plan.departureId, ...journey.arrivals.map((a) => a.cityId)]);
-    return { ids, leg, progress, here, heading, visited, done: journey.arrivals.length };
+    const anchorFrom = leg && leg.travelledKm > 0 ? leg.toId : journey.lastCityId;
+    return { ids, leg, progress, here, heading, visited, done: journey.arrivals.length, anchorFrom };
   }, [plan, journey, active, now]);
+
+  const previewRoute = useMemo(() => {
+    if (!model || !selectedId || selectedId === model.anchorFrom) return null;
+    const path = shortestPath(model.anchorFrom, selectedId);
+    if (!path || path.length < 2) return null;
+    const km = path.slice(1).reduce((sum, id, i) => sum + legDistanceKm(path[i]!, id), 0);
+    return { path, km, minutes: Math.ceil(km / TRAVEL_CONFIG.kmPerMinute), via: path.slice(1, -1) };
+  }, [model, selectedId]);
 
   const target = useMemo<Box>(() => {
     if (!model || mode === "world") return { x: 0, y: 0, w: MAP_W, h: MAP_H };
     const pts: [number, number][] = model.ids.map((id) => { const c = getCity(id); return [projX(c.lng), projY(c.lat)]; });
     pts.push([projX(model.here.lng), projY(model.here.lat)]);
-    // a route that crosses the Pacific reads better as the whole world
     const spread = Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0]));
     return spread > MAP_W * 0.55 ? { x: 0, y: 0, w: MAP_W, h: MAP_H } : fitBox(pts, 36, 140);
   }, [model, mode]);
   const box = useAnimatedBox(target, state.settings.reduceMotion);
   if (!model || !plan) return null;
 
-  const u = box.w / MAP_W; // 1 at world view; smaller when zoomed in, so marks keep their screen size
+  const u = box.w / MAP_W;
   const s = (n: number) => n * Math.max(u, 0.18) * 2.2;
   const routeLegs = model.ids.slice(1).map((to, i) => ({ from: getCity(model.ids[i]!), to: getCity(to), i }));
+  const selectedCity = selectedId ? getCity(selectedId) : null;
+
+  const setDest = (launch: boolean) => {
+    if (!selectedCity || state.active || selectedCity.id === model.anchorFrom) return;
+    buzz(launch ? 20 : 10);
+    dispatch({ type: "set-destination", cityId: selectedCity.id, now: Date.now() });
+    if (launch && previewRoute) {
+      const minutes = fitSessionMinutes(state.settings.defaultMinutes, (previewRoute.km / TRAVEL_CONFIG.kmPerMinute) * 60_000);
+      startSession(dispatch, state.settings, { minutes, activity: state.settings.activity, note: state.draftNote || undefined });
+      router.push("/focus");
+    }
+    setSelectedId(null);
+  };
 
   return (
     <figure className="overflow-hidden rounded-3xl border border-line bg-card">
@@ -142,36 +171,56 @@ export function WorldMap() {
           <defs>
             <pattern id="wm-dots" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="var(--color-map-land)" /><circle cx="2" cy="2" r="0.55" fill="var(--color-map-land-dot)" /></pattern>
           </defs>
-          <rect x={-MAP_W} y={-MAP_H} width={MAP_W * 3} height={MAP_H * 3} fill="var(--color-map-sea)" />
+          <rect x={-MAP_W} y={-MAP_H} width={MAP_W * 3} height={MAP_H * 3} fill="var(--color-map-sea)" onClick={() => setSelectedId(null)} />
           {[-60, -30, 0, 30, 60].map((lat) => <line key={lat} x1={0} x2={MAP_W} y1={projY(lat)} y2={projY(lat)} stroke="var(--color-map-grid)" strokeWidth={s(0.5)} />)}
           {[-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150].map((lng) => <line key={lng} y1={0} y2={MAP_H} x1={projX(lng)} x2={projX(lng)} stroke="var(--color-map-grid)" strokeWidth={s(0.5)} />)}
-          <path d={LAND_PATH} fill="url(#wm-dots)" stroke="var(--color-map-coast)" strokeWidth={s(0.6)} strokeLinejoin="round" />
+          <path d={LAND_PATH} fill="url(#wm-dots)" stroke="var(--color-map-coast)" strokeWidth={s(0.6)} strokeLinejoin="round" onClick={() => setSelectedId(null)} />
 
-          {/* every city we can fly to */}
-          {CITIES.map((c) => <circle key={c.id} cx={projX(c.lng)} cy={projY(c.lat)} r={s(1.6)} fill="var(--color-map-city)" />)}
+          {/* Preview shortest path when inspecting a city */}
+          {previewRoute && previewRoute.path.slice(1).map((toId, idx) => {
+            const f = getCity(previewRoute.path[idx]!), to = getCity(toId);
+            return legPaths(f, to, 0, 1).map((d, k) => (
+              <path key={`p-${idx}-${k}`} d={d} fill="none" stroke="var(--color-sky)" strokeOpacity={0.75} strokeWidth={s(1.4)} strokeDasharray={`${s(2)} ${s(2.5)}`} strokeLinecap="round" />
+            ));
+          })}
+
+          {/* every city we can fly to (interactive pins) */}
+          {CITIES.map((c) => {
+            const cx = projX(c.lng), cy = projY(c.lat), isSel = selectedId === c.id;
+            return (
+              <g key={c.id} role="button" tabIndex={0} aria-label={`${name(c.name)} (${name(getCountry(c.countryCode).name)})`}
+                onClick={(e) => { e.stopPropagation(); buzz(6); setSelectedId(isSel ? null : c.id); }}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedId(isSel ? null : c.id); } }}
+                className="cursor-pointer outline-none">
+                <circle cx={cx} cy={cy} r={s(5.5)} fill="transparent" />
+                {isSel && <circle cx={cx} cy={cy} r={s(4.6)} fill="none" stroke="var(--color-sky)" strokeWidth={s(1.4)} />}
+                <circle cx={cx} cy={cy} r={s(isSel ? 2.6 : 1.7)} fill={isSel ? "var(--color-sky)" : "var(--color-map-city)"} />
+              </g>
+            );
+          })}
 
           {/* the route: flown legs solid, the rest dashed */}
           {routeLegs.map(({ from, to, i }) => {
             const flownT = i < model.done ? 1 : model.leg && model.leg.index === i ? model.progress : 0;
             return (
-              <g key={i}>
+              <g key={i} pointerEvents="none">
                 {flownT < 1 && legPaths(from, to, flownT, 1).map((d, k) => <path key={`r${k}`} d={d} fill="none" stroke="var(--color-accent)" strokeOpacity={0.55} strokeWidth={s(1.4)} strokeDasharray={`${s(3)} ${s(3)}`} strokeLinecap="round" />)}
                 {flownT > 0 && legPaths(from, to, 0, flownT).map((d, k) => <path key={`f${k}`} d={d} fill="none" stroke="var(--color-accent)" strokeWidth={s(2)} strokeLinecap="round" />)}
               </g>
             );
           })}
 
-          {/* stops, labelled; each label takes the first free side of its dot */}
+          {/* stops, labelled */}
           {model.ids.map((id, i) => {
             const c = getCity(id), x = projX(c.lng), y = projY(c.lat), seen = model.visited.has(id);
-            return <circle key={`${id}-${i}`} cx={x} cy={y} r={s(3)} fill={seen ? "var(--color-accent)" : "var(--color-card)"} stroke="var(--color-accent)" strokeWidth={s(1.3)} />;
+            return <circle key={`${id}-${i}`} cx={x} cy={y} r={s(3)} fill={seen ? "var(--color-accent)" : "var(--color-card)"} stroke="var(--color-accent)" strokeWidth={s(1.3)} pointerEvents="none" />;
           })}
           {placeLabels(model.ids, s).map((l) => (
-            <text key={l.key} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={l.size} fontWeight={700} fill="var(--color-ink)" stroke="var(--color-card)" strokeWidth={l.size * 0.3} paintOrder="stroke">{name(getCity(l.id).name)}</text>
+            <text key={l.key} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={l.size} fontWeight={700} fill="var(--color-ink)" stroke="var(--color-card)" strokeWidth={l.size * 0.3} paintOrder="stroke" pointerEvents="none">{name(getCity(l.id).name)}</text>
           ))}
 
           {/* the plane */}
-          <g transform={`translate(${projX(model.here.lng)} ${projY(model.here.lat)}) rotate(${model.heading}) scale(${s(1)})`} role="img" aria-label={t("map.you")}>
+          <g transform={`translate(${projX(model.here.lng)} ${projY(model.here.lat)}) rotate(${model.heading}) scale(${s(1)})`} role="img" aria-label={t("map.you")} pointerEvents="none">
             <circle r="7" fill="var(--color-ink)" opacity="0.15" />
             <path d="M6 0 L-2 -1.2 L-4 -5 L-5.5 -5 L-4.2 -1 L-6 -0.8 L-7 -2.5 L-8 -2.5 L-7.2 0 L-8 2.5 L-7 2.5 L-6 0.8 L-4.2 1 L-5.5 5 L-4 5 L-2 1.2 Z" fill="var(--color-ink)" />
           </g>
@@ -182,7 +231,44 @@ export function WorldMap() {
           ))}
         </div>
       </div>
-      <figcaption className="px-4 py-2 text-[11px] text-ink-soft">{t("map.credit")}</figcaption>
+
+      {selectedCity ? (
+        <div className="rise flex flex-col gap-3 border-t border-line bg-paper/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-ink px-2 py-0.5 font-mono text-xs font-bold text-paper">{selectedCity.code}</span>
+              <b className="text-base">{name(selectedCity.name)}</b>
+              <span className="text-xs text-ink-soft">· {name(getCountry(selectedCity.countryCode).name)}</span>
+              {model.visited.has(selectedCity.id) && <span className="rounded-full bg-ok/15 px-2 py-0.5 text-[11px] font-bold text-ok">✓ {t("journey.arrived")}</span>}
+            </div>
+            <p className="mt-1 text-xs text-ink-soft tabular">
+              {t("arrival.landmark")}: {name(selectedCity.landmark.name)} · {localClock(now, selectedCity.tz)}
+              {previewRoute && <> · {t("destination.minutes", { km: fmt(Math.round(previewRoute.km)), minutes: previewRoute.minutes })}</>}
+              {previewRoute && previewRoute.via.length > 0 && <> · {t("destination.via", { stops: previewRoute.via.map((id) => name(getCity(id).name)).join(", ") })}</>}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {!state.active && previewRoute && (
+              <>
+                <button type="button" onClick={() => setDest(false)} className="tap min-h-11 rounded-xl border border-ink px-3.5 text-xs font-semibold">
+                  {t("map.setRoute")}
+                </button>
+                <button type="button" onClick={() => setDest(true)} className="tap min-h-11 rounded-xl bg-accent px-4 text-xs font-bold text-paper">
+                  {t("destination.go")}
+                </button>
+              </>
+            )}
+            <button type="button" onClick={() => setSelectedId(null)} aria-label={t("common.close")} className="tap min-h-11 rounded-xl px-3 text-xs font-semibold text-ink-soft">
+              ✕
+            </button>
+          </div>
+        </div>
+      ) : (
+        <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11px] text-ink-soft">
+          <span>{t("map.tapHint")}</span>
+          <span>{t("map.credit")}</span>
+        </figcaption>
+      )}
     </figure>
   );
 }
