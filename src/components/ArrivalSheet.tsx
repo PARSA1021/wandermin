@@ -80,7 +80,11 @@ export function ArrivalSheet() {
             </div>
           )}
         </div>
-        {hasCard && <ArtImage eager className="deal-in mt-4 rounded-lg shadow-lg wideland:col-start-2 wideland:row-span-3 wideland:row-start-1 wideland:mt-0" job={job} alt={`${name(city.name)} postcard`} />}
+        {hasCard && (
+          <div className={`deal-in mt-4 wideland:col-start-2 wideland:row-span-3 wideland:row-start-1 wideland:mt-0 ${sessionInfo?.nonstop || (sessionInfo && sessionInfo.kmPerMinute <= 20) ? "airmail-frame shadow-xl" : ""}`}>
+            <ArtImage eager className="rounded-lg shadow-lg" job={job} alt={`${name(city.name)} postcard`} />
+          </div>
+        )}
 
         <dl className="rise-late mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-paper p-4 text-sm sm:grid-cols-3 wideland:col-start-1 short:mt-3 short:p-3">
           <div className="flex items-center gap-2">

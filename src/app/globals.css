@@ -51,7 +51,7 @@
 }
 
 html { background: var(--color-paper); color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
-body { min-height: 100dvh; font-family: var(--font-sans); }
+body { min-height: 100dvh; font-family: var(--font-sans); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); }
 .tabular { font-variant-numeric: tabular-nums; }
 /* ---------- app feel ---------- */
 html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
@@ -96,6 +96,16 @@ html[data-motion="reduce"] :is(.rise, .rise-late, .sheet-panel, .sheet-backdrop,
 .badge-earned { background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 12%, var(--color-card)), var(--color-card)); border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line)); }
 .pilot-card { background: linear-gradient(135deg, #283152 0%, #1d2540 100%); color: #f4ecd8; }
 html[data-theme="dark"] .pilot-card { background: linear-gradient(135deg, #232a44 0%, #161b2e 100%); border-color: #3f4868; }
+
+/* 3D postcard flip & airmail special-edition border */
+.pc-stage { perspective: 1200px; }
+.pc-card { position: relative; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.22,.8,.28,1); }
+.pc-card.is-flipped { transform: rotateY(180deg); }
+.pc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pc-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .pc-card { transition: none; } }
+html[data-motion="reduce"] .pc-card { transition: none; }
+.airmail-frame { padding: 5px; background: repeating-linear-gradient(135deg, #b83a2b 0 8px, #f4ecd8 8px 14px, #283152 14px 22px, #f4ecd8 22px 28px); border-radius: 0.75rem; }
 
 /* collection board: places not visited yet show as faded, sepia ghosts of their postcard */
 .ghost-card { background: var(--color-paper-deep); position: relative; }

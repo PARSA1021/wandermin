@@ -74,7 +74,11 @@
     "save": "画像を保存",
     "share": "共有",
     "album": "ポストカードアルバム",
-    "shareText": "WANDERMINで{city}のポストカードをもらいました ✈️"
+    "shareText": "WANDERMINで{city}のポストカードをもらいました ✈️",
+    "flightNote": "フライトのメモ",
+    "backGreeting": "{city}への集中フライト記念ポストカード",
+    "showBack": "裏面・メモを見る",
+    "showFront": "表面のイラストを見る"
   },
   "settings": {
     "language": "言語",

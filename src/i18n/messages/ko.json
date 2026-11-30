@@ -74,7 +74,11 @@
     "save": "이미지 저장",
     "share": "공유하기",
     "album": "엽서 앨범",
-    "shareText": "WANDERMIN에서 {city} 엽서를 받았어요 ✈️"
+    "shareText": "WANDERMIN에서 {city} 엽서를 받았어요 ✈️",
+    "flightNote": "비행 중 메모",
+    "backGreeting": "{city}에서의 집중 비행 기념 엽서",
+    "showBack": "엽서 뒷면 · 메모 보기",
+    "showFront": "엽서 앞면 그림 보기"
   },
   "settings": {
     "language": "언어",

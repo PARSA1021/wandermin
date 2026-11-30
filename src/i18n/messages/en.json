@@ -74,7 +74,11 @@
     "save": "Save image",
     "share": "Share",
     "album": "Postcard album",
-    "shareText": "I collected a postcard from {city} on WANDERMIN ✈️"
+    "shareText": "I collected a postcard from {city} on WANDERMIN ✈️",
+    "flightNote": "Flight to-do",
+    "backGreeting": "Souvenir postcard from your focus flight to {city}",
+    "showBack": "Flip to back · note",
+    "showFront": "View front art"
   },
   "settings": {
     "language": "Language",

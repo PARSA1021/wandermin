@@ -43,6 +43,7 @@ export interface BoardingPassContent {
   arrived?: string; // HH:MM
   km: number;
   focusMinutes: number; // minutes needed for the whole leg
+  kmPerMinute: number;
   progress: number; // 0..1
   sessions: number;
 }
@@ -78,6 +79,7 @@ export function buildBoardingPass(input: BoardingPassInput): BoardingPassContent
     arrived: input.arrivedAt !== undefined ? clock(input.arrivedAt, to.tz ?? input.timeZone).time : undefined,
     km: Math.round(km),
     focusMinutes: Math.ceil(focusMinutes),
+    kmPerMinute: input.kmPerMinute,
     progress: state === "arrived" ? 1 : progress,
     sessions: input.sessions,
   };
@@ -168,8 +170,10 @@ export function composeBoardingPass(p: BoardingPassContent, accent: Color): Pixe
   // body
   card(c, 0, STUB_X, accent);
   drawText(c, "WANDERMIN AIR", 8, 3, { font: FONT_5x7, color: C.paper });
-  const bp = "BOARDING PASS";
-  drawText(c, bp, BODY_W - 6 - measureText(bp, FONT_3x5), 5, { font: FONT_3x5, color: C.paper });
+  const headerTag = !torn
+    ? (p.state === "boarding" ? "NOW BOARDING" : p.progress >= 1 ? "LANDING" : `IN FLIGHT ${Math.round(p.progress * 100)}%`)
+    : "BOARDING PASS";
+  drawText(c, headerTag, BODY_W - 6 - measureText(headerTag, FONT_3x5), 5, { font: FONT_3x5, color: C.paper });
 
   // route: big codes, dashed arc, plane placed by progress
   drawText(c, p.from.code, 10, 20, { font: FONT_5x7, scale: 3, color: C.ink });
@@ -187,10 +191,9 @@ export function composeBoardingPass(p: BoardingPassContent, accent: Color): Pixe
   drawText(c, p.from.name, 10, 44, { font: FONT_3x5, color: C.inkSoft });
   drawText(c, p.to.name, BODY_W - 8 - measureText(p.to.name, FONT_3x5), 44, { font: FONT_3x5, color: C.inkSoft });
   if (!torn) {
-    // a short leg can be fully flown before the session ends; arrival is recorded when it does
-    const status = p.state === "boarding" ? "NOW BOARDING" : p.progress >= 1 ? "LANDING" : `IN FLIGHT ${Math.round(p.progress * 100)}%`;
-    const sw = measureText(status, FONT_3x5);
-    drawText(c, status, Math.round((rx0 + rx1) / 2 - sw / 2), 38, { font: FONT_3x5, color: C.ok });
+    const modeTag = p.kmPerMinute <= 20 ? "JETLINER" : "EXPRESS";
+    const mw = measureText(modeTag, FONT_3x5);
+    drawText(c, modeTag, Math.round((rx0 + rx1) / 2 - mw / 2), 39, { font: FONT_3x5, color: C.inkSoft });
   }
 
   // fields
@@ -198,7 +201,11 @@ export function composeBoardingPass(p: BoardingPassContent, accent: Color): Pixe
   label(c, 10, 55, "FLIGHT", p.flight);
   label(c, 66, 55, "DATE", p.date);
   label(c, 122, 55, "BOARDING", p.boarding);
-  label(c, 10, 73, "SEAT", p.seat);
+  // Highlight SEAT as an inverted ink pill for crisp visual hierarchy
+  drawText(c, "SEAT", 10, 73, { font: FONT_3x5, color: C.inkSoft });
+  const seatW = measureText(p.seat, FONT_5x7);
+  c.rect(10, 79, seatW + 6, 9, C.ink);
+  drawText(c, p.seat, 13, 80, { font: FONT_5x7, color: C.paper });
   label(c, 66, 73, "DISTANCE", `${fmt(p.km)} KM`);
   label(c, 122, 73, "FOCUS", `${p.focusMinutes} MIN`);
 
@@ -232,9 +239,15 @@ export function composeBoardingPass(p: BoardingPassContent, accent: Color): Pixe
   drawText(stub, leg, Math.round((stub.width - measureText(leg, FONT_3x5)) / 2), 58, { font: FONT_3x5, color: C.ink });
   const seat = `SEAT ${p.seat}`;
   drawText(stub, seat, Math.round((stub.width - measureText(seat, FONT_3x5)) / 2), 65, { font: FONT_3x5, color: C.inkSoft });
-  // decorative barcode derived from the flight
+  // Variable-width Code-128 style barcode derived from the flight
   const bars = hash(`${p.flight}${p.seat}${p.date}`);
-  for (let i = 0; i < 40; i++) if ((bars >>> (i % 31)) & 1 || i % 7 === 0) stub.rect(10 + i, 73, 1, 12, C.ink);
+  let bx = 9;
+  for (let i = 0; i < 20 && bx < 50; i++) {
+    const bw = ((bars >>> (i % 24)) & 1) ? 2 : 1;
+    const gap = ((bars >>> ((i + 7) % 24)) & 1) ? 2 : 1;
+    stub.rect(bx, 73, bw, 12, C.ink);
+    bx += bw + gap;
+  }
   if (torn) {
     for (let y = 0; y < PASS_H; y++) { const bite = Math.floor(r() * 3); for (let k = 0; k < bite; k++) stub.set(k, y, null); }
     const done = `ARRIVED ${p.arrived ?? ""}`.trim();

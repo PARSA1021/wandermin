@@ -13,6 +13,51 @@ export function PixelPlane({ size = 54, color = "#283152" }: { size?: number; co
   );
 }
 
+/** High-detail side-profile pixel airliner used for the 2-second takeoff celebration. */
+const JET_SPRITE = [
+  "RRRR............................",
+  ".RRRRR..........................",
+  "..RRRRRR........................",
+  "...WWWWW........................",
+  "...WWWWWWWWWWWWWWWWWWWWWW.......",
+  "..IWWWWWWCCCCWWWWWWWWWWWWGGG....",
+  ".IIWWWWWWWWWWWWWWWWWWWWWWGGGGGG.",
+  "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+  "..BBBBBBBBBBBBBBBBBBBBBBBBBBBB..",
+  "............VVVVV...............",
+  "...........VVVVVVV..............",
+  "............EEEEE...............",
+];
+const JET_COLORS: Record<string, string> = {
+  R: "#b83a2b", // WANDERMIN red tailfin
+  W: "#fbf6ea", // fuselage paper white
+  I: "#283152", // navy cheatline
+  C: "#5f7094", // window/cabin shade
+  G: "#73a9d8", // cockpit windshield
+  B: "#cfc4ac", // lower belly shade
+  V: "#8f98a8", // wing root
+  E: "#39425e", // jet engine nacelle
+};
+
+function TakeoffJet({ width = 128 }: { width?: number }) {
+  const h = (width * JET_SPRITE.length) / JET_SPRITE[0]!.length;
+  return (
+    <svg width={width} height={h} viewBox={`0 0 ${JET_SPRITE[0]!.length} ${JET_SPRITE.length}`} shapeRendering="crispEdges" aria-hidden="true">
+      {JET_SPRITE.flatMap((row, y) =>
+        [...row].map((ch, x) => {
+          const fill = JET_COLORS[ch];
+          if (!fill) return null;
+          // Cabin passenger windows along row 5
+          const win = y === 5 && x >= 7 && x <= 23 && x % 2 === 1 ? "#283152" : fill;
+          return <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={win} />;
+        }),
+      )}
+      {/* Tail beacon light */}
+      <rect x="0" y="0" width="1" height="1" fill="#ff5a4f" />
+    </svg>
+  );
+}
+
 /**
  * A short takeoff moment when a focus session starts: the plane rolls down the runway and climbs out
  * through the clouds. Shown only for a fresh start (not after a reload); a tap skips it.
@@ -34,12 +79,14 @@ export function TakeoffOverlay({ sessionId, startedAt, city, time }: { sessionId
   return (
     <div className="takeoff fixed inset-0 z-[70] cursor-pointer overflow-hidden" role="status" aria-live="polite" onClick={() => setShow(false)}>
       <div className="takeoff-sky absolute inset-0" />
-      {[18, 34, 52, 68].map((top, i) => <span key={top} className="takeoff-cloud absolute h-3 rounded-full bg-white/80" style={{ top: `${top}%`, width: `${70 + i * 30}px`, animationDelay: `${i * 0.12}s` }} />)}
-      <div className="takeoff-runway absolute inset-x-0 bottom-[16%] h-2" />
-      <div className="takeoff-plane absolute bottom-[17%] left-[-20%]"><PixelPlane size={72} /></div>
-      <div className="absolute inset-x-0 top-[22%] text-center">
+      {[18, 34, 52, 68].map((top, i) => <span key={top} className="takeoff-cloud absolute h-3.5 rounded-full bg-white/85 shadow-sm" style={{ top: `${top}%`, width: `${75 + i * 32}px`, animationDelay: `${i * 0.12}s` }} />)}
+      <div className="takeoff-runway absolute inset-x-0 bottom-[16%] h-2.5" />
+      <div className="takeoff-plane absolute bottom-[17%] left-[-22%]"><TakeoffJet width={128} /></div>
+      <div className="absolute inset-x-0 top-[22%] px-4 text-center">
         <p className="takeoff-title text-4xl font-black tracking-tight text-ink sm:text-5xl">{t("takeoff.title")}</p>
-        <p className="takeoff-sub mt-2 text-lg font-bold text-ink tabular">{t("takeoff.body", { city, time })}</p>
+        <p className="takeoff-sub mx-auto mt-3 inline-flex items-center gap-2 rounded-xl border border-ink/20 bg-card/85 px-4 py-1.5 text-base font-bold text-ink shadow-sm backdrop-blur tabular">
+          {t("takeoff.body", { city, time })}
+        </p>
       </div>
     </div>
   );
