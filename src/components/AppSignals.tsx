@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useApp } from "@/store/AppProvider";
 import { CURRENT_BUILD, CURRENT_BUILT_AT, applyUpdate, checkForUpdate, getUpdateStatus, onUpdateStatus, versionLabel, type UpdateStatus } from "./updates";
 import { useI18n } from "@/i18n/react";
+import { isNativeApp } from "@/lib/platform";
 
 /** Home-screen icon badge = postcards waiting to be opened (where the platform supports it). */
 export function AppBadge() {
@@ -35,8 +36,10 @@ export function UpdateToast() {
   const [status, setStatus] = useState<UpdateStatus>(getUpdateStatus());
   const [justUpdated, setJustUpdated] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
+  const [native, setNative] = useState(false);
 
   useEffect(() => {
+    if (isNativeApp()) { setNative(true); return; }
     try {
       const seen = localStorage.getItem("wm-seen-build");
       if (seen && seen !== CURRENT_BUILD) setJustUpdated(true);
@@ -44,12 +47,13 @@ export function UpdateToast() {
     } catch { /* private mode */ }
   }, []);
   useEffect(() => {
-    if (!justUpdated) return;
+    if (!justUpdated || native) return;
     const id = setTimeout(() => setJustUpdated(false), 6000);
     return () => clearTimeout(id);
-  }, [justUpdated]);
+  }, [justUpdated, native]);
 
   useEffect(() => {
+    if (isNativeApp()) return;
     const off = onUpdateStatus(setStatus);
     const first = setTimeout(() => void checkForUpdate(), 3000);
     const every = setInterval(() => void checkForUpdate(), 30 * 60_000);
@@ -58,6 +62,7 @@ export function UpdateToast() {
     return () => { off(); clearTimeout(first); clearInterval(every); document.removeEventListener("visibilitychange", onVisible); };
   }, []);
 
+  if (native) return null;
   const bar = "sheet-in fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-paper shadow-lg sm:bottom-6";
   const flying = pathname === "/focus" && !!state.active;
   if (status.kind === "available" && status.build !== dismissed && !flying) {

@@ -149,11 +149,11 @@ export default function ProfilePage() {
           </div>
         )}
         <p className="mt-1 text-sm text-ink-soft">{t("profile.dataBody")}</p>
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <button onClick={exportData} className="tap min-h-12 rounded-xl bg-ink px-5 font-semibold text-paper">{t("profile.export")}</button>
-          <button onClick={() => fileRef.current?.click()} className="tap min-h-12 rounded-xl border border-ink px-5 font-semibold">{t("profile.import")}</button>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <button onClick={exportData} className="tap min-h-11 rounded-xl border border-line bg-paper px-4 text-sm font-semibold">{t("profile.export")}</button>
+          <button onClick={() => fileRef.current?.click()} className="tap min-h-11 rounded-xl border border-line bg-paper px-4 text-sm font-semibold">{t("profile.import")}</button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true" data-testid="backup-file" onChange={(e) => pickBackup(e.target.files?.[0])} />
-          <button onClick={() => setConfirmReset(true)} className="tap min-h-12 rounded-xl border border-accent px-5 font-semibold text-accent">{t("profile.reset")}</button>
+          <button onClick={() => setConfirmReset(true)} className="tap min-h-11 rounded-xl border border-accent px-4 text-sm font-semibold text-accent sm:ml-auto">{t("profile.reset")}</button>
         </div>
         {importMsg && <p role="status" className="mt-3 text-sm font-semibold">{importMsg}</p>}
       </section>

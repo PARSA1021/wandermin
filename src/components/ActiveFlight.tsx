@@ -16,6 +16,7 @@ import { TakeoffOverlay } from "./Takeoff";
 import { WindowView } from "./WindowView";
 import { cabin } from "./cabin";
 import { useWakeLock } from "./hooks";
+import { useIsTouchDevice } from "@/lib/platform";
 import { buzz } from "./session";
 
 /** Circular progress around the clock; a small plane rides the ring. */
@@ -86,6 +87,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
   }, [togglePause, confirm]);
 
   const wakeSupported = useWakeLock(!paused && state.settings.wakeLock);
+  const touch = useIsTouchDevice();
 
   const remaining = remainingMs(active, now);
   const elapsedMin = elapsedMs(active, now) / 60000;
@@ -241,13 +243,13 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
           confirmLabel={t("focus.cancelSession")} cancelLabel={t("focus.keepGoing")} onCancel={closeConfirm}
           onConfirm={() => { setConfirm(null); dispatch({ type: "cancel", now: Date.now() }); }} />
 
-        {wakeSupported && (
+        {touch && wakeSupported && (
           <label className="flex min-h-11 items-center gap-3 text-sm">
             <input type="checkbox" className="h-5 w-5 accent-[var(--color-ink)]" checked={state.settings.wakeLock} onChange={(e) => dispatch({ type: "settings", patch: { wakeLock: e.target.checked } })} />
             {t("focus.keepAwake")}
           </label>
         )}
-        <div className="w-full max-w-md text-left"><LockScreenOptions collapsible /></div>
+        <div className="w-full max-w-md text-left"><LockScreenOptions collapsible includeCabin={false} /></div>
         <p className="max-w-md text-xs text-ink-soft">{t("focus.awayNote")}</p>
       </div>
     </section>

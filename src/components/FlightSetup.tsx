@@ -100,7 +100,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                 </p>
                 {valid && actualMin !== null && (
                   <p className="text-xs text-ink-soft tabular">
-                    {t(`speed.${state.settings.speedMode}.name`)} ({rate} km/min) · +{fmt(estKm)} km{!landing && leg ? ` (${legAfterPct}%)` : ""}
+                    {t(`speed.${state.settings.speedMode}.name`)} ({rate} km/min) · +{fmt(estKm)} km{!landing && leg ? ` (${legAfterPct}%)` : ""}{state.settings.cabinSound ? ` · ${t("focus.cabinOn")}` : ""}
                   </p>
                 )}
               </div>
@@ -181,22 +181,6 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                 className="min-h-12 w-full rounded-xl border border-line bg-card px-4" />
               {state.draftNote && note === state.draftNote && <span className="text-xs text-ink-soft">↻ {t("note.carried")}</span>}
             </label>
-
-            {/* Quick sound opt-in toggle right on the launchpad */}
-            <button type="button" aria-pressed={state.settings.cabinSound} aria-label={t("focus.cabinToggleAria")}
-              onClick={() => { buzz(8); dispatch({ type: "settings", patch: { cabinSound: !state.settings.cabinSound } }); }}
-              className={`tap flex min-h-11 items-center justify-between gap-3 rounded-xl border px-4 text-sm font-semibold ${state.settings.cabinSound ? "border-ink bg-ink/5 text-ink" : "border-line bg-card text-ink-soft"}`}>
-              <span className="flex items-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  {state.settings.cabinSound ? <path d="M15.54 8.46a5 5 0 0 1 0 7.07" /> : <line x1="22" y1="9" x2="16" y2="15" />}
-                </svg>
-                {t("focus.cabinAudioLabel")}
-              </span>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${state.settings.cabinSound ? "bg-ink text-paper" : "bg-paper-deep text-ink-soft"}`}>
-                {state.settings.cabinSound ? t("common.on") : t("common.off")}
-              </span>
-            </button>
 
             {/* the start button stays in reach of the thumb, above the tab bar */}
             <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 bg-gradient-to-t from-paper via-paper to-transparent px-4 pb-2 pt-4 sm:bottom-0 sm:not-short:static sm:not-short:mx-0 sm:not-short:bg-none sm:not-short:p-0 short:pt-2">

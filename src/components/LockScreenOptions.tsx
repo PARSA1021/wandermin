@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
+import { useIsTouchDevice } from "@/lib/platform";
 import { cabin } from "./cabin";
 import { isIOS, isStandalone } from "./InstallCard";
 
@@ -21,10 +22,15 @@ function Switch({ on, label, hint, onChange, note }: { on: boolean; label: strin
   );
 }
 
-/** "Know it's running without unlocking": cabin sound (media card) and the lock-screen notice. */
-export function LockScreenOptions({ collapsible = false }: { collapsible?: boolean }) {
+/**
+ * Flight audio + landing notification controls.
+ * - `collapsible={false}` (Settings): cleanly separated Sound and Notification sections.
+ * - `includeCabin={false}` (ActiveFlight): renders Notification toggle only (sound already lives in the Comfort Bar).
+ */
+export function LockScreenOptions({ collapsible = false, includeCabin = true }: { collapsible?: boolean; includeCabin?: boolean }) {
   const { state, dispatch } = useApp();
   const { t } = useI18n();
+  const touch = useIsTouchDevice();
   const [note, setNote] = useState<string | undefined>();
   const s = state.settings;
 
@@ -44,9 +50,12 @@ export function LockScreenOptions({ collapsible = false }: { collapsible?: boole
     else setNote(t("companion.denied"));
   };
 
-  const body = (
+  const cabinHint = touch ? t("companion.cabinHint") : t("companion.cabinDesktopHint");
+  const notifyHint = touch ? t("companion.notifyHint") : t("companion.notifyDesktopHint");
+
+  const soundBlock = includeCabin ? (
     <>
-      <Switch on={s.cabinSound} label={t("companion.cabin")} hint={t("companion.cabinHint")} onChange={toggleCabin} />
+      <Switch on={s.cabinSound} label={t("companion.cabin")} hint={cabinHint} onChange={toggleCabin} />
       {s.cabinSound && (
         <div className="flex flex-col gap-2.5 pb-3">
           <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("focus.cabinAudioLabel")}>
@@ -67,28 +76,50 @@ export function LockScreenOptions({ collapsible = false }: { collapsible?: boole
           </div>
         </div>
       )}
-      <div className="border-t border-line" />
-      <Switch on={s.lockNotice} label={t("companion.notify")} hint={t("companion.notifyHint")} onChange={toggleNotice} note={note} />
     </>
+  ) : null;
+
+  const notifyBlock = (
+    <Switch on={s.lockNotice} label={t("companion.notify")} hint={notifyHint} onChange={toggleNotice} note={note} />
   );
+
   if (!collapsible) {
     return (
-      <section className="rounded-2xl border border-line bg-card px-4 py-1">
-        <p className="pt-3 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("companion.lockTitle")}</p>
-        {body}
-      </section>
+      <div className="flex flex-col gap-4">
+        {includeCabin && (
+          <section className="rounded-3xl border border-line bg-card px-5 py-1">
+            <p className="pt-4 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("companion.soundSection")}</p>
+            {soundBlock}
+          </section>
+        )}
+        <section className="rounded-3xl border border-line bg-card px-5 py-1">
+          <p className="pt-4 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("companion.notifySection")}</p>
+          {notifyBlock}
+        </section>
+      </div>
     );
   }
-  const on = [s.cabinSound && t("companion.cabin"), s.lockNotice && t("companion.notify")].filter(Boolean) as string[];
+
+  const title = !includeCabin
+    ? t("companion.notify")
+    : touch
+      ? t("companion.lockTitle")
+      : t("companion.desktopTitle");
+
+  const on = [includeCabin && s.cabinSound && t("companion.cabin"), s.lockNotice && t("companion.notify")].filter(Boolean) as string[];
   return (
     <details open={s.showLockOptions || !!note} onToggle={(e) => { const open = (e.currentTarget as HTMLDetailsElement).open; if (open !== s.showLockOptions) dispatch({ type: "settings", patch: { showLockOptions: open } }); }}
       className="group rounded-2xl border border-line bg-card px-4">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
-        <span className="flex-1 text-sm font-semibold">{t("companion.lockTitle")}</span>
-        <span className="text-xs text-ink-soft">{on.length ? `✓ ${on.join(" · ")}` : t("common.off")}</span>
+        <span className="flex-1 text-sm font-semibold">{title}</span>
+        <span className="text-xs text-ink-soft">{on.length ? `✓ ${includeCabin ? on.join(" · ") : t("common.on")}` : t("common.off")}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-ink-soft transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </summary>
-      <div className="border-t border-line">{body}</div>
+      <div className="border-t border-line">
+        {soundBlock}
+        {includeCabin && <div className="border-t border-line" />}
+        {notifyBlock}
+      </div>
     </details>
   );
 }

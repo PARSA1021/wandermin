@@ -90,13 +90,7 @@
     "off": "Off"
   },
   "onboarding": {
-    "title": "Where does your journey begin?",
-    "body": "Every focused minute flies you 50 km. Pick a home airport to begin.",
-    "step1": "Focus, and you fly: every minute is 50 km.",
-    "step2": "Land in a real city and collect its postcard.",
-    "step3": "The Postcards tab keeps every card and flight. Missed days cost nothing.",
-    "language": "Language",
-    "pick": "Pick a home airport to begin."
+    "language": "Language"
   },
   "destination": {
     "title": "Choose your next destination",
@@ -194,7 +188,7 @@
     "week": "This week",
     "hours": "{hours} h {minutes} min",
     "minutesShort": "{minutes} min",
-    "subtitle": "Every city you reach leaves a postcard and a boarding pass here.",
+    "subtitle": "All your postcards, passport stamps, badges and flight logs in one place.",
     "viewAll": "All",
     "viewPostcards": "Postcards 50",
     "viewPassport": "Passport & badges",
@@ -216,8 +210,8 @@
     "auto": "Device language",
     "departureLocked": "Your journey started in {city}. The departure can't change once you've flown.",
     "defaultMinutes": "Default session",
-    "data": "Your data",
-    "dataBody": "Everything is stored only on this device. Save a backup file before switching phones or clearing browser data.",
+    "data": "Data & storage",
+    "dataBody": "Your travel log saves automatically on this device. Export a backup file anytime you switch devices.",
     "export": "Save a backup file",
     "reset": "Erase all travel data",
     "resetConfirm": "Erase every session, postcard and pass? This can't be undone.",
@@ -257,8 +251,10 @@
   "companion": {
     "cabin": "Cabin sound + lock-screen card",
     "cabinHint": "Plays a soft cabin hum, which puts a flight card with your destination and landing time on the lock screen — you can pause from there too.",
+    "cabinDesktopHint": "Plays soothing cabin white noise (Cabin hum, Night flight, or Cockpit rain) while you focus.",
     "notify": "Landing notifications",
     "notifyHint": "Shows your landing time while you focus, and tells you when you land.",
+    "notifyDesktopHint": "Sends a quiet browser notification when your flight lands or a break ends.",
     "denied": "Notifications are blocked. Allow them in your browser or system settings.",
     "unsupported": "Not available in this browser.",
     "iosInstallFirst": "On iPhone and iPad, notifications work after installing the app to your home screen.",
@@ -272,6 +268,9 @@
     "doneTitle": "Session complete",
     "doneBody": "{minutes} focus minutes flown.",
     "lockTitle": "Show the flight on the lock screen",
+    "desktopTitle": "Cabin sound & notifications",
+    "soundSection": "Cabin sound",
+    "notifySection": "Notifications",
     "volume": "Volume"
   },
   "theme": {
@@ -302,7 +301,7 @@
     "back": "Back",
     "progress": "Step {step} of {total}",
     "fromTitle": "Where are you flying from?",
-    "fromBody": "Your home airport. You can start over later in Settings.",
+    "fromBody": "Your starting airport. You can change it in Settings anytime before your first flight.",
     "nearYou": "Near you",
     "next": "Next",
     "toTitle": "First flight from {city}",
@@ -336,7 +335,7 @@
     "locked": "Not visited yet",
     "away": "about {minutes} min of focus",
     "here": "You're here",
-    "hereBody": "You're here now. Fly somewhere and come back to collect this city's postcard.",
+    "hereBody": "You're staying here right now. Fly out to another city and return to unlock this city's postcard.",
     "routeTime": "About {minutes} min of focus from where you are · {km} km",
     "go": "Fly here",
     "flyingCta": "Keep flying",
@@ -376,18 +375,6 @@
     "nonstopBody": "Flown start to finish without a pause.",
     "nonstopCount": "Nonstop {n}"
   },
-  "firstTrip": {
-    "title": "Your first trip",
-    "hide": "Hide",
-    "fly": "Take your first flight",
-    "flyHint": "Tap the red button above to take off. The plane flies while you focus.",
-    "card": "Collect your first postcard",
-    "cardHint": "Land and the city's postcard goes into the Postcards tab. Time keeps counting even if you leave the app.",
-    "next": "Pick your next city",
-    "nextHint": "Tap a suggested city to fly on, or search for any city.",
-    "doneSr": "done",
-    "seeCards": "See your postcards →"
-  },
   "notice": {
     "recovered": "Part of your saved data couldn't be read. The original was kept aside, untouched.",
     "recoveredCta": "See the original",
@@ -401,7 +388,7 @@
     "latest": "You're up to date",
     "available": "A new version is available",
     "offline": "Connect to the internet to check",
-    "hint": "Updating keeps your travel record and any flight in progress."
+    "hint": "Your travel record and any active flight remain safe after updating."
   },
   "rewards": {
     "dailyGoalLabel": "Today's flight goal",
@@ -452,13 +439,13 @@
   },
   "manual": {
     "tab": { "guide": "Quick guide", "manual": "Flight rules" },
-    "speedTitle": "1. Why 1 min = 50 km? (Two speed modes)",
-    "speedBody": "Default Focus Express (50 km/min = 1,250 km in 25 min) is tuned so a single Pomodoro lands in neighbouring hubs like Seoul → Tokyo (1,149 km). For deep multi-hour sessions, switch to Real Jetliner (15 km/min, ~900 km/h) in Settings. Past logs always keep the rate they were flown at.",
-    "navTitle": "2. Real great-circle math & local time zones",
-    "navBody": "Distances follow Earth's great-circle Haversine curve. The window sky (dawn, day, dusk, night), postcard postmarks, and arrival clocks all follow each destination's real IANA time zone.",
-    "honestTitle": "3. Honest focus accounting & timestamps",
-    "honestBody": "Progress is computed from UTC start and pause timestamps rather than counting down a variable, so it stays exact even when locked or closed. Sessions under 1 minute and breaks earn 0 km, and distance stops on landing (never banked) so boarding passes and logs match 1:1. Nonstop requires completing a flight with zero pauses.",
-    "ranksTitle": "4. Pilot ranks & shame-free streaks",
-    "ranksBody": "Your pilot rank rises across 6 tiers by total km flown. Your streak stays alive through today until midnight so taking a breather never feels punishing."
+    "speedTitle": "1. Two flight speed modes",
+    "speedBody": "Focus Express (50 km/min = 1,250 km in 25 min) lets a single Pomodoro reach nearby hubs like Seoul → Tokyo (1,149 km). For deep multi-hour sessions, switch to Real Jetliner (15 km/min · ~900 km/h) anytime in Settings.",
+    "navTitle": "2. Real world routes and local clocks",
+    "navBody": "Distances follow real flight paths across the globe. Your cabin window sky, postcard postmark, and arrival time all adjust automatically to each destination's local time zone.",
+    "honestTitle": "3. Accurate timing & landing rules",
+    "honestBody": "Time keeps flowing accurately even if you switch apps or lock your screen. Breaks and sessions under 1 minute add no distance, and a flight finishes when your plane lands. Complete a session with zero pauses to earn Nonstop status.",
+    "ranksTitle": "4. Pilot ranks & gentle streaks",
+    "ranksBody": "Climb through 6 pilot ranks as your total distance grows. Yesterday's streak holds steady until midnight today, so taking a day off never feels punishing."
   }
 }

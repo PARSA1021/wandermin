@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { buzz, startSession } from "@/components/session";
-import { CITIES, COUNTRIES, getCity, getCountry } from "@/data";
+import { CITIES, getCity, getCountry } from "@/data";
 import { rateOf } from "@/config/travel";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
@@ -12,7 +12,6 @@ import { Notice } from "@/components/Notice";
 import { NoteReview } from "@/components/NoteReview";
 import { HowItWorksButton } from "@/components/HowItWorks";
 import { InstallCard } from "@/components/InstallCard";
-import { FirstTrip } from "@/components/FirstTrip";
 import { ArtImage } from "@/components/ArtImage";
 import { postcardJob } from "@/components/PostcardViewer";
 import { getSceneAvailable } from "@/features/art/available";
@@ -45,7 +44,7 @@ export default function HomePage() {
   const quickMinutes = fitSessionMinutes(state.settings.defaultMinutes, flightLeftMs(state));
   const quick = plannedSessionMs(state, quickMinutes);
   const finalStop = state.plan.stops.at(-1);
-  const stampCount = new Set([...(state.ledger.length ? [getCity(state.plan.departureId).countryCode] : []), ...journey.arrivals.map((a) => getCity(a.cityId).countryCode)]).size;
+  const collectedCities = new Set(journey.arrivals.map((a) => a.cityId)).size;
   const rate = rateOf(state.settings.speedMode);
   const heroPass = leg ? livePass(state.plan, state.ledger, timeZone, state.active?.kind === "focus"
     ? { startedAt: state.active.startedAt, elapsedMinutes: elapsedMs(state.active, now) / 60000, kmPerMinute: state.active.kmPerMinute }
@@ -117,9 +116,9 @@ export default function HomePage() {
         </>
       )}
 
-      {/* Daily flight goal & streak card (shown once the traveller has completed at least 1 flight) */}
+      {/* Daily flight goal, streak & compact journey milestone */}
       {state.ledger.length > 0 && (
-        <section aria-label={t("rewards.dailyGoalLabel")} className="flex flex-col gap-2 rounded-2xl border border-line bg-card px-4 py-3 sm:flex-row sm:items-center sm:gap-5">
+        <section aria-label={t("rewards.dailyGoalLabel")} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-card px-4 py-3 sm:flex-row sm:items-center sm:gap-5">
           <div className="flex-1">
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="font-bold">
@@ -133,10 +132,14 @@ export default function HomePage() {
               <div className={`h-full rounded-full transition-[width] ${stats.dailyGoalMet ? "bg-ok" : "bg-accent"}`} style={{ width: `${Math.max(stats.todayMinutes > 0 ? 4 : 0, stats.dailyProgress * 100)}%` }} />
             </div>
           </div>
-          <div className="flex items-center justify-between gap-3 border-t border-line pt-2 text-xs sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+          <div className="flex items-center justify-between gap-4 border-t border-line pt-2 text-xs sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
             <div>
               <span className="block text-ink-soft">{t("rewards.streakLabel")}</span>
               <b className="text-sm tabular">{t("rewards.streakDays", { days: stats.currentStreak })}</b>
+            </div>
+            <div>
+              <span className="block text-ink-soft">{t("collection.title")}</span>
+              <b className="text-sm tabular">{collectedCities}/{CITIES.length}</b>
             </div>
             <Link href="/journal#pilot-log" className="tap min-h-10 inline-flex items-center rounded-xl border border-line bg-paper px-3 font-semibold text-ink">
               {t("rewards.viewBadges")}
@@ -145,30 +148,7 @@ export default function HomePage() {
         </section>
       )}
 
-      <FirstTrip />
       <InstallCard dismissible />
-
-      {state.ledger.length > 0 && (
-        <section aria-label={t("home.statsLabel")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-          {[
-            [t("journal.totalFocus"), t("journal.minutesShort", { minutes: fmt(Math.round(journey.totalFocusMinutes)) })],
-            [t("home.today"), t("journal.minutesShort", { minutes: fmt(Math.round(stats.todayMinutes)) })],
-            [t("journal.distance"), `${fmt(Math.round(journey.totalKm))} km`],
-            [t("journal.cities"), fmt(new Set(journey.arrivals.map((a) => a.cityId)).size)],
-          ].map(([label, value], i) => (
-            <div key={i} className="flex shrink-0 items-baseline gap-2 rounded-full border border-line bg-card px-4 py-2">
-              <span className="text-xs text-ink-soft">{label}</span>
-              <span className="font-bold tabular">{value}</span>
-            </div>
-          ))}
-          {[[t("collection.title"), `${new Set(journey.arrivals.map((a) => a.cityId)).size}/${CITIES.length}`], [t("passport.title"), `${stampCount}/${COUNTRIES.length}`]].map(([label, value]) => (
-            <Link key={label} href="/journal" className="tap flex shrink-0 items-baseline gap-2 rounded-full border border-accent/40 bg-accent/10 px-4 py-2">
-              <span className="text-xs text-accent">{label}</span>
-              <span className="font-bold tabular text-accent">{value}</span>
-            </Link>
-          ))}
-        </section>
-      )}
 
       <section>
         <div className="mb-3 flex items-baseline justify-between gap-3">

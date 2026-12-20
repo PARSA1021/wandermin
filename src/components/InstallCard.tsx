@@ -2,12 +2,13 @@
 import { useEffect, useState } from "react";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
+import { isNativeApp } from "@/lib/platform";
 
 interface InstallPromptEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> }
 
 export function isStandalone(): boolean {
   if (typeof window === "undefined") return false;
-  return window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return isNativeApp() || window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
 export function isIOS(): boolean {
@@ -23,8 +24,10 @@ export function InstallCard({ dismissible = false }: { dismissible?: boolean }) 
   const { state, dispatch } = useApp();
   const { t } = useI18n();
   const [standalone, setStandalone] = useState(true);
+  const [native, setNative] = useState(false);
   const [canPrompt, setCanPrompt] = useState(false);
   useEffect(() => {
+    setNative(isNativeApp());
     setStandalone(isStandalone());
     setCanPrompt(!!deferred);
     const onPrompt = () => setCanPrompt(true);
@@ -34,6 +37,7 @@ export function InstallCard({ dismissible = false }: { dismissible?: boolean }) 
     return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled); };
   }, []);
 
+  if (native) return null;
   if (standalone) return dismissible ? null : <p className="text-sm text-ok">✓ {t("pwa.installed")}</p>;
   if (dismissible && state.settings.installDismissed) return null;
   // on the home screen, wait until the first finished session so the nudge is about keeping something real
