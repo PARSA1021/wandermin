@@ -1,5 +1,6 @@
 "use client";
 import type { ActivityId, SessionKind } from "@/features/focus/timer";
+import { nativeHaptic } from "@/lib/nativeBridge";
 import type { Action, Settings } from "@/store/state";
 import { cabin } from "./cabin";
 
@@ -34,11 +35,15 @@ export function startSession(
   });
 }
 
-/** Light haptic tap where supported (Android); silently ignored elsewhere. */
+/** Light haptic tap where supported (native iOS/Android Taptic Engine or browser Vibration API). */
 export function buzz(pattern: number | number[] = 20) {
-  try {
-    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
-    if (ua && !ua.hasBeenActive) return; // before the first tap the browser would refuse (and log a warning)
-    navigator.vibrate?.(pattern);
-  } catch { /* unsupported */ }
+  const heavy = Array.isArray(pattern) ? pattern.length > 1 : pattern >= 20;
+  void nativeHaptic(heavy).then((handled) => {
+    if (handled) return;
+    try {
+      const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+      if (ua && !ua.hasBeenActive) return; // before the first tap the browser would refuse (and log a warning)
+      navigator.vibrate?.(pattern);
+    } catch { /* unsupported */ }
+  });
 }

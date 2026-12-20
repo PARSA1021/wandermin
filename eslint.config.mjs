@@ -5,7 +5,7 @@ import { FlatCompat } from "@eslint/eslintrc";
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
 const config = [
-  { ignores: [".next/**", "out/**", "node_modules/**", "public/**", "next-env.d.ts"] },
+  { ignores: [".next/**", "out/**", "ios/**", "android/**", "node_modules/**", "public/**", "next-env.d.ts"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     // the art is tiny pixel images made on the device (blob: URLs) and scaled up crisply with CSS;

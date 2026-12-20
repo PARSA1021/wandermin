@@ -1,4 +1,5 @@
 "use client";
+import { Capacitor } from "@capacitor/core";
 import { useEffect, useState } from "react";
 
 type NativeWindow = Window & {
@@ -13,6 +14,7 @@ type NativeWindow = Window & {
  */
 export function isNativeApp(): boolean {
   if (typeof window === "undefined") return false;
+  if (Capacitor.isNativePlatform()) return true;
   const w = window as NativeWindow;
   if (w.Capacitor?.isNativePlatform?.()) return true;
   if (w.ReactNativeWebView !== undefined) return true;

@@ -13,6 +13,7 @@ import { getCity } from "@/data";
 import { elapsedMs, expectedEndAt, formatClock, isDue, remainingMs } from "@/features/focus/timer";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
+import { cancelNativeFlightAlarm, isCapacitorNative, scheduleNativeFlightAlarm } from "@/lib/nativeBridge";
 import { cabin } from "./cabin";
 import { buzz } from "./session";
 
@@ -165,12 +166,40 @@ export function FlightCompanion() {
     return () => el.removeEventListener("timeupdate", tick);
   }, [dispatch]);
 
-  // quiet lock-screen notice while flying
+  // quiet lock-screen notice while flying (web) + exact OS alarm scheduling (native Capacitor)
   useEffect(() => {
-    if (!state.settings.lockNotice) { clearNotice(); return; }
-    if (active) notify(title, body(Date.now()), { silent: true });
-    else clearNotice();
-  }, [active?.id, paused, state.settings.lockNotice, title]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!state.settings.lockNotice) {
+      clearNotice();
+      void cancelNativeFlightAlarm();
+      return;
+    }
+    if (active) {
+      const now = Date.now();
+      if (isCapacitorNative()) {
+        if (!paused) {
+          const endMs = expectedEndAt(active, now);
+          const alarmTitle = active.kind === "break"
+            ? t("focus.breakDone")
+            : destination
+              ? t("companion.arrivedTitle", { city: name(destination.name) })
+              : t("companion.doneTitle");
+          const alarmBody = active.kind === "break"
+            ? t("home.nextFlight")
+            : destination
+              ? t("companion.arrivedBody")
+              : t("companion.doneBody", { minutes: Math.round(active.plannedMs / 60000) });
+          void scheduleNativeFlightAlarm({ atMs: endMs, title: alarmTitle, body: alarmBody });
+        } else {
+          void cancelNativeFlightAlarm();
+        }
+      } else {
+        notify(title, body(now), { silent: true });
+      }
+    } else {
+      clearNotice();
+      void cancelNativeFlightAlarm();
+    }
+  }, [active?.id, active?.kind, active?.plannedMs, paused, state.settings.lockNotice, title]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // chime and a final notice when a focus session lands
   const seen = useRef({ ledger: state.ledger.length, arrivals: state.pendingArrivals.length });
@@ -192,7 +221,7 @@ export function FlightCompanion() {
       cabin.ding();
       buzz([40, 80, 40]);
     }
-    if (!state.settings.lockNotice || !shouldNotify) return;
+    if (!state.settings.lockNotice || !shouldNotify || isCapacitorNative()) return;
     const arrived = state.pendingArrivals.length > before.arrivals ? state.pendingArrivals.at(-1) : undefined;
     if (arrived) notify(t("companion.arrivedTitle", { city: name(getCity(arrived).name) }), t("companion.arrivedBody"), { silent: false, tag: "wm-arrival" });
     else notify(t("companion.doneTitle"), t("companion.doneBody", { minutes: Math.round(last.focusedMs / 60000) }), { silent: false, tag: "wm-arrival" });
@@ -206,7 +235,7 @@ export function FlightCompanion() {
     if (document.hidden) return;
     cabin.ding();
     buzz([30, 60, 30]);
-    if (state.settings.lockNotice) notify(t("focus.breakDone"), t("home.nextFlight"), { silent: false, tag: "wm-arrival" });
+    if (state.settings.lockNotice && !isCapacitorNative()) notify(t("focus.breakDone"), t("home.nextFlight"), { silent: false, tag: "wm-arrival" });
   }, [breakOver]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;

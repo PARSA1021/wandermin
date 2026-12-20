@@ -3,8 +3,10 @@ import "./globals.css";
 import { ClientRoot } from "@/components/ClientRoot";
 import { splashStartupImages } from "@/config/splash";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://wandermin.vercel.app";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://wandermin.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: { default: "WANDERMIN — 집중하면 세계를 여행하는 타이머", template: "%s · WANDERMIN" },
   applicationName: "WANDERMIN",
   keywords: ["집중 타이머", "뽀모도로", "공부 타이머", "focus timer", "pomodoro", "study timer", "travel", "postcards"],

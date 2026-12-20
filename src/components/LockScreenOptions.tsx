@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
-import { useIsTouchDevice } from "@/lib/platform";
+import { useIsTouchDevice, isNativeApp } from "@/lib/platform";
+import { requestNativeNotifyPermission } from "@/lib/nativeBridge";
 import { cabin } from "./cabin";
 import { isIOS, isStandalone } from "./InstallCard";
 
@@ -44,6 +45,12 @@ export function LockScreenOptions({ collapsible = false, includeCabin = true }: 
   const toggleNotice = async () => {
     setNote(undefined);
     if (s.lockNotice) { dispatch({ type: "settings", patch: { lockNotice: false } }); return; }
+    if (isNativeApp()) {
+      const granted = await requestNativeNotifyPermission();
+      if (granted) dispatch({ type: "settings", patch: { lockNotice: true } });
+      else setNote(t("companion.denied"));
+      return;
+    }
     if (typeof Notification === "undefined") { setNote(isIOS() && !isStandalone() ? t("companion.iosInstallFirst") : t("companion.unsupported")); return; }
     const result = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     if (result === "granted") dispatch({ type: "settings", patch: { lockNotice: true } });
