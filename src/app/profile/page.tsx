@@ -118,6 +118,10 @@ export default function ProfilePage() {
         <div className="mb-3 rounded-2xl border border-line bg-paper px-4 py-3 text-xs text-ink-soft tabular">
           {t("profile.flightPreview", { minutes: s.defaultMinutes, km: fmt(sessionKm), goal: s.dailyGoalMinutes, sessions: dailySessions })}
         </div>
+        <Row title={t("settings.autoBreak")}>
+          <button role="switch" aria-checked={s.autoBreak} onClick={() => dispatch({ type: "settings", patch: { autoBreak: !s.autoBreak } })}
+            className={`min-h-11 rounded-full px-5 font-semibold ${s.autoBreak ? "bg-ink text-paper" : "border border-line"}`}>{s.autoBreak ? t("common.on") : t("common.off")}</button>
+        </Row>
         <Row title={t("settings.reduceMotion")}>
           <button role="switch" aria-checked={s.reduceMotion} onClick={() => dispatch({ type: "settings", patch: { reduceMotion: !s.reduceMotion } })}
             className={`min-h-11 rounded-full px-5 font-semibold ${s.reduceMotion ? "bg-ink text-paper" : "border border-line"}`}>{s.reduceMotion ? t("common.on") : t("common.off")}</button>

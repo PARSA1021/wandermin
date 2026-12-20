@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CITIES, getCity } from "@/data";
-import { fitSessionMinutes, nextOptions } from "@/features/travel/next";
+import { findExtendDestination, fitSessionMinutes, nextOptions } from "@/features/travel/next";
+import { computeJourney } from "@/features/travel/journey";
 import { hoursAhead, localClock, localDate } from "@/features/travel/localTime";
 
 describe("next flights", () => {
@@ -37,6 +38,15 @@ describe("session fitted to the flight", () => {
     expect(fitSessionMinutes(25, 36 * min)).toBe(25);
     expect(fitSessionMinutes(25, undefined)).toBe(25);
     expect(fitSessionMinutes(175, 185 * min)).toBe(175); // never past the 180-minute limit
+  });
+  it("finds a connected extension stop when the planned flight is shorter than targetMinutes", () => {
+    const plan = { departureId: "seoul", stops: ["tokyo"] }; // ~1149km (~23 min at 50km/min)
+    const journey = computeJourney(plan, []);
+    const ext = findExtendDestination(plan, journey, 50, 50);
+    expect(ext).not.toBeNull();
+    expect(ext!.stops.length).toBeGreaterThanOrEqual(1);
+    expect(ext!.totalKm).toBeGreaterThanOrEqual(2500);
+    expect(findExtendDestination(plan, journey, 15, 50)).toBeNull();
   });
 });
 

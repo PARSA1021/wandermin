@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n/react";
 import { isNativeApp } from "@/lib/platform";
@@ -33,6 +34,10 @@ export function AboutApp() {
       </div>
       {!native && line && <p role="status" className={`mt-2 text-sm ${status.kind === "available" ? "font-semibold text-accent" : "text-ink-soft"}`} data-update-status={status.kind}>{line}</p>}
       <p className="mt-2 text-xs text-ink-soft">{t("about.hint")}</p>
+      <div className="mt-3 flex flex-wrap gap-4 border-t border-line pt-3 text-xs font-semibold text-ink-soft">
+        <Link href="/privacy" className="tap underline underline-offset-4 hover:text-ink">{t("about.privacy")}</Link>
+        <Link href="/terms" className="tap underline underline-offset-4 hover:text-ink">{t("about.terms")}</Link>
+      </div>
     </section>
   );
 }

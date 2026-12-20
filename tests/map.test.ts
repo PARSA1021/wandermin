@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CITIES } from "@/data";
 import { LAND_PATH } from "@/features/map/land";
-import { MAP_H, MAP_W, fitBox, projX, projY } from "@/features/map/projection";
+import { MAP_H, MAP_W, fitBox, panBox, projX, projY, zoomBox } from "@/features/map/projection";
 
 describe("world map", () => {
   it("places every city inside the map frame", () => {
@@ -40,5 +40,16 @@ describe("world map", () => {
     expect(b.y + b.h).toBeLessThanOrEqual(MAP_H + 1e-9);
     expect(b.w).toBeLessThan(MAP_W / 2); // actually zoomed in
     expect(fitBox([])).toEqual({ x: 0, y: 0, w: MAP_W, h: MAP_H });
+  });
+
+  it("zooms and pans cleanly within the map frame bounds", () => {
+    const full = { x: 0, y: 0, w: MAP_W, h: MAP_H };
+    const zoomed = zoomBox(full, 0.5, { nx: 0.8, ny: 0.3 });
+    expect(zoomed.w).toBeCloseTo(MAP_W * 0.5, 4);
+    expect(zoomed.x).toBeGreaterThan(0);
+    expect(zoomed.x + zoomed.w).toBeLessThanOrEqual(MAP_W + 1e-9);
+    const panned = panBox(zoomed, 2, -2);
+    expect(panned.x).toBe(0);
+    expect(panned.y + panned.h).toBeCloseTo(MAP_H, 5);
   });
 });

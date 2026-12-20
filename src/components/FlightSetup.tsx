@@ -4,7 +4,7 @@ import { getCity } from "@/data";
 import { rateOf } from "@/config/travel";
 import { BREAK_MINUTES, CUSTOM_RANGE, PRESET_MINUTES, ceilMinutes, type ActivityId } from "@/features/focus/timer";
 import { livePass } from "@/features/tickets/passes";
-import { fitSessionMinutes } from "@/features/travel/next";
+import { fitSessionMinutes, findExtendDestination } from "@/features/travel/next";
 import { flightLeftMs, plannedSessionMs } from "@/store/state";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
@@ -62,6 +62,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const legAfterPct = leg && estKm > 0 ? Math.min(100, Math.round(((leg.travelledKm + estKm) / leg.legKm) * 100)) : 0;
   const showFinishChip = leftMin !== undefined && leftMin >= CUSTOM_RANGE.min && leftMin <= CUSTOM_RANGE.max && !PRESET_MINUTES.includes(leftMin as (typeof PRESET_MINUTES)[number]);
   const selectedTooLong = valid && leftMin !== undefined && chosen > leftMin;
+  const extendPlan = selectedTooLong ? findExtendDestination(state.plan ?? null, journey, chosen, rate) : null;
   const activityLabel = activity === "custom" ? customActivity.trim() || t("timer.activity.custom") : t(`timer.activity.${activity}` as MessageKey);
 
   return (
@@ -151,13 +152,21 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                     </div>
                     {custom && !valid && <p id="custom-hint" className="mt-2 text-sm text-accent">{t("focus.customMinutes")}</p>}
                     {valid && actualMin !== null && (
-                      <p className="mt-2.5 rounded-xl bg-paper px-3 py-2 text-xs text-ink-soft tabular">
-                        {selectedTooLong && landing
-                          ? t("focus.cappedNote", { chosen, actual: actualMin, city: landing.city })
-                          : landing
-                            ? t("focus.exactNote", { actual: actualMin, km: fmt(estKm), city: landing.city })
-                            : t("focus.partialNote", { actual: actualMin, km: fmt(estKm), pct: legAfterPct })}
-                      </p>
+                      <div className="mt-2.5 flex flex-col gap-2 rounded-xl bg-paper px-3 py-2 text-xs text-ink-soft tabular">
+                        <p>
+                          {selectedTooLong && landing
+                            ? t("focus.cappedNote", { chosen, actual: actualMin, city: landing.city })
+                            : landing
+                              ? t("focus.exactNote", { actual: actualMin, km: fmt(estKm), city: landing.city })
+                              : t("focus.partialNote", { actual: actualMin, km: fmt(estKm), pct: legAfterPct })}
+                        </p>
+                        {extendPlan && (
+                          <button type="button" onClick={() => { buzz(10); dispatch({ type: "extend-destination", cityId: extendPlan.cityId, now: Date.now() }); }}
+                            className="tap self-start rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1.5 font-semibold text-accent">
+                            + {t("focus.extendRoute", { city: name(getCity(extendPlan.cityId).name), chosen })}
+                          </button>
+                        )}
+                      </div>
                     )}
                   </fieldset>
                 </div>

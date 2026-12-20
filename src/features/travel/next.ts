@@ -1,5 +1,6 @@
 import { CITIES, getCity } from "@/data";
 import { legDistanceKm, shortestPath, suggestNext } from "./graph";
+import { routeRemainingKm, type Journey, type TravelPlan } from "./journey";
 
 export interface NextOption { cityId: string; km: number; via: string[]; newCountry: boolean }
 
@@ -41,4 +42,32 @@ export function fitSessionMinutes(usualMinutes: number, flightMs: number | undef
   if (flightMs === undefined || !Number.isFinite(flightMs) || flightMs <= 0) return usualMinutes;
   const flight = Math.ceil(flightMs / 60000);
   return flight > usualMinutes && flight <= usualMinutes + 10 && flight <= 180 ? flight : usualMinutes;
+}
+
+/** Find the shortest connected extension destination so total route time reaches `targetMinutes`. */
+export function findExtendDestination(
+  plan: TravelPlan | null,
+  journey: Journey | null,
+  targetMinutes: number,
+  rate: number,
+): { cityId: string; stops: string[]; totalKm: number } | null {
+  if (!plan || !journey || !journey.currentLeg || rate <= 0) return null;
+  const remaining = routeRemainingKm(plan, journey);
+  const neededKm = targetMinutes * rate;
+  if (remaining >= neededKm) return null;
+
+  const from = plan.stops.at(-1) ?? plan.departureId;
+  const visited = new Set([plan.departureId, ...plan.stops]);
+  let best: { cityId: string; stops: string[]; totalKm: number } | null = null;
+
+  for (const c of CITIES) {
+    if (c.id === from || visited.has(c.id)) continue;
+    const r = route(from, c.id);
+    if (!r) continue;
+    const totalKm = remaining + r.km;
+    if (totalKm >= neededKm && (!best || totalKm < best.totalKm)) {
+      best = { cityId: c.id, stops: [...r.via, c.id], totalKm };
+    }
+  }
+  return best;
 }

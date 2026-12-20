@@ -86,6 +86,7 @@
     "reduceMotion": "Reduce motion",
     "theme": "Theme",
     "windowView": "View from the window while focusing",
+    "autoBreak": "Auto-start 5-min break after flight",
     "on": "On",
     "off": "Off"
   },
@@ -157,7 +158,8 @@
     "exactLandChip": "Land · {time}",
     "cappedNote": "You picked {chosen} min, but {city} is {actual} min away — the session ends on landing.",
     "exactNote": "This {actual}-min flight covers {km} km and lands in {city}.",
-    "partialNote": "This {actual}-min flight covers {km} km ({pct}% of this leg)."
+    "partialNote": "This {actual}-min flight covers {km} km ({pct}% of this leg).",
+    "extendRoute": "Extend via {city} to fly all {chosen} min"
   },
   "arrival": {
     "title": "Welcome to {city}!",
@@ -285,7 +287,11 @@
     "credit": "Coastlines: Natural Earth (public domain)",
     "label": "World map showing your route",
     "tapHint": "Tap any city dot on the map to preview its route and flight time",
-    "setRoute": "Set route only"
+    "setRoute": "Set route only",
+    "zoomLabel": "Map zoom controls",
+    "zoomIn": "Zoom in map",
+    "zoomOut": "Zoom out map",
+    "resetZoom": "Reset zoom"
   },
   "welcome": {
     "lead": "Focus, and you fly between real cities. Every arrival leaves you a postcard.",
@@ -388,7 +394,9 @@
     "latest": "You're up to date",
     "available": "A new version is available",
     "offline": "Connect to the internet to check",
-    "hint": "Your travel record and any active flight remain safe after updating."
+    "hint": "Your travel record and any active flight remain safe after updating.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use"
   },
   "rewards": {
     "dailyGoalLabel": "Today's flight goal",

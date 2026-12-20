@@ -300,4 +300,16 @@ describe("flight speed modes", () => {
     expect(parsed.settings.activity).toBe("custom");
     expect(parsed.settings.customActivity).toBe("TOEIC Reading Practice Extra L");
   });
+
+  it("extends the route without replacing current stops and supports auto-break", () => {
+    let st = reduce(trip(), { type: "settings", patch: { autoBreak: true } });
+    st = reduce(st, { type: "extend-destination", cityId: "osaka", now: T });
+    expect(st.plan!.stops).toEqual(["tokyo", "osaka"]);
+    st = reduce(st, { type: "start", id: "ext1", minutes: 30, activity: "studying", now: T });
+    const planned = st.active!.plannedMs;
+    st = reduce(st, { type: "reconcile", now: T + planned + 500 });
+    expect(st.ledger).toHaveLength(1);
+    expect(st.active?.kind).toBe("break");
+    expect(st.active?.plannedMs).toBe(5 * min);
+  });
 });

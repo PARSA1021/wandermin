@@ -5,7 +5,7 @@
 import { rateOf, type SpeedMode } from "@/config/travel";
 import { CITIES } from "@/data";
 import { MIN_RECORD_MS, complete, pause, resume, startSession, type ActiveSession, type ActivityId, type SessionKind } from "@/features/focus/timer";
-import { addSession, computeJourney, rerouteTo, routeRemainingKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
+import { addSession, computeJourney, extendRouteTo, rerouteTo, routeRemainingKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
 import type { Locale } from "@/i18n/config";
 
 export const STATE_VERSION = 1;
@@ -38,6 +38,8 @@ export interface Settings {
   dailyGoalMinutes: number;
   /** Flight speed mode: "express" (50 km/min) or "real" (15 km/min). */
   speedMode: SpeedMode;
+  /** Automatically start a 5-minute break when a focus session lands/finishes naturally. */
+  autoBreak: boolean;
 }
 
 export interface CancelledSession { id: string; cancelledAt: number; focusedMs: number }
@@ -69,7 +71,7 @@ export interface AppState {
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express" },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -87,6 +89,7 @@ export const UNDO_MS = 8_000;
 export type Action =
   | { type: "choose-departure"; departureId: string }
   | { type: "set-destination"; cityId: string; now?: number }
+  | { type: "extend-destination"; cityId: string; now?: number }
   | { type: "start"; id: string; minutes: number; activity: ActivityId; kind?: SessionKind; customActivity?: string; note?: string; now: number }
   | { type: "note-result"; sessionId: string; done: boolean }
   | { type: "pause"; now: number }
@@ -136,9 +139,19 @@ function finishActive(state: AppState, now: number, auto: boolean): AppState {
   const ledger = addSession(state.ledger, record);
   const after = state.plan ? computeJourney(state.plan, ledger).arrivals : [];
   const fresh = after.slice(before).map((a) => a.cityId);
+  const nextBreak = auto && !whileAway && state.settings.autoBreak
+    ? startSession({
+        id: `${record.id}-brk`,
+        kind: "break",
+        activity: state.active.activity,
+        minutes: 5,
+        kmPerMinute: record.kmPerMinute,
+        now,
+      })
+    : null;
   return {
     ...state,
-    active: null,
+    active: nextBreak,
     ledger,
     pendingArrivals: [...state.pendingArrivals, ...fresh],
     noteReview: record.note && ledger.length > state.ledger.length ? record.id : state.noteReview,
@@ -156,6 +169,10 @@ export function reduce(state: AppState, action: Action): AppState {
       if (!state.plan || state.active) return state; // don't re-plan mid-flight
       const journey = computeJourney(state.plan, state.ledger);
       return { ...state, plan: rerouteTo(state.plan, journey, action.cityId, action.now ?? Date.now()) };
+    }
+    case "extend-destination": {
+      if (!state.plan || state.active) return state;
+      return { ...state, plan: extendRouteTo(state.plan, action.cityId, action.now ?? Date.now()) };
     }
     case "start":
       if (state.active) return state;
@@ -282,7 +299,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const dailyGoalMinutes = finite(s.settings?.dailyGoalMinutes) ? Math.max(10, Math.min(300, Math.round(s.settings.dailyGoalMinutes))) : 50;
   const speedMode: SpeedMode = s.settings?.speedMode === "real" ? "real" : "express";
   const customActivity = typeof s.settings?.customActivity === "string" ? s.settings.customActivity.trim().slice(0, 30) : "";
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  const autoBreak = Boolean(s.settings?.autoBreak);
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

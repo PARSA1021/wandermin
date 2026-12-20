@@ -173,6 +173,17 @@ export function rerouteTo(plan: TravelPlan, journey: Journey, targetId: string, 
   return { departureId: plan.departureId, stops: [...kept, ...added], addedAt: [...keptAt, ...added.map(() => now)] };
 }
 
+/** Append additional legs from the final planned stop without altering the current planned stops. */
+export function extendRouteTo(plan: TravelPlan, targetId: string, now = Date.now()): TravelPlan {
+  const from = plan.stops.at(-1) ?? plan.departureId;
+  if (from === targetId) return plan;
+  const path = shortestPath(from, targetId);
+  if (!path || path.length < 2) return plan;
+  const added = path.slice(1);
+  const baseAt = plan.stops.map((_, i) => plan.addedAt?.[i] ?? 0);
+  return { departureId: plan.departureId, stops: [...plan.stops, ...added], addedAt: [...baseAt, ...added.map(() => now)] };
+}
+
 /** Distance left to the final planned stop — the most a new focus session can fly. */
 export function routeRemainingKm(plan: TravelPlan, journey: Journey): number {
   if (!journey.currentLeg) return 0;

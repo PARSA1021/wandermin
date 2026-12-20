@@ -86,6 +86,7 @@
     "reduceMotion": "動きを減らす",
     "theme": "テーマ",
     "windowView": "集中中に窓の外の景色を見る",
+    "autoBreak": "着陸後に5分休憩を自動開始",
     "on": "オン",
     "off": "オフ"
   },
@@ -157,7 +158,8 @@
     "exactLandChip": "到着 · {time}",
     "cappedNote": "{chosen}分を選びましたが、{city}まで残り{actual}分のため着陸と同時に終了します。",
     "exactNote": "この{actual}分のフライトで{km}km進み、{city}に到着します。",
-    "partialNote": "この{actual}分のフライトで{km}km進みます（この区間の{pct}%）。"
+    "partialNote": "この{actual}分のフライトで{km}km進みます（この区間の{pct}%）。",
+    "extendRoute": "{city}経由でルートを延ばして{chosen}分集中する"
   },
   "arrival": {
     "title": "{city}へようこそ！",
@@ -285,7 +287,11 @@
     "credit": "海岸線：Natural Earth（パブリックドメイン）",
     "label": "ルートを表示した世界地図",
     "tapHint": "地図上の都市をタップするとルートと飛行時間を確認できます",
-    "setRoute": "ルートだけ変更"
+    "setRoute": "ルートだけ変更",
+    "zoomLabel": "地図の拡大・縮小",
+    "zoomIn": "地図を拡大",
+    "zoomOut": "地図を縮小",
+    "resetZoom": "リセット"
   },
   "welcome": {
     "lead": "集中している間、実在の都市のあいだを飛びます。到着するたびにポストカードが届きます。",
@@ -388,7 +394,9 @@
     "latest": "最新バージョンです",
     "available": "新しいバージョンがあります",
     "offline": "インターネットに接続すると確認できます",
-    "hint": "更新しても旅の記録や飛行中のデータはそのまま保護されます。"
+    "hint": "更新しても旅の記録や飛行中のデータはそのまま保護されます。",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約"
   },
   "rewards": {
     "dailyGoalLabel": "今日のフライト目標",

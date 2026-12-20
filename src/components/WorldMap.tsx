@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { CITIES, getCity, getCountry } from "@/data";
 import { rateOf } from "@/config/travel";
 import { LAND_PATH } from "@/features/map/land";
-import { MAP_H, MAP_W, fitBox, projX, projY, type Box } from "@/features/map/projection";
+import { MAP_H, MAP_W, fitBox, panBox, projX, projY, zoomBox, type Box } from "@/features/map/projection";
 import { elapsedMs } from "@/features/focus/timer";
 import { legDistanceKm, shortestPath } from "@/features/travel/graph";
 import { localClock } from "@/features/travel/localTime";
@@ -55,12 +55,12 @@ function bearing(a: { lat: number; lng: number }, b: { lat: number; lng: number 
   return (Math.atan2(projY(b.lat) - ay, bx - ax) * 180) / Math.PI;
 }
 
-/** Interpolate the viewBox for a short, calm zoom (skipped with reduced motion). */
-function useAnimatedBox(target: Box, reduce: boolean): Box {
+/** Interpolate the viewBox for a short, calm zoom (skipped with reduced motion or active manual pan/zoom). */
+function useAnimatedBox(target: Box, instant: boolean): Box {
   const [box, setBox] = useState(target);
   const from = useRef(target);
   useEffect(() => {
-    if (reduce || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setBox(target); from.current = target; return; }
+    if (instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setBox(target); from.current = target; return; }
     const start = performance.now(), a = from.current;
     let raf = 0;
     const step = (now: number) => {
@@ -71,7 +71,7 @@ function useAnimatedBox(target: Box, reduce: boolean): Box {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [target.x, target.y, target.w, target.h, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [target.x, target.y, target.w, target.h, instant]); // eslint-disable-line react-hooks/exhaustive-deps
   return box;
 }
 
@@ -111,7 +111,12 @@ export function WorldMap() {
   const { t, name, fmt } = useI18n();
   const router = useRouter();
   const [mode, setMode] = useState<"route" | "world">("route");
+  const [customBox, setCustomBox] = useState<Box | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinchStart = useRef<{ dist: number; box: Box } | null>(null);
+  const didDrag = useRef(false);
   const active = state.active?.kind === "focus" ? state.active : null;
   const now = useNow(5_000, !!active || !!selectedId);
   const plan = state.plan;
@@ -138,20 +143,77 @@ export function WorldMap() {
     return { path, km, minutes: Math.ceil(km / rate), via: path.slice(1, -1) };
   }, [model, selectedId, rate]);
 
-  const target = useMemo<Box>(() => {
+  const autoTarget = useMemo<Box>(() => {
     if (!model || mode === "world") return { x: 0, y: 0, w: MAP_W, h: MAP_H };
     const pts: [number, number][] = model.ids.map((id) => { const c = getCity(id); return [projX(c.lng), projY(c.lat)]; });
     pts.push([projX(model.here.lng), projY(model.here.lat)]);
     const spread = Math.max(...pts.map((p) => p[0])) - Math.min(...pts.map((p) => p[0]));
     return spread > MAP_W * 0.55 ? { x: 0, y: 0, w: MAP_W, h: MAP_H } : fitBox(pts, 36, 140);
   }, [model, mode]);
-  const box = useAnimatedBox(target, state.settings.reduceMotion);
+  const box = useAnimatedBox(customBox ?? autoTarget, state.settings.reduceMotion || customBox !== null);
   if (!model || !plan) return null;
 
   const u = box.w / MAP_W;
-  const s = (n: number) => n * Math.max(u, 0.18) * 2.2;
+  const s = (n: number) => n * Math.max(u, 0.14) * 2.2;
   const routeLegs = model.ids.slice(1).map((to, i) => ({ from: getCity(model.ids[i]!), to: getCity(to), i }));
   const selectedCity = selectedId ? getCity(selectedId) : null;
+
+  const zoomStep = (factor: number) => {
+    buzz(6);
+    setCustomBox((b) => zoomBox(b ?? box, factor));
+  };
+
+  const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
+    if (Math.abs(e.deltaY) < 1) return;
+    e.preventDefault();
+    const rect = svgRef.current?.getBoundingClientRect();
+    const nx = rect && rect.width > 0 ? Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)) : 0.5;
+    const ny = rect && rect.height > 0 ? Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height)) : 0.5;
+    const factor = e.deltaY < 0 ? 0.85 : 1.18;
+    setCustomBox((b) => zoomBox(b ?? box, factor, { nx, ny }));
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    didDrag.current = false;
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      pinchStart.current = { dist: Math.hypot(a!.x - b!.x, a!.y - b!.y), box: customBox ?? box };
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const prev = pointers.current.get(e.pointerId);
+    if (!prev) return;
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
+
+    if (pointers.current.size === 2 && pinchStart.current) {
+      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const [a, b] = [...pointers.current.values()];
+      const dist = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+      if (dist > 4 && pinchStart.current.dist > 4) {
+        didDrag.current = true;
+        const cx = ((a!.x + b!.x) / 2 - rect.left) / rect.width;
+        const cy = ((a!.y + b!.y) / 2 - rect.top) / rect.height;
+        const factor = pinchStart.current.dist / dist;
+        setCustomBox(zoomBox(pinchStart.current.box, factor, { nx: Math.min(1, Math.max(0, cx)), ny: Math.min(1, Math.max(0, cy)) }));
+      }
+      return;
+    }
+
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    if (Math.hypot(dx, dy) > 4) didDrag.current = true;
+    if (!didDrag.current) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    setCustomBox((b) => panBox(b ?? box, dx / rect.width, dy / rect.height));
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<SVGSVGElement>) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinchStart.current = null;
+  };
 
   const setDest = (launch: boolean) => {
     if (!selectedCity || state.active || selectedCity.id === model.anchorFrom) return;
@@ -173,7 +235,15 @@ export function WorldMap() {
   return (
     <figure className="overflow-hidden rounded-3xl border border-line bg-card">
       <div className="relative">
-        <svg viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`} className="block aspect-[720/284] w-full" role="img" aria-label={t("map.label")}>
+        <svg ref={svgRef} viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
+          onWheel={handleWheel}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          onPointerLeave={handlePointerEnd}
+          className="block aspect-[720/284] w-full touch-none select-none cursor-grab active:cursor-grabbing"
+          role="img" aria-label={t("map.label")}>
           <defs>
             <pattern id="wm-dots" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="var(--color-map-land)" /><circle cx="2" cy="2" r="0.55" fill="var(--color-map-land-dot)" /></pattern>
           </defs>
@@ -195,7 +265,7 @@ export function WorldMap() {
             const cx = projX(c.lng), cy = projY(c.lat), isSel = selectedId === c.id;
             return (
               <g key={c.id} role="button" tabIndex={0} aria-label={`${name(c.name)} (${name(getCountry(c.countryCode).name)})`}
-                onClick={(e) => { e.stopPropagation(); buzz(6); setSelectedId(isSel ? null : c.id); }}
+                onClick={(e) => { e.stopPropagation(); if (didDrag.current) return; buzz(6); setSelectedId(isSel ? null : c.id); }}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedId(isSel ? null : c.id); } }}
                 className="cursor-pointer outline-none">
                 <circle cx={cx} cy={cy} r={s(5.5)} fill="transparent" />
@@ -233,8 +303,19 @@ export function WorldMap() {
         </svg>
         <div className="absolute right-3 top-3 flex overflow-hidden rounded-full border border-line bg-card/90 text-xs font-semibold shadow-sm backdrop-blur">
           {(["route", "world"] as const).map((m) => (
-            <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`min-h-9 px-3 ${mode === m ? "bg-ink text-paper" : "text-ink-soft"}`}>{t(m === "route" ? "map.route" : "map.world")}</button>
+            <button key={m} onClick={() => { setMode(m); setCustomBox(null); }} aria-pressed={mode === m && !customBox} className={`min-h-9 px-3 ${mode === m && !customBox ? "bg-ink text-paper" : "text-ink-soft"}`}>{t(m === "route" ? "map.route" : "map.world")}</button>
           ))}
+        </div>
+        <div className="absolute bottom-3 right-3 flex items-center overflow-hidden rounded-full border border-line bg-card/90 text-xs font-bold shadow-sm backdrop-blur" role="group" aria-label={t("map.zoomLabel")}>
+          <button type="button" onClick={() => zoomStep(0.72)} aria-label={t("map.zoomIn")} className="tap grid h-9 w-9 place-items-center text-ink hover:bg-paper-deep">+</button>
+          <span className="h-4 w-px bg-line" aria-hidden="true" />
+          <button type="button" onClick={() => zoomStep(1.38)} aria-label={t("map.zoomOut")} className="tap grid h-9 w-9 place-items-center text-ink hover:bg-paper-deep">−</button>
+          {customBox && (
+            <>
+              <span className="h-4 w-px bg-line" aria-hidden="true" />
+              <button type="button" onClick={() => { buzz(6); setCustomBox(null); }} aria-label={t("map.resetZoom")} className="tap grid h-9 px-2.5 place-items-center text-[11px] text-ink-soft hover:bg-paper-deep">↺</button>
+            </>
+          )}
         </div>
       </div>
 
