@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "WANDERMIN",
+    "name": "AIRMIND",
     "slogan": "매 순간, 새로운 세상으로."
   },
   "nav": {
@@ -74,7 +74,7 @@
     "save": "이미지 저장",
     "share": "공유하기",
     "album": "엽서 앨범",
-    "shareText": "WANDERMIN에서 {city} 엽서를 받았어요 ✈️",
+    "shareText": "AIRMIND에서 {city} 엽서를 받았어요 ✈️",
     "flightNote": "비행 중 메모",
     "backGreeting": "{city}에서의 집중 비행 기념 엽서",
     "showBack": "엽서 뒷면 · 메모 보기",
@@ -222,7 +222,7 @@
     "import": "저장한 기록 파일 불러오기",
     "importConfirm": "이 기기의 여행 기록을 백업 내용으로 바꿀까요?",
     "importDone": "백업을 불러왔어요.",
-    "importInvalid": "WANDERMIN 백업 파일이 아니에요.",
+    "importInvalid": "AIRMIND 백업 파일이 아니에요.",
     "importAction": "불러오기",
     "unreadableTitle": "읽지 못한 이전 기록이 있어요",
     "unreadableBody": "원본을 파일로 저장해 두면 나중에 복구를 도와드릴 수 있어요.",
@@ -240,7 +240,7 @@
     "undo": "되돌리기"
   },
   "pwa": {
-    "install": "WANDERMIN 앱 설치",
+    "install": "AIRMIND 앱 설치",
     "installBody": "홈 화면에 추가하면 전체 화면으로 열리고, 오프라인에서도 동작하며, 잠금 화면에 비행을 표시할 수 있어요.",
     "installButton": "설치하기",
     "iosSteps": "Safari에서 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요.",
@@ -324,7 +324,7 @@
     "awayOk": "앱을 나가거나 화면을 꺼도 시간은 계속 흘러요.",
     "board": "탑승하고 집중 시작 · {minutes}분",
     "later": "나중에 할게요",
-    "howItWorks": "WANDERMIN 사용법",
+    "howItWorks": "AIRMIND 사용법",
     "moreFlights": "직항 더 보기 ({n})",
     "landsInOne": "이 비행은 {time}이면 도착해요. 착륙하면 세션이 끝나요.",
     "boardTime": "탑승하고 집중 시작 · {time}"
@@ -420,7 +420,7 @@
     "maxRank": "최고 등급에 도달했어요!",
     "rankUp": "승급! {rank}",
     "shareSummary": "비행 기록 공유",
-    "shareSummaryText": "WANDERMIN에서 {rank} 등급 · {km}km 비행 · {cities}개 도시 여행 ✈️",
+    "shareSummaryText": "AIRMIND에서 {rank} 등급 · {km}km 비행 · {cities}개 도시 여행 ✈️",
     "rhythmTitle": "최근 4주 비행 리듬",
     "rhythmHint": "하루 쉬어도 연속 기록이 바로 사라지지 않아요. 오늘 비행하면 이어집니다.",
     "activityTitle": "집중 분야별 시간",

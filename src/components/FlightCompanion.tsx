@@ -106,7 +106,7 @@ export function FlightCompanion() {
     }
     const now = Date.now();
     ms.metadata = new MediaMetadata({
-      title, artist: body(now), album: "WANDERMIN",
+      title, artist: body(now), album: "AIRMIND",
       artwork: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
     });
     ms.playbackState = paused ? "paused" : "playing";
@@ -131,7 +131,7 @@ export function FlightCompanion() {
         smallLine: `${name(getCity(leg.fromId).name)} → ${name(getCity(leg.toId).name)}`,
       });
       if (!alive || !art || !stateRef.current.active) return;
-      ms.metadata = new MediaMetadata({ title, artist: body(Date.now()), album: "WANDERMIN", artwork: [{ src: art, sizes: "1024x1024", type: "image/png" }, ...icons] });
+      ms.metadata = new MediaMetadata({ title, artist: body(Date.now()), album: "AIRMIND", artwork: [{ src: art, sizes: "1024x1024", type: "image/png" }, ...icons] });
       if (artRef.current) artRef.current.last = Date.now();
     };
     // the 1024px card is drawn when the main thread is idle (never in the middle of the takeoff animation)

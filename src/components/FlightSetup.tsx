@@ -4,7 +4,7 @@ import { getCity } from "@/data";
 import { rateOf } from "@/config/travel";
 import { BREAK_MINUTES, CUSTOM_RANGE, PRESET_MINUTES, ceilMinutes, type ActivityId } from "@/features/focus/timer";
 import { livePass } from "@/features/tickets/passes";
-import { fitSessionMinutes, findExtendDestination } from "@/features/travel/next";
+import { findExtendDestination, fitSessionMinutes } from "@/features/travel/next";
 import { flightLeftMs, plannedSessionMs } from "@/store/state";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
@@ -64,6 +64,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const selectedTooLong = valid && leftMin !== undefined && chosen > leftMin;
   const extendPlan = selectedTooLong ? findExtendDestination(state.plan ?? null, journey, chosen, rate) : null;
   const activityLabel = activity === "custom" ? customActivity.trim() || t("timer.activity.custom") : t(`timer.activity.${activity}` as MessageKey);
+
   const recentNotes: string[] = [];
   const seenNotes = new Set<string>();
   for (let i = state.ledger.length - 1; i >= 0 && recentNotes.length < 3; i--) {
@@ -91,19 +92,20 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
 
       {needsDestination ? <DestinationPicker /> : (
         <div className="flex flex-col gap-5 wideland:grid wideland:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wideland:items-start wideland:gap-6">
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {preview && <ArtImage eager job={{ kind: "pass", input: preview }} alt={`${name(getCity(preview.fromId).name)} → ${name(getCity(preview.toId).name)}`} />}
-            {!landing && leg && (
-              <p className="rounded-xl bg-paper-deep/60 px-4 py-3 text-sm text-ink-soft" role="note">
-                {t("focus.flightHint", { city: name(getCity(leg.toId).name), km: fmt(Math.round(leg.remainingKm)), rate })}
+            {leg && (
+              <p className="rounded-xl bg-paper-deep/60 px-4 py-2.5 text-sm text-ink-soft" role="note">
+                {landing
+                  ? t("focus.landsHint", { city: landing.city, time: t("timer.duration", { count: ceilMinutes(landing.ms) }) })
+                  : t("focus.flightHint", { city: name(getCity(leg.toId).name), km: fmt(Math.round(leg.remainingKm)), rate })}
               </p>
             )}
-            {landing && <p className="rounded-xl bg-paper-deep/60 px-4 py-3 text-sm text-ink-soft" role="note">{t("focus.landsHint", { city: landing.city, time: t("timer.duration", { count: ceilMinutes(landing.ms) }) })}</p>}
           </div>
 
           <div className="flex flex-col gap-4">
-            {/* Unified summary bar: Duration · Activity · Flight impact */}
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-2.5">
+            {/* Compact summary bar */}
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-3">
               <div className="min-w-0">
                 <p className="font-semibold tabular" data-setup-summary="">
                   {t("focus.setupSummary", { minutes: !valid || actualMin === null ? "—" : t("timer.duration", { count: actualMin }), activity: activityLabel })}
@@ -111,7 +113,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                 </p>
                 {valid && actualMin !== null && (
                   <p className="text-xs text-ink-soft tabular">
-                    {t(`speed.${state.settings.speedMode}.name`)} ({rate} km/min) · +{fmt(estKm)} km{!landing && leg ? ` (${legAfterPct}%)` : ""}{state.settings.cabinSound ? ` · ${t("focus.cabinOn")}` : ""}
+                    +{fmt(estKm)} km{!landing && leg ? ` (${legAfterPct}%)` : ""}{state.settings.cabinSound ? ` · ${t("focus.cabinOn")}` : ""}
                   </p>
                 )}
               </div>
@@ -121,63 +123,37 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
 
             {setupOpen && (
               <div id="focus-setup" className="rise flex flex-col gap-5 rounded-2xl border border-line bg-card/50 p-4">
-                {/* 1. Flight Plan: Speed Mode + Duration coupled together */}
-                <div className="flex flex-col gap-4 border-b border-line pb-4">
-                  <fieldset>
-                    <legend className="mb-2 text-sm font-bold">{t("speed.label")}</legend>
-                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("speed.label")}>
-                      {(["express", "real"] as const).map((m) => (
-                        <button key={m} type="button" role="radio" aria-checked={state.settings.speedMode === m}
-                          onClick={() => { buzz(6); setPicked(null); setCustom(""); dispatch({ type: "settings", patch: { speedMode: m } }); }}
-                          className={`tap rounded-xl border px-3 py-2 text-left text-xs transition-colors ${state.settings.speedMode === m ? "border-ink bg-ink text-paper" : "border-line bg-card text-ink"}`}>
-                          <b className="block text-sm">{t(`speed.${m}.name`)}</b>
-                          <span className={state.settings.speedMode === m ? "text-paper/80" : "text-ink-soft"}>{t(`speed.${m}.short`)}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </fieldset>
-
-                  <fieldset>
-                    <legend className="mb-2 text-sm font-bold">{t("focus.duration")}</legend>
-                    <div className="flex flex-wrap gap-2">
-                      {showFinishChip && (
-                        <Chip on={!custom && actualMin === leftMin && (picked === leftMin || picked === null || chosen > leftMin)} onClick={() => { setCustom(""); setPicked(leftMin); }}>
-                          ✈ {t("focus.exactLandChip", { time: t("timer.duration", { count: leftMin }) })}
-                        </Chip>
-                      )}
-                      {PRESET_MINUTES.map((m) => (
-                        <Chip key={m} on={!custom && chosen === m} dim={leftMin !== undefined && m > leftMin} onClick={() => { setCustom(""); setPicked(m); }}>
-                          {t("timer.duration", { count: m })}
-                        </Chip>
-                      ))}
-                      <label className="flex items-center gap-2">
-                        <span className="sr-only">{t("focus.customMinutes")}</span>
-                        <input inputMode="numeric" pattern="[0-9]*" placeholder={t("timer.custom")} value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))}
-                          className={`min-h-11 w-28 rounded-full border px-4 text-sm tabular ${custom ? "border-ink" : "border-line"} bg-card`} aria-describedby="custom-hint" />
-                      </label>
-                    </div>
-                    {custom && !valid && <p id="custom-hint" className="mt-2 text-sm text-accent">{t("focus.customMinutes")}</p>}
-                    {valid && actualMin !== null && (
-                      <div className="mt-2.5 flex flex-col gap-2 rounded-xl bg-paper px-3 py-2 text-xs text-ink-soft tabular">
-                        <p>
-                          {selectedTooLong && landing
-                            ? t("focus.cappedNote", { chosen, actual: actualMin, city: landing.city })
-                            : landing
-                              ? t("focus.exactNote", { actual: actualMin, km: fmt(estKm), city: landing.city })
-                              : t("focus.partialNote", { actual: actualMin, km: fmt(estKm), pct: legAfterPct })}
-                        </p>
-                        {extendPlan && (
-                          <button type="button" onClick={() => { buzz(10); dispatch({ type: "extend-destination", cityId: extendPlan.cityId, now: Date.now() }); }}
-                            className="tap self-start rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1.5 font-semibold text-accent">
-                            + {t("focus.extendRoute", { city: name(getCity(extendPlan.cityId).name), chosen })}
-                          </button>
-                        )}
-                      </div>
+                <fieldset>
+                  <legend className="mb-2 text-sm font-bold">{t("focus.duration")}</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {showFinishChip && (
+                      <Chip on={!custom && actualMin === leftMin && (picked === leftMin || picked === null || chosen > leftMin)} onClick={() => { setCustom(""); setPicked(leftMin); }}>
+                        ✈ {t("focus.exactLandChip", { time: t("timer.duration", { count: leftMin }) })}
+                      </Chip>
                     )}
-                  </fieldset>
-                </div>
+                    {PRESET_MINUTES.map((m) => (
+                      <Chip key={m} on={!custom && chosen === m} dim={leftMin !== undefined && m > leftMin} onClick={() => { setCustom(""); setPicked(m); }}>
+                        {t("timer.duration", { count: m })}
+                      </Chip>
+                    ))}
+                    <label className="flex items-center gap-2">
+                      <span className="sr-only">{t("focus.customMinutes")}</span>
+                      <input inputMode="numeric" pattern="[0-9]*" placeholder={t("timer.custom")} value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))}
+                        className={`min-h-11 w-28 rounded-full border px-4 text-sm tabular ${custom ? "border-ink" : "border-line"} bg-card`} aria-describedby="custom-hint" />
+                    </label>
+                  </div>
+                  {custom && !valid && <p id="custom-hint" className="mt-2 text-sm text-accent">{t("focus.customMinutes")}</p>}
+                  {selectedTooLong && landing && extendPlan && (
+                    <div className="mt-2.5 flex flex-col gap-2 rounded-xl bg-paper px-3 py-2 text-xs text-ink-soft tabular">
+                      <p>{t("focus.cappedNote", { chosen, actual: actualMin ?? chosen, city: landing.city })}</p>
+                      <button type="button" onClick={() => { buzz(10); dispatch({ type: "extend-destination", cityId: extendPlan.cityId, now: Date.now() }); }}
+                        className="tap self-start rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1.5 font-semibold text-accent">
+                        + {t("focus.extendRoute", { city: name(getCity(extendPlan.cityId).name), chosen })}
+                      </button>
+                    </div>
+                  )}
+                </fieldset>
 
-                {/* 2. Focus Subject: What you're focusing on */}
                 <fieldset>
                   <legend className="mb-2 text-sm font-bold">{t("focus.activityLabel")}</legend>
                   <div className="flex flex-wrap gap-2">
@@ -189,8 +165,8 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                   )}
                 </fieldset>
 
-                {/* 3. Lock Screen & Sound */}
-                <LockScreenOptions collapsible />
+                {/* Single flat sound & notification card (no nested second accordion) */}
+                <LockScreenOptions />
               </div>
             )}
 
@@ -211,7 +187,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
               </div>
             )}
 
-            {/* the start button stays in reach of the thumb, above the tab bar */}
+            {/* Primary thumb-reachable Start CTA */}
             <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 bg-gradient-to-t from-paper via-paper to-transparent px-4 pb-2 pt-4 sm:bottom-0 sm:not-short:static sm:not-short:mx-0 sm:not-short:bg-none sm:not-short:p-0 short:pt-2">
               <button disabled={!valid} onClick={() => {
                 onClearFinished();

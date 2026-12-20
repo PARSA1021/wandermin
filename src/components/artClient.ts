@@ -103,7 +103,7 @@ export async function shareOrSave(job: ArtJob, filename: string, text: string): 
   const file = await artPngFile(job, filename);
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file], title: "WANDERMIN", text }); return "shared"; }
+    try { await nav.share({ files: [file], title: "AIRMIND", text }); return "shared"; }
     catch (e) { if ((e as Error).name === "AbortError") return "cancelled"; }
   }
   const a = document.createElement("a");

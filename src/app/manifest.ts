@@ -5,8 +5,8 @@ export const dynamic = "force-static";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "WANDERMIN",
-    short_name: "WANDERMIN",
+    name: "AIRMIND",
+    short_name: "AIRMIND",
     description: "Every Minute Takes You Somewhere. A focus timer that turns focused minutes into a journey around the world.",
     start_url: "/",
     scope: "/",

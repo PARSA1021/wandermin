@@ -56,11 +56,11 @@ export default function ProfilePage() {
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
   };
   const today = () => new Date().toISOString().slice(0, 10);
-  const exportData = () => download(JSON.stringify(state, null, 2), `wandermin-backup-${today()}.json`);
+  const exportData = () => download(JSON.stringify(state, null, 2), `airmind-backup-${today()}.json`);
   // saved data the app could not read is kept aside (never silently lost); offer it as a file
   const [unreadable, setUnreadable] = useState<string | null>(null);
   useEffect(() => { try { setUnreadable(localStorage.getItem(RECOVERED_KEY)); } catch { /* storage blocked */ } }, []);
-  const saveUnreadable = () => { if (unreadable) download(unreadable, `wandermin-unreadable-${today()}.json`); };
+  const saveUnreadable = () => { if (unreadable) download(unreadable, `airmind-unreadable-${today()}.json`); };
   const forgetUnreadable = () => { try { localStorage.removeItem(RECOVERED_KEY); } catch { /* ignore */ } setUnreadable(null); };
 
   return (
@@ -81,10 +81,6 @@ export default function ProfilePage() {
                 className={`min-h-11 flex-1 whitespace-nowrap px-4 max-[359px]:px-2 max-[359px]:text-sm ${s.theme === v ? "bg-ink text-paper" : "text-ink-soft"}`}>{t(`theme.${v}`)}</button>
             ))}
           </div>
-        </Row>
-        <Row title={t("settings.windowView")}>
-          <button role="switch" aria-checked={s.windowView} onClick={() => dispatch({ type: "settings", patch: { windowView: !s.windowView } })}
-            className={`min-h-11 rounded-full px-5 font-semibold ${s.windowView ? "bg-ink text-paper" : "border border-line"}`}>{s.windowView ? t("common.on") : t("common.off")}</button>
         </Row>
         <Row title={t("profile.defaultMinutes")}>
           <select aria-label={t("profile.defaultMinutes")} value={s.defaultMinutes} onChange={(e) => dispatch({ type: "settings", patch: { defaultMinutes: Number(e.target.value) } })}

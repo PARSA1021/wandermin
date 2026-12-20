@@ -24,7 +24,7 @@ export function ShareButton({ job, className = "" }: { job: PostcardJob; classNa
   return (
     <button disabled={busy} onClick={async () => {
       setBusy(true); buzz(10);
-      try { await shareOrSave(job, `wandermin-${job.cityId}`, t("postcard.shareText", { city: name(city.name) })); } finally { setBusy(false); }
+      try { await shareOrSave(job, `airmind-${job.cityId}`, t("postcard.shareText", { city: name(city.name) })); } finally { setBusy(false); }
     }} className={`tap flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-ink px-4 font-semibold disabled:opacity-50 ${className}`}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
       {t("postcard.share")}
@@ -88,7 +88,7 @@ export function PostcardViewer({ arrival, timeZone, onClose }: { arrival: Arriva
             </div>
           </div>
           <div className="flex items-center justify-between text-[9px] font-mono text-[#6f6b74]">
-            <span>WANDERMIN AIR</span>
+            <span>AIRMIND AIR</span>
             <span>{session?.nonstop ? "NONSTOP" : ""}{session && session.kmPerMinute <= 20 ? " · JETLINER" : ""}</span>
           </div>
         </div>

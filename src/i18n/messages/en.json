@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "WANDERMIN",
+    "name": "AIRMIND",
     "slogan": "Every Minute Takes You Somewhere."
   },
   "nav": {
@@ -74,7 +74,7 @@
     "save": "Save image",
     "share": "Share",
     "album": "Postcard album",
-    "shareText": "I collected a postcard from {city} on WANDERMIN ✈️",
+    "shareText": "I collected a postcard from {city} on AIRMIND ✈️",
     "flightNote": "Flight to-do",
     "backGreeting": "Souvenir postcard from your focus flight to {city}",
     "showBack": "Flip to back · note",
@@ -222,7 +222,7 @@
     "import": "Restore from a backup file",
     "importConfirm": "Replace this device's travel log with the backup?",
     "importDone": "Backup restored.",
-    "importInvalid": "That file isn't a WANDERMIN backup.",
+    "importInvalid": "That file isn't an AIRMIND backup.",
     "importAction": "Restore",
     "unreadableTitle": "There's saved data the app couldn't read",
     "unreadableBody": "Save the original as a file so it can be recovered later.",
@@ -240,7 +240,7 @@
     "undo": "Undo"
   },
   "pwa": {
-    "install": "Install WANDERMIN",
+    "install": "Install AIRMIND",
     "installBody": "Add it to your home screen: it opens full-screen, works offline and can show your flight on the lock screen.",
     "installButton": "Install",
     "iosSteps": "In Safari, tap the Share button, then “Add to Home Screen”.",
@@ -324,7 +324,7 @@
     "awayOk": "You can leave the app or lock the screen — time keeps counting.",
     "board": "Board and focus · {minutes} min",
     "later": "Not now — go to Home",
-    "howItWorks": "How WANDERMIN works",
+    "howItWorks": "How AIRMIND works",
     "moreFlights": "More direct flights ({n})",
     "landsInOne": "This flight lands in {time} — the session ends as you land.",
     "boardTime": "Board and focus · {time}"
@@ -420,7 +420,7 @@
     "maxRank": "Highest pilot rank reached!",
     "rankUp": "Promoted to {rank}!",
     "shareSummary": "Share flight log",
-    "shareSummaryText": "{rank} on WANDERMIN · {km} km flown · {cities} cities visited ✈️",
+    "shareSummaryText": "{rank} on AIRMIND · {km} km flown · {cities} cities visited ✈️",
     "rhythmTitle": "28-day flight rhythm",
     "rhythmHint": "Missed days never erase past miles. Fly today to keep your streak alive.",
     "activityTitle": "Focus by activity",

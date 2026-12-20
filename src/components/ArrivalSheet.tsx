@@ -104,7 +104,6 @@ export function ArrivalSheet() {
 
         {/* Reward unlock summary (rank up, new badges, daily progress) */}
         <div className="rise-late mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-paper/70 px-4 py-3 text-xs wideland:col-start-1">
-          <span className="rounded-md bg-ink px-2 py-0.5 font-mono font-bold text-paper">{currRank.current.code}</span>
           <span className="font-bold text-ink">
             {rankedUp ? t("rewards.rankUp", { rank: t(`rewards.rank.${currRank.current.id}` as MessageKey) }) : t(`rewards.rank.${currRank.current.id}` as MessageKey)}
           </span>

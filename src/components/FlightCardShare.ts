@@ -49,7 +49,7 @@ export async function shareFlightSummary(input: FlightSummaryCardInput, shareTex
 
   g.fillStyle = "#f4ecd8";
   g.font = `900 32px ${mono}`;
-  g.fillText("WANDERMIN AIR · FLIGHT LOG", 96, 114);
+  g.fillText("AIRMIND AIR · FLIGHT LOG", 96, 114);
   g.fillStyle = "#f2d9a0";
   g.font = `600 26px ${sans}`;
   g.fillText(input.slogan, 96, 164);
@@ -112,10 +112,10 @@ export async function shareFlightSummary(input: FlightSummaryCardInput, shareTex
   g.fillText("wandermin.vercel.app", 96, S - 88);
 
   const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/png"));
-  const file = new File([blob], "wandermin-flight-log.png", { type: "image/png" });
+  const file = new File([blob], "airmind-flight-log.png", { type: "image/png" });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file], title: "WANDERMIN", text: shareText }); return "shared"; }
+    try { await nav.share({ files: [file], title: "AIRMIND", text: shareText }); return "shared"; }
     catch (e) { if ((e as Error).name === "AbortError") return "cancelled"; }
   }
   const a = document.createElement("a");

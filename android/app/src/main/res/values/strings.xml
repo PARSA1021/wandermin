@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">WANDERMIN</string>
-    <string name="title_activity_main">WANDERMIN</string>
+    <string name="app_name">AIRMIND</string>
+    <string name="title_activity_main">AIRMIND</string>
     <string name="package_name">app.wandermin.focus</string>
     <string name="custom_url_scheme">app.wandermin.focus</string>
 </resources>

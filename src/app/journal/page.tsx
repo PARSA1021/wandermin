@@ -17,7 +17,6 @@ import { computeBadges, computeFlightStats, getPilotRank } from "@/features/trav
 import type { Arrival } from "@/features/travel/journey";
 import type { MessageKey } from "@/i18n";
 
-const DAY = 86_400_000;
 type JournalView = "all" | "postcards" | "passport" | "log";
 
 export default function JournalPage() {
@@ -43,14 +42,6 @@ export default function JournalPage() {
   const rank = getPilotRank(journey.totalKm);
   const badges = computeBadges(stats, journey);
   const earnedCount = badges.filter((b) => b.earned).length;
-
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const days = [...Array(7)].map((_, i) => {
-    const start = today.getTime() - (6 - i) * DAY;
-    const minutes = state.ledger.filter((s) => s.completedAt >= start && s.completedAt < start + DAY).reduce((m, s) => m + s.focusedMs / 60000, 0);
-    return { start, minutes };
-  });
-  const maxDay = Math.max(30, ...days.map((d) => d.minutes));
 
   const tiles: [string, string][] = [
     [t("journal.totalFocus"), totalMin >= 60 ? t("journal.hours", { hours: Math.floor(totalMin / 60), minutes: totalMin % 60 }) : t("journal.minutesShort", { minutes: totalMin })],
@@ -120,11 +111,8 @@ export default function JournalPage() {
           <section id="pilot-log" aria-labelledby="pilot-log-title" className="pilot-card overflow-hidden rounded-3xl border border-line p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-black tracking-[0.22em] text-[#f2d9a0]">WANDERMIN PILOT LICENSE</p>
-                <div className="mt-2 flex items-center gap-3">
-                  <span className="rounded-lg bg-accent px-2.5 py-1 font-mono text-sm font-black text-paper">{rank.current.code}</span>
-                  <h2 id="pilot-log-title" className="text-xl font-bold sm:text-2xl">{t(`rewards.rank.${rank.current.id}` as MessageKey)}</h2>
-                </div>
+                <p className="text-xs font-black tracking-[0.22em] text-[#f2d9a0]">AIRMIND PILOT LOG</p>
+                <h2 id="pilot-log-title" className="mt-1.5 text-xl font-bold sm:text-2xl">{t(`rewards.rank.${rank.current.id}` as MessageKey)}</h2>
                 {rank.next ? (
                   <p className="mt-1 text-xs text-[#f4ecd8]/80 tabular">
                     {t("rewards.nextRank", { rank: t(`rewards.rank.${rank.next.id}` as MessageKey), km: fmt(rank.kmToNext) })}
@@ -204,19 +192,6 @@ export default function JournalPage() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="rounded-3xl border border-line bg-card p-5">
-              <h2 className="text-lg font-bold">{t("journal.week")}</h2>
-              <div className="mt-4 grid h-32 grid-cols-7 items-end gap-2" role="list">
-                {days.map((d) => (
-                  <div key={d.start} role="listitem" className="flex h-full flex-col items-center justify-end gap-1" aria-label={`${date(d.start, undefined, { weekday: "short" })} ${Math.round(d.minutes)}`}>
-                    <span className="text-[10px] tabular text-ink-soft">{d.minutes ? Math.round(d.minutes) : ""}</span>
-                    <div className="w-full rounded-t-md bg-accent" style={{ height: `${(d.minutes / maxDay) * 100}%`, minHeight: d.minutes ? 4 : 0 }} />
-                    <span className="text-xs text-ink-soft">{date(d.start, undefined, { weekday: "narrow" })}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="rounded-3xl border border-line bg-card p-5">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-lg font-bold">{t("rewards.rhythmTitle")}</h2>
                 <span className="text-xs text-ink-soft tabular">{t("rewards.dailyGoalShort", { min: stats.dailyGoalMinutes })}</span>
@@ -232,39 +207,39 @@ export default function JournalPage() {
               </div>
               <p className="mt-3 text-xs text-ink-soft">{t("rewards.rhythmHint")}</p>
             </section>
-          </div>
 
-          {state.ledger.length > 0 && (
-            <section aria-labelledby="activity-stats-title" className="rounded-3xl border border-line bg-card p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id="activity-stats-title" className="text-lg font-bold">{t("rewards.activityTitle")}</h2>
-                {stats.noteTotalCount > 0 && (
-                  <span className="rounded-full bg-ok/15 px-3 py-0.5 text-xs font-semibold text-ok tabular">
-                    ✓ {t("rewards.notesSummary", { done: fmt(stats.noteDoneCount), total: fmt(stats.noteTotalCount) })}
-                  </span>
+            {state.ledger.length > 0 && (
+              <section aria-labelledby="activity-stats-title" className="rounded-3xl border border-line bg-card p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 id="activity-stats-title" className="text-lg font-bold">{t("rewards.activityTitle")}</h2>
+                  {stats.noteTotalCount > 0 && (
+                    <span className="rounded-full bg-ok/15 px-3 py-0.5 text-xs font-semibold text-ok tabular">
+                      ✓ {t("rewards.notesSummary", { done: fmt(stats.noteDoneCount), total: fmt(stats.noteTotalCount) })}
+                    </span>
+                  )}
+                </div>
+                {stats.activityBreakdown.length === 0 ? (
+                  <p className="mt-3 text-sm text-ink-soft">{t("rewards.activityEmpty")}</p>
+                ) : (
+                  <ul className="mt-4 grid gap-3">
+                    {stats.activityBreakdown.slice(0, 6).map((a) => (
+                      <li key={a.key} className="flex flex-col gap-1.5">
+                        <div className="flex items-baseline justify-between gap-2 text-sm">
+                          <span className="truncate font-semibold">{a.isPreset ? t(`timer.activity.${a.key}` as MessageKey) : a.key}</span>
+                          <span className="shrink-0 text-xs text-ink-soft tabular">
+                            {t("journal.minutesShort", { minutes: fmt(a.minutes) })} · {a.pct}%
+                          </span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-paper-deep">
+                          <div className="h-full rounded-full bg-sky" style={{ width: `${Math.max(4, a.pct)}%` }} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </div>
-              {stats.activityBreakdown.length === 0 ? (
-                <p className="mt-3 text-sm text-ink-soft">{t("rewards.activityEmpty")}</p>
-              ) : (
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {stats.activityBreakdown.slice(0, 6).map((a) => (
-                    <li key={a.key} className="flex flex-col gap-1.5">
-                      <div className="flex items-baseline justify-between gap-2 text-sm">
-                        <span className="truncate font-semibold">{a.isPreset ? t(`timer.activity.${a.key}` as MessageKey) : a.key}</span>
-                        <span className="shrink-0 text-xs text-ink-soft tabular">
-                          {t("journal.minutesShort", { minutes: fmt(a.minutes) })} · {a.pct}%
-                        </span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-paper-deep">
-                        <div className="h-full rounded-full bg-sky" style={{ width: `${Math.max(4, a.pct)}%` }} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
+              </section>
+            )}
+          </div>
 
           <section>
             <h2 className="mb-3 text-lg font-bold">{t("journal.passes")} <span className="font-normal text-ink-soft tabular">{passes.length || ""}</span></h2>

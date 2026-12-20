@@ -69,7 +69,7 @@ export function buildBoardingPass(input: BoardingPassInput): BoardingPassContent
   return {
     state,
     toId: to.id,
-    flight: `WM ${100 + (hash(from.code + to.code) % 900)}`,
+    flight: `AM ${100 + (hash(from.code + to.code) % 900)}`,
     seat: `${1 + (h % 38)}${"ABCDEF"[(h >>> 8) % 6]}`,
     from: { code: from.code, name: from.name.en },
     to: { code: to.code, name: to.name.en },
@@ -169,7 +169,7 @@ export function composeBoardingPass(p: BoardingPassContent, accent: Color): Pixe
 
   // body
   card(c, 0, STUB_X, accent);
-  drawText(c, "WANDERMIN AIR", 8, 3, { font: FONT_5x7, color: C.paper });
+  drawText(c, "AIRMIND AIR", 8, 3, { font: FONT_5x7, color: C.paper });
   const headerTag = !torn
     ? (p.state === "boarding" ? "NOW BOARDING" : p.progress >= 1 ? "LANDING" : `IN FLIGHT ${Math.round(p.progress * 100)}%`)
     : "BOARDING PASS";

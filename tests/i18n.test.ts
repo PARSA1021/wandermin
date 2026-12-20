@@ -24,7 +24,7 @@ describe("message resources", () => {
 describe("i18n runtime", () => {
   it("shows the agreed name and slogans", () => {
     const i = createI18n({ initial: "ko" });
-    expect(i.t("app.name")).toBe("WANDERMIN");
+    expect(i.t("app.name")).toBe("AIRMIND");
     expect(i.t("app.slogan")).toBe("매 순간, 새로운 세상으로.");
     i.setLocale("en");
     expect(i.t("app.slogan")).toBe("Every Minute Takes You Somewhere.");

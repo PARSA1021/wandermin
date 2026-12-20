@@ -11,7 +11,7 @@ describe("boarding pass content", () => {
   it("is built from the leg and the user's local time", () => {
     const p = buildBoardingPass(base);
     expect(p).toMatchObject({ state: "boarding", from: { code: "SEL" }, to: { code: "TYO" }, date: "11.04", boarding: "22:05", km: 1149, focusMinutes: 23, progress: 0 });
-    expect(p.flight).toMatch(/^WM \d{3}$/);
+    expect(p.flight).toMatch(/^AM \d{3}$/);
     expect(p.seat).toMatch(/^\d{1,2}[A-F]$/);
   });
 
@@ -50,7 +50,7 @@ describe("boarding pass render", () => {
   it("produces well-formed, accessible, deterministic SVG for each state", () => {
     svgs.forEach((svg, i) => {
       expect(svg).toContain(`viewBox="0 0 ${PASS_W} ${PASS_H}"`);
-      expect(svg).toMatch(/<title id="bp-title">Boarding pass WM \d{3}, Seoul to Tokyo<\/title>/);
+      expect(svg).toMatch(/<title id="bp-title">Boarding pass AM \d{3}, Seoul to Tokyo<\/title>/);
       expect(svg).not.toMatch(/NaN|undefined|Infinity/);
       expect(renderBoardingPassSvg(buildBoardingPass(states[i]!), "#b83a2b")).toBe(svg);
     });

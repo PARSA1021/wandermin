@@ -58,7 +58,6 @@ export default function HomePage() {
             <p className="text-sm text-ink-soft">{greeting}</p>
             {state.ledger.length > 0 && (
               <Link href="/journal" className="tap inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 text-xs font-bold text-ink">
-                <span className="text-accent">{rank.current.code}</span>
                 <span>{t(`rewards.rank.${rank.current.id}` as MessageKey)}</span>
                 {stats.currentStreak > 0 && <span className="text-ink-soft">· {t("rewards.streakShort", { days: stats.currentStreak })}</span>}
               </Link>
