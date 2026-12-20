@@ -76,11 +76,11 @@ export function FlightCompanion() {
     return () => ch.close();
   }, []);
 
-  // cabin sound follows the session (only claimed automatically by a visible tab)
+  // cabin sound follows focus sessions (kept quiet during breaks so rest feels restful)
   useEffect(() => {
     cabin.setVolume(state.settings.cabinVolume);
     cabin.setMode(state.settings.cabinMode);
-    if (active && state.settings.cabinSound && !paused) {
+    if (active && active.kind === "focus" && state.settings.cabinSound && !paused) {
       if (!document.hidden && !cabin.playing()) {
         cabin.start(state.settings.cabinVolume, state.settings.cabinMode);
         if (typeof BroadcastChannel !== "undefined") {
@@ -92,7 +92,7 @@ export function FlightCompanion() {
     }
     else if (active && paused) cabin.pause();
     else cabin.stop();
-  }, [active?.id, paused, state.settings.cabinSound, state.settings.cabinVolume, state.settings.cabinMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active?.id, active?.kind, paused, state.settings.cabinSound, state.settings.cabinVolume, state.settings.cabinMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // lock-screen media card
   useEffect(() => {

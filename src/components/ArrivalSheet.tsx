@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { getCity, getCountry } from "@/data";
 import { getSceneAvailable } from "@/features/art/available";
+import { BREAK_MINUTES } from "@/features/focus/timer";
 import { legPasses } from "@/features/tickets/passes";
 import { computeJourney } from "@/features/travel/journey";
 import { computeBadges, computeFlightStats, getPilotRank } from "@/features/travel/rewards";
@@ -15,6 +16,7 @@ import { Stamp, fmtDate } from "./Passport";
 import { afterLayersClosed } from "./backStack";
 import { ShareButton, postcardJob } from "./PostcardViewer";
 import { NextFlights } from "./Pickers";
+import { buzz, startSession } from "./session";
 import { hoursAhead, localClock } from "@/features/travel/localTime";
 
 const fmtHours = (h: number) => (Number.isInteger(h) ? String(h) : h.toFixed(1).replace(/\.0$/, ""));
@@ -120,6 +122,21 @@ export function ArrivalSheet() {
           </p>
         )}
         {routeDone && <div className="wideland:col-start-1"><NextFlights onPick={ack} navigate={(go) => setTimeout(() => afterLayersClosed(go), 0)} /></div>}
+
+        {!state.active && state.pendingArrivals.length === 1 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 wideland:col-start-1">
+            {BREAK_MINUTES.map((m) => (
+              <button key={m} type="button" onClick={() => {
+                buzz(10);
+                ack();
+                startSession(dispatch, state.settings, { minutes: m, activity: state.settings.activity, kind: "break" });
+                setTimeout(() => afterLayersClosed(() => router.push("/focus")), 0);
+              }} className="tap min-h-10 rounded-full border border-line bg-paper px-3.5 text-xs font-semibold text-ink-soft hover:border-ink hover:text-ink">
+                {t("focus.takeBreak", { minutes: m })}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse wideland:col-start-1 short:mt-3 tiny:flex-col">
           <button ref={closeRef} data-arrival-close="" onClick={() => { ack(); if (routeDone) setTimeout(() => afterLayersClosed(() => router.push("/")), 0); }} className={`tap min-h-12 flex-1 whitespace-nowrap rounded-xl px-4 font-semibold ${routeDone ? "border border-ink text-ink" : "bg-ink text-paper"}`}>

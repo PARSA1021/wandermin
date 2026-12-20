@@ -21,11 +21,12 @@ const DAY = 86_400_000;
 type JournalView = "all" | "postcards" | "passport" | "log";
 
 export default function JournalPage() {
-  const { state, journey, timeZone } = useApp();
+  const { state, journey, timeZone, dispatch } = useApp();
   const { t, name, fmt, date } = useI18n();
   const [viewing, setViewing] = useState<Arrival | null>(null);
   const [view, setView] = useState<JournalView>("all");
   const [showAllPasses, setShowAllPasses] = useState(false);
+  const [showAllSessions, setShowAllSessions] = useState(false);
   const [showManual, setShowManual] = useState(false);
   const [sharingSummary, setSharingSummary] = useState(false);
   const now = useNow(60_000);
@@ -283,20 +284,32 @@ export default function JournalPage() {
           </section>
 
           <section>
-            <h2 className="mb-3 text-lg font-bold">{t("journal.sessions")}</h2>
+            <h2 className="mb-3 text-lg font-bold">{t("journal.sessions")} <span className="font-normal text-ink-soft tabular">{state.ledger.length || ""}</span></h2>
             <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
-              {[...state.ledger].reverse().slice(0, 12).map((s) => (
-                <li key={s.id} className="flex items-center justify-between px-4 py-3 text-sm">
-                  <span>{date(s.completedAt, undefined, { dateStyle: "medium", timeStyle: "short" })}</span>
-                  <span className="min-w-0 flex-1 truncate px-3 text-ink-soft">
+              {[...state.ledger].reverse().slice(0, showAllSessions ? state.ledger.length : 12).map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-2 px-4 py-3 text-sm">
+                  <span className="shrink-0">{date(s.completedAt, undefined, { dateStyle: "medium", timeStyle: "short" })}</span>
+                  <span className="min-w-0 flex-1 truncate px-2 text-ink-soft">
                     {s.activity ? (["studying", "working", "reading", "programming", "writing", "personal", "custom"].includes(s.activity) ? t(`timer.activity.${s.activity}` as MessageKey) : s.activity) : ""}
-                    {s.note && <span className={`ml-2 ${s.noteDone ? "text-ok" : ""}`}>{s.noteDone ? "✓" : s.noteDone === false ? "↻" : "·"} {s.note}</span>}
+                    {s.note && (
+                      <button type="button" onClick={() => { buzz(8); dispatch({ type: "note-result", sessionId: s.id, done: !s.noteDone }); }}
+                        aria-pressed={!!s.noteDone}
+                        className={`ml-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${s.noteDone ? "bg-ok/15 text-ok" : "bg-paper-deep text-ink hover:bg-line/50"}`}>
+                        {s.noteDone ? "✓" : s.noteDone === false ? "↻" : "○"} {s.note}
+                      </button>
+                    )}
                   </span>
-                  <span className="font-semibold tabular">{t("journal.minutesShort", { minutes: Math.round(s.focusedMs / 60000) })}</span>
+                  <span className="shrink-0 font-semibold tabular">{t("journal.minutesShort", { minutes: Math.round(s.focusedMs / 60000) })}</span>
                 </li>
               ))}
               {state.ledger.length === 0 && <li className="px-4 py-3 text-sm text-ink-soft">{t("journal.empty")}</li>}
             </ul>
+            {state.ledger.length > 12 && (
+              <button type="button" onClick={() => { buzz(6); setShowAllSessions((v) => !v); }}
+                className="tap mt-3 min-h-11 w-full rounded-xl border border-line bg-card text-sm font-semibold text-ink-soft">
+                {showAllSessions ? t("journal.showLessSessions") : t("journal.showMoreSessions", { n: state.ledger.length - 12 })}
+              </button>
+            )}
           </section>
         </>
       )}

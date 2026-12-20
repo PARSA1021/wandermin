@@ -41,7 +41,7 @@ export function TimerRing({ progress, paused, kind }: { progress: number; paused
 
 export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSession; now: number; onJustFinished: () => void }) {
   const { state, journey, dispatch, timeZone } = useApp();
-  const { t, name, date } = useI18n();
+  const { t, name, fmt, date } = useI18n();
   const [confirm, setConfirm] = useState<null | "finish" | "cancel">(null);
   const closeConfirm = useCallback(() => setConfirm(null), []);
   const [wakeUntil, setWakeUntil] = useState(0);
@@ -100,7 +100,9 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
 
   const windowOn = state.settings.windowView;
   const leg = journey?.currentLeg;
-  const flightProgress = active.kind === "focus" && leg ? Math.min(1, (leg.travelledKm + elapsedMin * active.kmPerMinute) / leg.legKm) : 0;
+  const legFlownKm = leg ? Math.min(leg.legKm, leg.travelledKm + elapsedMin * active.kmPerMinute) : 0;
+  const flightProgress = active.kind === "focus" && leg ? Math.min(1, legFlownKm / leg.legKm) : 0;
+  const legPct = leg ? Math.min(100, Math.floor(flightProgress * 100)) : 0;
   const windowDest: PostcardJob | null = active.kind === "focus" && leg
     ? { kind: "postcard", cityId: leg.toId, fromId: leg.fromId, arrivedAt: Date.UTC(2026, 0, 1), focusMinutesAtArrival: 0, timeZone }
     : null;
@@ -150,6 +152,11 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
             <span className={`rounded-full px-2.5 py-0.5 ${seatbeltOn ? "bg-accent/15 text-accent" : "bg-ok/15 text-ok"}`}>
               {seatbeltOn ? t("focus.seatbeltOn") : "38,000 FT"}
             </span>
+            {leg && (
+              <span className="rounded-full border border-line bg-card px-2.5 py-0.5 text-ink-soft tabular">
+                {fmt(Math.round(legFlownKm))} / {fmt(Math.round(leg.legKm))} km · {legPct}%
+              </span>
+            )}
           </div>
         )}
         {active.note && <p className="max-w-xs rounded-full bg-paper-deep/70 px-4 py-1.5 text-sm font-semibold">{t("note.onboard", { note: active.note })}</p>}

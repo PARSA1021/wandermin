@@ -93,6 +93,7 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
         {shown.map((c) => {
           const r = routes.get(c.id);
           const here = c.id === from;
+          const isHome = c.id === state.plan?.departureId;
           return (
             <li key={c.id} className="offscreen-lazy">
               <button onClick={() => { buzz(6); setLocked(c.id); }} aria-haspopup="dialog"
@@ -100,6 +101,11 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
                 aria-label={`${name(c.name)} · ${t("collection.locked")}`}>
                 <ArtImage job={ghostJob(c.id)} alt="" />
                 <span className="absolute inset-0 z-[2] flex flex-col items-center justify-center gap-1 p-2 text-center">
+                  {isHome && !here && (
+                    <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-bold text-accent shadow-sm">
+                      {t("collection.departureTag")}
+                    </span>
+                  )}
                   <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-dashed border-ink-soft/60 text-sm font-black text-ink-soft" aria-hidden="true">?</span>
                   <span className="text-sm font-bold leading-tight text-ink">{name(c.name)}</span>
                   <span className="text-[11px] text-ink-soft tabular">{here ? t("collection.here") : r ? t("collection.away", { minutes: r.minutes }) : ""}</span>

@@ -196,7 +196,9 @@
     "viewPassport": "여권 · 배지",
     "viewLog": "비행 기록 · 탑승권",
     "showMorePasses": "지난 탑승권 {n}장 더 보기",
-    "showLessPasses": "최근 탑승권만 보기"
+    "showLessPasses": "최근 탑승권만 보기",
+    "showMoreSessions": "이전 집중 기록 {n}건 더 보기",
+    "showLessSessions": "최근 12건만 보기"
   },
   "journey": {
     "title": "나의 여정",
@@ -348,7 +350,8 @@
     "flying": "이미 이 도시로 가고 있어요.",
     "busy": "지금 세션이 끝나면 목적지를 바꿀 수 있어요.",
     "showAll": "아직 못 간 도시 {n}곳 더 보기",
-    "showLess": "가까운 곳만 보기"
+    "showLess": "가까운 곳만 보기",
+    "departureTag": "출발지 · 귀환 시 획득"
   },
   "region": {
     "asia": "아시아",

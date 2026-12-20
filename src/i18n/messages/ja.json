@@ -196,7 +196,9 @@
     "viewPassport": "パスポート・バッジ",
     "viewLog": "記録・搭乗券",
     "showMorePasses": "過去の搭乗券をあと{n}枚見る",
-    "showLessPasses": "最近の搭乗券だけ表示"
+    "showLessPasses": "最近の搭乗券だけ表示",
+    "showMoreSessions": "過去の記録をあと{n}件見る",
+    "showLessSessions": "直近12件のみ表示"
   },
   "journey": {
     "title": "あなたのルート",
@@ -348,7 +350,8 @@
     "flying": "すでにここへ向かっています。",
     "busy": "このセッションが終わると目的地を変えられます。",
     "showAll": "まだの都市をあと{n}件見る",
-    "showLess": "近い都市だけ表示"
+    "showLess": "近い都市だけ表示",
+    "departureTag": "出発地・戻ると獲得"
   },
   "region": {
     "asia": "アジア",

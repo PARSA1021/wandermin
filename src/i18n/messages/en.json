@@ -196,7 +196,9 @@
     "viewPassport": "Passport & badges",
     "viewLog": "Logbook & passes",
     "showMorePasses": "Show {n} older boarding passes",
-    "showLessPasses": "Show recent passes only"
+    "showLessPasses": "Show recent passes only",
+    "showMoreSessions": "Show {n} older sessions",
+    "showLessSessions": "Show recent 12 only"
   },
   "journey": {
     "title": "Your route",
@@ -348,7 +350,8 @@
     "flying": "You're already on your way here.",
     "busy": "You can change your destination once this session ends.",
     "showAll": "Show {n} more cities",
-    "showLess": "Show nearest only"
+    "showLess": "Show nearest only",
+    "departureTag": "Home hub · Fly back to unlock"
   },
   "region": {
     "asia": "Asia",

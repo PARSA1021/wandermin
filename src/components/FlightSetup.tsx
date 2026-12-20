@@ -64,6 +64,12 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const selectedTooLong = valid && leftMin !== undefined && chosen > leftMin;
   const extendPlan = selectedTooLong ? findExtendDestination(state.plan ?? null, journey, chosen, rate) : null;
   const activityLabel = activity === "custom" ? customActivity.trim() || t("timer.activity.custom") : t(`timer.activity.${activity}` as MessageKey);
+  const recentNotes: string[] = [];
+  const seenNotes = new Set<string>();
+  for (let i = state.ledger.length - 1; i >= 0 && recentNotes.length < 3; i--) {
+    const n = state.ledger[i]?.note?.trim();
+    if (n && !seenNotes.has(n)) { seenNotes.add(n); recentNotes.push(n); }
+  }
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-5 wideland:max-w-5xl">
@@ -194,6 +200,16 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                 className="min-h-12 w-full rounded-xl border border-line bg-card px-4" />
               {state.draftNote && note === state.draftNote && <span className="text-xs text-ink-soft">↻ {t("note.carried")}</span>}
             </label>
+            {recentNotes.some((n) => n !== note.trim()) && (
+              <div className="-mt-2 flex flex-wrap gap-1.5">
+                {recentNotes.filter((n) => n !== note.trim()).map((n) => (
+                  <button key={n} type="button" onClick={() => { buzz(6); setNote(n); }}
+                    className="tap rounded-full border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink-soft hover:border-ink hover:text-ink">
+                    ↺ {n}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* the start button stays in reach of the thumb, above the tab bar */}
             <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 bg-gradient-to-t from-paper via-paper to-transparent px-4 pb-2 pt-4 sm:bottom-0 sm:not-short:static sm:not-short:mx-0 sm:not-short:bg-none sm:not-short:p-0 short:pt-2">
