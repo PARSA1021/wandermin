@@ -17,6 +17,7 @@ export interface Settings {
   reduceMotion: boolean;
   defaultMinutes: number;
   activity: ActivityId;
+  customActivity: string;
   wakeLock: boolean;
   /** Opt-in in-flight cabin sound; also puts the flight on the lock screen via Media Session. */
   cabinSound: boolean;
@@ -68,7 +69,7 @@ export interface AppState {
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express" },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express" },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -280,7 +281,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const cabinMode: CabinMode = s.settings?.cabinMode === "night" || s.settings?.cabinMode === "rain" ? s.settings.cabinMode : "jet";
   const dailyGoalMinutes = finite(s.settings?.dailyGoalMinutes) ? Math.max(10, Math.min(300, Math.round(s.settings.dailyGoalMinutes))) : 50;
   const speedMode: SpeedMode = s.settings?.speedMode === "real" ? "real" : "express";
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  const customActivity = typeof s.settings?.customActivity === "string" ? s.settings.customActivity.trim().slice(0, 30) : "";
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

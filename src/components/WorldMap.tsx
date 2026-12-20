@@ -159,7 +159,12 @@ export function WorldMap() {
     dispatch({ type: "set-destination", cityId: selectedCity.id, now: Date.now() });
     if (launch && previewRoute) {
       const minutes = fitSessionMinutes(state.settings.defaultMinutes, (previewRoute.km / rate) * 60_000);
-      startSession(dispatch, state.settings, { minutes, activity: state.settings.activity, note: state.draftNote || undefined });
+      startSession(dispatch, state.settings, {
+        minutes,
+        activity: state.settings.activity,
+        customActivity: state.settings.activity === "custom" ? state.settings.customActivity || undefined : undefined,
+        note: state.draftNote || undefined,
+      });
       router.push("/focus");
     }
     setSelectedId(null);

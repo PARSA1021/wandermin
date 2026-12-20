@@ -89,7 +89,9 @@ export default function ProfilePage() {
         <Row title={t("profile.defaultMinutes")}>
           <select aria-label={t("profile.defaultMinutes")} value={s.defaultMinutes} onChange={(e) => dispatch({ type: "settings", patch: { defaultMinutes: Number(e.target.value) } })}
             className="min-h-11 rounded-xl border border-line bg-paper px-3 tabular">
-            {PRESET_MINUTES.map((m) => <option key={m} value={m}>{t("timer.duration", { count: m })}</option>)}
+            {[...new Set([...PRESET_MINUTES, s.defaultMinutes])].sort((a, b) => a - b).map((m) => (
+              <option key={m} value={m}>{t("timer.duration", { count: m })}</option>
+            ))}
           </select>
         </Row>
         <Row title={t("rewards.dailyGoalLabel")}>

@@ -17,6 +17,7 @@ import { cabin } from "./cabin";
 import { buzz } from "./session";
 
 const TAG = "wm-flight";
+const TAB_ID = Math.random().toString(36).slice(2);
 
 async function registration(): Promise<ServiceWorkerRegistration | null> {
   if (!("serviceWorker" in navigator)) return null;
@@ -57,11 +58,38 @@ export function FlightCompanion() {
     : active.kind === "break" ? t("companion.endsAt", { time: clock(expectedEndAt(active, now)) })
     : t("companion.lands", { time: clock(expectedEndAt(active, now)) });
 
-  // cabin sound follows the session
+  // Ensure completion fires on schedule even while viewing Home, Map, Journal, or Profile
+  useEffect(() => {
+    if (!active || paused) return;
+    const ms = remainingMs(active, Date.now());
+    const id = window.setTimeout(() => dispatch({ type: "reconcile", now: Date.now() }), Math.max(0, ms + 80));
+    return () => window.clearTimeout(id);
+  }, [active?.id, active?.pausedAt, active?.pausedTotalMs, active?.plannedMs, active?.startedAt, paused, dispatch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Prevent overlapping cabin audio across multiple open browser tabs
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel("wandermin-audio");
+    ch.onmessage = (e: MessageEvent<{ type?: string; tab?: string }>) => {
+      if (e.data?.type === "claim" && e.data.tab !== TAB_ID) cabin.stop();
+    };
+    return () => ch.close();
+  }, []);
+
+  // cabin sound follows the session (only claimed automatically by a visible tab)
   useEffect(() => {
     cabin.setVolume(state.settings.cabinVolume);
     cabin.setMode(state.settings.cabinMode);
-    if (active && state.settings.cabinSound && !paused) { if (!cabin.playing()) cabin.start(state.settings.cabinVolume, state.settings.cabinMode); }
+    if (active && state.settings.cabinSound && !paused) {
+      if (!document.hidden && !cabin.playing()) {
+        cabin.start(state.settings.cabinVolume, state.settings.cabinMode);
+        if (typeof BroadcastChannel !== "undefined") {
+          const ch = new BroadcastChannel("wandermin-audio");
+          ch.postMessage({ type: "claim", tab: TAB_ID });
+          ch.close();
+        }
+      }
+    }
     else if (active && paused) cabin.pause();
     else cabin.stop();
   }, [active?.id, paused, state.settings.cabinSound, state.settings.cabinVolume, state.settings.cabinMode]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -151,11 +179,21 @@ export function FlightCompanion() {
     seen.current = { ledger: state.ledger.length, arrivals: state.pendingArrivals.length };
     if (state.ledger.length <= before.ledger) return;
     cabin.stop();
-    cabin.ding();
-    buzz([40, 80, 40]);
-    if (!state.settings.lockNotice) return;
-    const arrived = state.pendingArrivals.length > before.arrivals ? state.pendingArrivals.at(-1) : undefined;
     const last = state.ledger.at(-1)!;
+    // Deduplicate chimes/notifications when multiple browser tabs sync the same session via storage
+    let shouldNotify = !document.hidden;
+    try {
+      const handled = localStorage.getItem("wm-chime-id");
+      if (handled === last.id) return;
+      localStorage.setItem("wm-chime-id", last.id);
+      shouldNotify = true;
+    } catch { /* private mode */ }
+    if (shouldNotify) {
+      cabin.ding();
+      buzz([40, 80, 40]);
+    }
+    if (!state.settings.lockNotice || !shouldNotify) return;
+    const arrived = state.pendingArrivals.length > before.arrivals ? state.pendingArrivals.at(-1) : undefined;
     if (arrived) notify(t("companion.arrivedTitle", { city: name(getCity(arrived).name) }), t("companion.arrivedBody"), { silent: false, tag: "wm-arrival" });
     else notify(t("companion.doneTitle"), t("companion.doneBody", { minutes: Math.round(last.focusedMs / 60000) }), { silent: false, tag: "wm-arrival" });
   }, [state.ledger.length]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -165,6 +203,7 @@ export function FlightCompanion() {
   useEffect(() => {
     if (!breakOver) return;
     cabin.stop();
+    if (document.hidden) return;
     cabin.ding();
     buzz([30, 60, 30]);
     if (state.settings.lockNotice) notify(t("focus.breakDone"), t("home.nextFlight"), { silent: false, tag: "wm-arrival" });

@@ -31,9 +31,13 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const { state, journey, dispatch, timeZone } = useApp();
   const { t, name, fmt } = useI18n();
   const [picked, setPicked] = useState<number | null>(null);
-  const [custom, setCustom] = useState("");
+  const [custom, setCustom] = useState(() =>
+    PRESET_MINUTES.includes(state.settings.defaultMinutes as (typeof PRESET_MINUTES)[number])
+      ? ""
+      : String(state.settings.defaultMinutes),
+  );
   const [activity, setActivity] = useState<ActivityId>(state.settings.activity);
-  const [customActivity, setCustomActivity] = useState("");
+  const [customActivity, setCustomActivity] = useState(state.settings.customActivity ?? "");
   const [note, setNote] = useState(state.draftNote);
   const [setupOpen, setSetupOpen] = useState(false);
 
@@ -187,7 +191,14 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
               <button disabled={!valid} onClick={() => {
                 onClearFinished();
                 buzz(20);
-                startSession(dispatch, state.settings, { minutes: chosen, activity, customActivity: activity === "custom" ? customActivity.trim() : undefined, remember: !custom && picked !== null, note });
+                startSession(dispatch, state.settings, {
+                  minutes: chosen,
+                  activity,
+                  customActivity: activity === "custom" ? customActivity.trim() : undefined,
+                  remember: valid && (Boolean(custom) || picked !== null),
+                  rememberActivity: true,
+                  note,
+                });
                 setNote("");
               }} className="min-h-16 w-full rounded-2xl bg-accent text-lg font-bold text-paper shadow-lg disabled:opacity-40">
                 {t("timer.start")} · {!valid ? "—" : landing ? t("timer.landsIn", { city: landing.city, time: t("timer.duration", { count: ceilMinutes(landing.ms) }) }) : t("timer.duration", { count: chosen })}

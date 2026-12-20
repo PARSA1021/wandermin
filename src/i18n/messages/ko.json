@@ -412,6 +412,9 @@
     "shareSummaryText": "WANDERMIN에서 {rank} 등급 · {km}km 비행 · {cities}개 도시 여행 ✈️",
     "rhythmTitle": "최근 4주 비행 리듬",
     "rhythmHint": "하루 쉬어도 연속 기록이 바로 사라지지 않아요. 오늘 비행하면 이어집니다.",
+    "activityTitle": "집중 분야별 시간",
+    "activityEmpty": "활동이 기록된 세션이 쌓이면 여기에 표시됩니다.",
+    "notesSummary": "비행 과제 완료 {done}/{total}",
     "rank": {
       "cadet": "수습 조종사",
       "officer": "부기장",

@@ -58,5 +58,21 @@ describe("flight stats & streaks", () => {
     expect(byId["streak-3"]).toBe(true);
     expect(byId["around-world"]).toBe(false);
   });
+
+  it("aggregates focus activity breakdown and flight task completion", () => {
+    const ledger: CompletedSession[] = [
+      { id: "a1", completedAt: BASE, focusedMs: 60 * 60_000, kmPerMinute: 50, activity: "studying", note: "Ch.1", noteDone: true },
+      { id: "a2", completedAt: BASE + 1000, focusedMs: 30 * 60_000, kmPerMinute: 50, activity: "programming", note: "Fix bug", noteDone: false },
+      { id: "a3", completedAt: BASE + 2000, focusedMs: 10 * 60_000, kmPerMinute: 50, activity: "TOEIC" },
+    ];
+    const stats = computeFlightStats(ledger, null, "seoul", 50, BASE, "Asia/Seoul");
+    expect(stats.noteTotalCount).toBe(2);
+    expect(stats.noteDoneCount).toBe(1);
+    expect(stats.activityBreakdown).toEqual([
+      { key: "studying", isPreset: true, minutes: 60, sessions: 1, pct: 60 },
+      { key: "programming", isPreset: true, minutes: 30, sessions: 1, pct: 30 },
+      { key: "TOEIC", isPreset: false, minutes: 10, sessions: 1, pct: 10 },
+    ]);
+  });
 });
 

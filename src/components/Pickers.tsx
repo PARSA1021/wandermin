@@ -39,7 +39,12 @@ export function useNextTrip() {
     if (!takeOff || state.active) return;
     buzz(20);
     const minutes = fitSessionMinutes(state.settings.defaultMinutes, (km / rateOf(state.settings.speedMode)) * 60_000);
-    startSession(dispatch, state.settings, { minutes, activity: state.settings.activity, note: state.draftNote || undefined });
+    startSession(dispatch, state.settings, {
+      minutes,
+      activity: state.settings.activity,
+      customActivity: state.settings.activity === "custom" ? state.settings.customActivity || undefined : undefined,
+      note: state.draftNote || undefined,
+    });
     navigate(() => router.push("/focus"));
   };
   return { from, options, stamped, routeTo, launchTo };

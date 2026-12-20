@@ -412,6 +412,9 @@
     "shareSummaryText": "WANDERMINで{rank}ランク · {km}km飛行 · {cities}都市を旅しました ✈️",
     "rhythmTitle": "直近28日のフライトリズム",
     "rhythmHint": "休む日があってもマイルは消えません。今日飛ぶと記録がつながります。",
+    "activityTitle": "活動別の集中時間",
+    "activityEmpty": "活動が記録されたフライトがたまると表示されます。",
+    "notesSummary": "完了したタスク {done}/{total}",
     "rank": {
       "cadet": "訓練生パイロット",
       "officer": "副操縦士",

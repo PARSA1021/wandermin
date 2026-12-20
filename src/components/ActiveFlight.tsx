@@ -67,12 +67,12 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
     buzz(15);
     if (active.pausedAt) {
       dispatch({ type: "resume", now: Date.now() });
-      if (state.settings.cabinSound) cabin.start(state.settings.cabinVolume);
+      if (state.settings.cabinSound) cabin.start(state.settings.cabinVolume, state.settings.cabinMode);
     } else {
       setManualCalm(false);
       dispatch({ type: "pause", now: Date.now() });
     }
-  }, [active.pausedAt, state.settings.cabinSound, state.settings.cabinVolume, dispatch]);
+  }, [active.pausedAt, state.settings.cabinSound, state.settings.cabinVolume, state.settings.cabinMode, dispatch]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

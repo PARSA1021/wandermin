@@ -289,4 +289,15 @@ describe("flight speed modes", () => {
     expect(st.active!.kmPerMinute).toBe(15);
     expect(st.ledger[0]!.kmPerMinute).toBe(50);
   });
+
+  it("preserves and sanitizes custom activity and duration settings", () => {
+    const raw = JSON.stringify({
+      ...trip(),
+      settings: { ...initialState().settings, defaultMinutes: 40, activity: "custom", customActivity: "   TOEIC Reading Practice Extra Long   " },
+    });
+    const parsed = parseState(raw);
+    expect(parsed.settings.defaultMinutes).toBe(40);
+    expect(parsed.settings.activity).toBe("custom");
+    expect(parsed.settings.customActivity).toBe("TOEIC Reading Practice Extra L");
+  });
 });

@@ -94,7 +94,11 @@ export default function HomePage() {
               <div className="flex flex-col items-stretch gap-1">
                 <button onClick={() => {
                   buzz(20);
-                  startSession(dispatch, state.settings, { minutes: quickMinutes, activity: state.settings.activity });
+                  startSession(dispatch, state.settings, {
+                    minutes: quickMinutes,
+                    activity: state.settings.activity,
+                    customActivity: state.settings.activity === "custom" ? state.settings.customActivity || undefined : undefined,
+                  });
                   router.push("/focus");
                 }} className="min-h-14 rounded-2xl bg-accent px-6 text-lg font-bold text-paper shadow">
                   {quick.capped && finalStop

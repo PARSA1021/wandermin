@@ -233,6 +233,38 @@ export default function JournalPage() {
             </section>
           </div>
 
+          {state.ledger.length > 0 && (
+            <section aria-labelledby="activity-stats-title" className="rounded-3xl border border-line bg-card p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="activity-stats-title" className="text-lg font-bold">{t("rewards.activityTitle")}</h2>
+                {stats.noteTotalCount > 0 && (
+                  <span className="rounded-full bg-ok/15 px-3 py-0.5 text-xs font-semibold text-ok tabular">
+                    ✓ {t("rewards.notesSummary", { done: fmt(stats.noteDoneCount), total: fmt(stats.noteTotalCount) })}
+                  </span>
+                )}
+              </div>
+              {stats.activityBreakdown.length === 0 ? (
+                <p className="mt-3 text-sm text-ink-soft">{t("rewards.activityEmpty")}</p>
+              ) : (
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {stats.activityBreakdown.slice(0, 6).map((a) => (
+                    <li key={a.key} className="flex flex-col gap-1.5">
+                      <div className="flex items-baseline justify-between gap-2 text-sm">
+                        <span className="truncate font-semibold">{a.isPreset ? t(`timer.activity.${a.key}` as MessageKey) : a.key}</span>
+                        <span className="shrink-0 text-xs text-ink-soft tabular">
+                          {t("journal.minutesShort", { minutes: fmt(a.minutes) })} · {a.pct}%
+                        </span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-paper-deep">
+                        <div className="h-full rounded-full bg-sky" style={{ width: `${Math.max(4, a.pct)}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
           <section>
             <h2 className="mb-3 text-lg font-bold">{t("journal.passes")} <span className="font-normal text-ink-soft tabular">{passes.length || ""}</span></h2>
             {passes.length === 0 ? <p className="rounded-2xl border border-dashed border-line p-5 text-ink-soft">{t("journal.empty")}</p> : (

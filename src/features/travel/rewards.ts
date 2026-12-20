@@ -65,6 +65,16 @@ export interface DayCell {
   level: 0 | 1 | 2 | 3 | 4;
 }
 
+export interface ActivityStat {
+  key: string;
+  isPreset: boolean;
+  minutes: number;
+  sessions: number;
+  pct: number;
+}
+
+const PRESET_ACTIVITY_KEYS = new Set(["studying", "working", "reading", "programming", "writing", "personal", "custom"]);
+
 export interface FlightStats {
   todayMinutes: number;
   dailyGoalMinutes: number;
@@ -79,6 +89,9 @@ export interface FlightStats {
   uniqueCities: number;
   uniqueCountries: number;
   uniqueRegions: number;
+  noteDoneCount: number;
+  noteTotalCount: number;
+  activityBreakdown: ActivityStat[];
   last28Days: DayCell[];
 }
 
@@ -91,9 +104,12 @@ export function computeFlightStats(
   timeZone?: string,
 ): FlightStats {
   const byDay = new Map<string, number>();
+  const byActivity = new Map<string, { minutes: number; sessions: number }>();
   let nonstopCount = 0;
   let longestSessionMin = 0;
   let nightFlights = 0;
+  let noteDoneCount = 0;
+  let noteTotalCount = 0;
 
   for (const s of ledger) {
     const key = localDayKey(s.completedAt, timeZone);
@@ -101,11 +117,30 @@ export function computeFlightStats(
     byDay.set(key, (byDay.get(key) ?? 0) + min);
     if (s.nonstop) nonstopCount++;
     if (min > longestSessionMin) longestSessionMin = min;
+    if (s.note) {
+      noteTotalCount++;
+      if (s.noteDone) noteDoneCount++;
+    }
+    if (s.activity) {
+      const prev = byActivity.get(s.activity) ?? { minutes: 0, sessions: 0 };
+      byActivity.set(s.activity, { minutes: prev.minutes + min, sessions: prev.sessions + 1 });
+    }
     try {
       const hr = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date(s.completedAt)));
       if (hr >= 20 || hr < 5) nightFlights++;
     } catch { /* ignore */ }
   }
+
+  const totalCategorizedMin = [...byActivity.values()].reduce((acc, a) => acc + a.minutes, 0);
+  const activityBreakdown: ActivityStat[] = [...byActivity.entries()]
+    .map(([key, v]) => ({
+      key,
+      isPreset: PRESET_ACTIVITY_KEYS.has(key),
+      minutes: Math.round(v.minutes),
+      sessions: v.sessions,
+      pct: totalCategorizedMin > 0 ? Math.round((v.minutes / totalCategorizedMin) * 100) : 0,
+    }))
+    .sort((a, b) => b.minutes - a.minutes || b.sessions - a.sessions);
 
   const todayKey = localDayKey(now, timeZone);
   const yesterdayKey = addDaysToKey(todayKey, -1);
@@ -165,6 +200,9 @@ export function computeFlightStats(
     uniqueCities: cities.size,
     uniqueCountries: countries.size,
     uniqueRegions: regions.size,
+    noteDoneCount,
+    noteTotalCount,
+    activityBreakdown,
     last28Days,
   };
 }

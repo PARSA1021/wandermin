@@ -412,6 +412,9 @@
     "shareSummaryText": "{rank} on WANDERMIN · {km} km flown · {cities} cities visited ✈️",
     "rhythmTitle": "28-day flight rhythm",
     "rhythmHint": "Missed days never erase past miles. Fly today to keep your streak alive.",
+    "activityTitle": "Focus by activity",
+    "activityEmpty": "Completed sessions with activities appear here.",
+    "notesSummary": "Tasks completed {done}/{total}",
     "rank": {
       "cadet": "Cadet Pilot",
       "officer": "First Officer",
