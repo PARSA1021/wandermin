@@ -1,4 +1,4 @@
-/** Link-preview image (1200×630) for chats and social apps: what WANDERMIN is, at a glance. */
+/** Link-preview image (1200×630) for chats and social apps: what AIRMIND is, at a glance. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { buildPostcardContent, renderPostcardSvg } from "@/features/postcards/template";
@@ -21,7 +21,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   <rect width="1200" height="630" fill="#f4ecd8"/>
   <rect x="0" y="0" width="1200" height="10" fill="#b83a2b"/>
   <image href="${icon}" x="64" y="64" width="72" height="72"/>
-  <text x="152" y="113" font-family="${KR}" font-weight="900" font-size="34" letter-spacing="5" fill="#283152">WANDERMIN</text>
+  <text x="152" y="113" font-family="${KR}" font-weight="900" font-size="34" letter-spacing="5" fill="#283152">AIRMIND</text>
   <text x="64" y="228" font-family="${KR}" font-weight="900" font-size="58" fill="#283152">집중하는 동안,</text>
   <text x="64" y="300" font-family="${KR}" font-weight="900" font-size="58" fill="#283152">세계를 여행해요</text>
   <text x="64" y="364" font-family="${KR}" font-weight="500" font-size="27" fill="#4a4652">집중 1분 = 50km 비행 · 50개 도시</text>

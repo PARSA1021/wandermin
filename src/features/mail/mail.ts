@@ -1,0 +1,79 @@
+/**
+ * A postcard sent as a link. Everything the sender wrote travels in the part of the address after
+ * `#`, which browsers never send to a server: there is no account, upload or database. Only the city
+ * is in the path, so chat apps can show that city's picture as the link preview.
+ *
+ * Whatever comes in through a link is untrusted: it is checked and cut to size before it is shown.
+ */
+import { CITIES } from "@/data";
+
+export const MAIL_NAME_MAX = 20;
+export const MAIL_TEXT_MAX = 80;
+const VERSION = 1;
+const MAX_HASH = 2000;
+const MINUTE = 60_000;
+const EARLIEST = Date.UTC(2020, 0, 1);
+const LATEST = Date.UTC(2100, 0, 1);
+const KNOWN = new Set(CITIES.map((c) => c.id));
+
+export interface Mail {
+  cityId: string;
+  fromId: string;
+  /** Epoch ms, to the minute. */
+  arrivedAt: number;
+  focusMinutes: number;
+  /** Who it is from; may be empty. */
+  name: string;
+  message: string;
+}
+
+/** A postcard someone sent, kept in this device's box. */
+export interface ReceivedMail extends Mail { id: string; receivedAt: number }
+
+/** One line of plain text: no control or direction-override characters, cut by character (not half an emoji). */
+export function cleanLine(value: unknown, max: number): string {
+  if (typeof value !== "string") return "";
+  const line = value.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").replace(/\s+/g, " ").trim();
+  return [...line].slice(0, max).join("");
+}
+
+function toBase64Url(text: string): string {
+  let bin = "";
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function fromBase64Url(code: string): string {
+  const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+  return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+}
+
+export function mailPath(m: Mail): string {
+  const body = [VERSION, m.fromId, Math.floor(m.arrivedAt / MINUTE), Math.max(0, Math.round(m.focusMinutes)), cleanLine(m.name, MAIL_NAME_MAX), cleanLine(m.message, MAIL_TEXT_MAX)];
+  return `/card/${m.cityId}#${toBase64Url(JSON.stringify(body))}`;
+}
+
+/** Make sure a postcard from outside (a link or a backup file) is safe to show; null when it isn't one. */
+export function checkMail(m: Partial<Mail> | null | undefined): Mail | null {
+  if (!m || typeof m.cityId !== "string" || !KNOWN.has(m.cityId) || typeof m.fromId !== "string" || !KNOWN.has(m.fromId)) return null;
+  if (typeof m.arrivedAt !== "number" || !(m.arrivedAt >= EARLIEST && m.arrivedAt < LATEST)) return null;
+  if (typeof m.focusMinutes !== "number" || !(m.focusMinutes >= 0 && m.focusMinutes < 1e7)) return null;
+  return {
+    cityId: m.cityId, fromId: m.fromId, arrivedAt: m.arrivedAt, focusMinutes: Math.round(m.focusMinutes),
+    name: cleanLine(m.name, MAIL_NAME_MAX), message: cleanLine(m.message, MAIL_TEXT_MAX),
+  };
+}
+
+export function readMail(cityId: string, hash: string): Mail | null {
+  const code = hash.replace(/^#/, "");
+  if (!code || code.length > MAX_HASH) return null;
+  try {
+    const body: unknown = JSON.parse(fromBase64Url(code));
+    if (!Array.isArray(body) || body[0] !== VERSION || typeof body[2] !== "number") return null;
+    return checkMail({ cityId, fromId: body[1], arrivedAt: body[2] * MINUTE, focusMinutes: body[3], name: body[4], message: body[5] });
+  } catch {
+    return null;
+  }
+}
+
+/** The same postcard always gets the same id, so opening a link twice never keeps two copies. */
+export const mailId = (m: Mail) => mailPath(m).replace("/card/", "");

@@ -24,7 +24,8 @@ export function BottomSheet({ open, onClose, labelledBy, describedBy, role = "di
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    (initialFocus?.current ?? panel.current)?.focus();
+    // a sheet always opens at its top: focusing something further down must not scroll the title away
+    (initialFocus?.current ?? panel.current)?.focus({ preventScroll: true });
     const root = document.documentElement;
     const prevOverflow = root.style.overflow;
     root.style.overflow = "hidden";
@@ -86,7 +87,7 @@ export function BottomSheet({ open, onClose, labelledBy, describedBy, role = "di
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] sm:items-center sm:p-6 short:p-2" role="presentation">
       <div ref={backdrop} className="sheet-backdrop absolute inset-0 bg-black/50" onClick={() => dismissible && onClose()} />
-      <div ref={panel} role={role} aria-modal="true" aria-labelledby={labelledBy} aria-describedby={describedBy} tabIndex={-1}
+      <div ref={panel} style={{ outline: "none" }} role={role} aria-modal="true" aria-labelledby={labelledBy} aria-describedby={describedBy} tabIndex={-1}
         onTouchStart={(e) => start(e.touches[0]!.clientY)} onTouchMove={(e) => move(e.touches[0]!.clientY)} onTouchEnd={(e) => end(e.changedTouches[0]!.clientY)}
         className={`sheet-panel relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none sm:rounded-3xl sm:pb-0 ${wide ? "sm:max-w-2xl wideland:max-w-4xl" : "sm:max-w-md"} short:max-h-[96dvh]`}>
         {dismissible && (

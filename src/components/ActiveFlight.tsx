@@ -140,7 +140,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
         )}
       </div>
 
-      {active.note && <p className="max-w-xs rounded-full bg-paper-deep/70 px-4 py-1.5 text-sm font-semibold">{t("note.onboard", { note: active.note })}</p>}
+      {active.note && <p className="calm-note max-w-xs rounded-full bg-paper-deep/70 px-4 py-1.5 text-sm font-semibold">{t("note.onboard", { note: active.note })}</p>}
 
       <div className="calm-dim relative aspect-square w-[min(74vw,20rem)] short:w-[min(32vw,calc(100dvh-9.5rem))]">
         <WindowView progress={flightProgress} paused={paused} now={now} destination={windowDest} skyZone={leg ? getCity(leg.toId).tz : undefined} calm={calm} />

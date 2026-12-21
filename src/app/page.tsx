@@ -9,6 +9,8 @@ import { useI18n } from "@/i18n/react";
 import { DestinationPicker } from "@/components/Pickers";
 import { Onboarding } from "@/components/Onboarding";
 import { Notice } from "@/components/Notice";
+import { BackupReminder } from "@/components/BackupReminder";
+import { ReplyBanner } from "@/components/ReplyBanner";
 import { NoteReview } from "@/components/NoteReview";
 import { HowItWorksButton } from "@/components/HowItWorks";
 import { InstallCard } from "@/components/InstallCard";
@@ -72,6 +74,7 @@ export default function HomePage() {
         </h1>
       </header>
       <Notice />
+      <ReplyBanner />
       <NoteReview />
 
       {leg ? (
@@ -105,7 +108,7 @@ export default function HomePage() {
                     : t("home.quickStart", { minutes: state.settings.defaultMinutes })}
                 </button>
                 <div className="flex flex-wrap items-center justify-center gap-x-4">
-                  <Link href="/focus" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.customize")}</Link>
+                  <Link href="/focus#setup" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.customize")}</Link>
                   <Link href="/map#change" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.changeDest")}</Link>
                 </div>
               </div>
@@ -151,6 +154,7 @@ export default function HomePage() {
         </section>
       )}
 
+      <BackupReminder now={now} />
       <InstallCard dismissible />
 
       <section>

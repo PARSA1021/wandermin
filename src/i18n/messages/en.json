@@ -94,6 +94,9 @@
     "language": "Language"
   },
   "destination": {
+    "split": "about {n} sessions of {minutes} min",
+    "timeFits": "Flights that fit {minutes} min",
+    "timeTitle": "How long do you want to focus?",
     "title": "Choose your next destination",
     "suggested": "Suggested",
     "anywhere": "Search any city",
@@ -159,7 +162,7 @@
     "cappedNote": "You picked {chosen} min, but {city} is {actual} min away — the session ends on landing.",
     "exactNote": "This {actual}-min flight covers {km} km and lands in {city}.",
     "partialNote": "This {actual}-min flight covers {km} km ({pct}% of this leg).",
-    "extendRoute": "Extend via {city} to fly all {chosen} min"
+    "extendRoute": "Fly on to {city} to fill {chosen} min"
   },
   "arrival": {
     "title": "Welcome to {city}!",
@@ -175,7 +178,7 @@
     "ahead": "{hours} h ahead of you",
     "behind": "{hours} h behind you",
     "otherPlaces": "Somewhere else",
-    "nextFlights": "Next flights · tap to take off",
+    "nextFlights": "Next flights · picked for {minutes} min",
     "connectingHint": "You landed {leftover} min early — tap a connecting flight below to keep your focus flowing!"
   },
   "journal": {
@@ -372,6 +375,55 @@
     "reviewTitle": "Did you get it done?",
     "done": "Done",
     "carry": "Continue next flight"
+  },
+  "log": {
+    "label": "What did you finish on this flight?",
+    "hint": "Kept on the back of your postcard and in your flight log.",
+    "placeholder": "e.g. Fixed the sign-in bug",
+    "onCard": "Finished on this flight"
+  },
+  "mail": {
+    "send": "Send postcard",
+    "replySend": "Send your reply to {name}",
+    "replySendAnon": "Send your reply",
+    "composeTitle": "A postcard from {city}",
+    "message": "Message",
+    "messagePlaceholder": "e.g. The view here is lovely. Good luck today!",
+    "useLog": "Add what I finished",
+    "name": "From",
+    "namePlaceholder": "Your name or nickname",
+    "share": "Send as a link",
+    "copied": "Link copied. Paste it into a chat to send it.",
+    "copyFail": "Press and hold the link below to copy it.",
+    "linkLabel": "Postcard link",
+    "privacy": "Your words travel inside the link and are never stored on a server. Anyone with the link can read them.",
+    "image": "Save as image",
+    "back": "Back",
+    "shareText": "A postcard for you from {city} ✈️",
+    "fromSomeone": "Someone",
+    "arrivedFrom": "{name} sent you a postcard from {city}",
+    "arrivedAnon": "A postcard arrived from {city}",
+    "flipHint": "Tap the postcard to turn it over",
+    "earned": "Earned by reaching {city} after {minutes} minutes of focus.",
+    "reply": "Fly to send a reply",
+    "replyHint": "Finish a focus session and reply with a postcard from the city you reach. No sign-up needed.",
+    "keep": "Keep in my postcards",
+    "kept": "Kept in your postcards",
+    "brokenTitle": "This postcard can't be read",
+    "brokenBody": "The link may have been cut off. Ask the sender to share it again.",
+    "start": "Start with AIRMIND",
+    "inbox": "Received postcards",
+    "remove": "Remove from my postcards",
+    "replyBanner": "You're on your way to a postcard for {name}.",
+    "replyBannerAnon": "You're on your way to a postcard to reply with.",
+    "replyCancel": "Stop replying"
+  },
+  "backup": {
+    "remind": "{n} flights are saved only on this device. They are lost if you switch devices or clear browser data.",
+    "save": "Save backup",
+    "later": "Later",
+    "last": "Last backup: {date}",
+    "never": "You have not saved a backup yet."
   },
   "passport": {
     "title": "Passport",

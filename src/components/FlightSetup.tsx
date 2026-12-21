@@ -10,10 +10,12 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
 import { ArtImage } from "./ArtImage";
+import { LandingLog } from "./LandingLog";
 import { LockScreenOptions } from "./LockScreenOptions";
 import { NoteReview } from "./NoteReview";
 import { Notice } from "./Notice";
 import { DestinationPicker } from "./Pickers";
+import { ReplyBanner } from "./ReplyBanner";
 import { buzz, startSession } from "./session";
 
 const ACTIVITIES: ActivityId[] = ["studying", "working", "reading", "programming", "writing", "personal", "custom"];
@@ -39,10 +41,13 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const [activity, setActivity] = useState<ActivityId>(state.settings.activity);
   const [customActivity, setCustomActivity] = useState(state.settings.customActivity ?? "");
   const [note, setNote] = useState(state.draftNote);
+  // "change time or activity" elsewhere in the app lands here with the options already open
   const [setupOpen, setSetupOpen] = useState(false);
+  useEffect(() => { if (window.location.hash === "#setup") setSetupOpen(true); }, []);
 
   useEffect(() => { if (state.draftNote) setNote(state.draftNote); }, [state.draftNote]);
 
+  const landed = state.ledger.at(-1);
   const needsDestination = !journey?.currentLeg;
   const rate = rateOf(state.settings.speedMode);
   const leftMs = flightLeftMs(state);
@@ -65,6 +70,17 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const extendPlan = selectedTooLong ? findExtendDestination(state.plan ?? null, journey, chosen, rate) : null;
   const activityLabel = activity === "custom" ? customActivity.trim() || t("timer.activity.custom") : t(`timer.activity.${activity}` as MessageKey);
 
+  // a short hop would cut the chosen time: offer to fly on, without having to open the options first
+  const extendCard = selectedTooLong && leftMin !== undefined && chosen - leftMin >= 5 && landing && extendPlan && (
+    <div className="flex flex-col gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-sm text-ink-soft tabular" data-extend="">
+      <p>{t("focus.cappedNote", { chosen, actual: actualMin ?? chosen, city: landing.city })}</p>
+      <button type="button" onClick={() => { buzz(10); dispatch({ type: "extend-destination", cityId: extendPlan.cityId, now: Date.now() }); }}
+        className="tap min-h-11 self-start rounded-xl border border-accent/40 bg-accent/10 px-3 font-semibold text-accent">
+        + {t("focus.extendRoute", { city: name(getCity(extendPlan.cityId).name), chosen })}
+      </button>
+    </div>
+  );
+
   const recentNotes: string[] = [];
   const seenNotes = new Set<string>();
   for (let i = state.ledger.length - 1; i >= 0 && recentNotes.length < 3; i--) {
@@ -75,9 +91,10 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-5 wideland:max-w-5xl">
       <Notice />
+      <ReplyBanner />
       <NoteReview />
       {justFinished && !state.pendingArrivals.length && (
-        <div className="rise flex flex-col gap-3 rounded-2xl border border-line bg-card p-4 sm:flex-row sm:items-center">
+        <div className="rise flex flex-col gap-3 rounded-2xl border border-line bg-card p-4">
           <p className="flex-1 font-semibold">✓ {t("focus.done")}
             {state.ledger.at(-1)?.nonstop && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#f6e7b8] px-2.5 py-0.5 text-xs font-bold text-[#6b5210]" data-nonstop="">✦ {t("flight.nonstop")}</span>}
           </p>
@@ -87,6 +104,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                 className="min-h-11 rounded-xl border border-ink px-4 text-sm font-semibold">{t("focus.takeBreak", { minutes: m })}</button>
             ))}
           </div>
+          {landed && <LandingLog key={landed.id} sessionId={landed.id} className="border-t border-line pt-3" />}
         </div>
       )}
 
@@ -121,6 +139,8 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                 className="tap -mr-2 min-h-11 shrink-0 px-2 text-sm font-semibold text-ink-soft underline underline-offset-4">{setupOpen ? t("focus.setupDone") : t("focus.setupChange")}</button>
             </div>
 
+            {extendCard}
+
             {setupOpen && (
               <div id="focus-setup" className="rise flex flex-col gap-5 rounded-2xl border border-line bg-card/50 p-4">
                 <fieldset>
@@ -143,15 +163,6 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                     </label>
                   </div>
                   {custom && !valid && <p id="custom-hint" className="mt-2 text-sm text-accent">{t("focus.customMinutes")}</p>}
-                  {selectedTooLong && landing && extendPlan && (
-                    <div className="mt-2.5 flex flex-col gap-2 rounded-xl bg-paper px-3 py-2 text-xs text-ink-soft tabular">
-                      <p>{t("focus.cappedNote", { chosen, actual: actualMin ?? chosen, city: landing.city })}</p>
-                      <button type="button" onClick={() => { buzz(10); dispatch({ type: "extend-destination", cityId: extendPlan.cityId, now: Date.now() }); }}
-                        className="tap self-start rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1.5 font-semibold text-accent">
-                        + {t("focus.extendRoute", { city: name(getCity(extendPlan.cityId).name), chosen })}
-                      </button>
-                    </div>
-                  )}
                 </fieldset>
 
                 <fieldset>

@@ -1,6 +1,6 @@
 "use client";
-import { useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { getCity, getCountry } from "@/data";
 import { getSceneAvailable } from "@/features/art/available";
 import { BREAK_MINUTES } from "@/features/focus/timer";
@@ -14,7 +14,10 @@ import { ArtImage } from "./ArtImage";
 import { BottomSheet } from "./BottomSheet";
 import { Stamp, fmtDate } from "./Passport";
 import { afterLayersClosed } from "./backStack";
-import { ShareButton, postcardJob } from "./PostcardViewer";
+import { LandingLog } from "./LandingLog";
+import { NoteReview } from "./NoteReview";
+import { postcardJob } from "./PostcardViewer";
+import { SendCard, SendIcon } from "./SendCard";
 import { NextFlights } from "./Pickers";
 import { buzz, startSession } from "./session";
 import { hoursAhead, localClock } from "@/features/travel/localTime";
@@ -30,12 +33,14 @@ const CONFETTI = Array.from({ length: 14 }, (_, i) => {
 export function ArrivalSheet() {
   const { state, journey, dispatch, timeZone } = useApp();
   const { t, name, fmt } = useI18n();
-  const closeRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
+  const [sending, setSending] = useState<string | null>(null);
   const cityId = state.pendingArrivals[0];
 
   const arrival = cityId && journey ? [...journey.arrivals].reverse().find((a) => a.cityId === cityId) : undefined;
-  if (!cityId || !journey || !state.plan || !arrival) return null;
+  // someone reading a postcard they were sent isn't interrupted by their own arrival
+  if (!cityId || !journey || !state.plan || !arrival || pathname.startsWith("/card/")) return null;
 
   const city = getCity(cityId);
   const country = getCountry(city.countryCode);
@@ -61,8 +66,14 @@ export function ArrivalSheet() {
   const flownMin = sessionInfo ? Math.round(sessionInfo.focusedMs / 60_000) : 0;
   const leftoverMin = state.settings.defaultMinutes - flownMin;
 
+  if (sending === arrival.sessionId + cityId) return (
+    <BottomSheet open onClose={ack} labelledBy="send-title" wide>
+      <SendCard card={{ cityId, fromId: arrival.fromId, arrivedAt: arrival.arrivedAt, focusMinutes: arrival.focusMinutesAtArrival }} log={sessionInfo?.log} onBack={() => setSending(null)} />
+    </BottomSheet>
+  );
+
   return (
-    <BottomSheet open onClose={ack} labelledBy="arrival-title" initialFocus={closeRef} wide>
+    <BottomSheet open onClose={ack} labelledBy="arrival-title" wide>
       <div className="px-5 pb-6 pt-2 sm:p-7 wideland:grid wideland:grid-cols-2 wideland:items-start wideland:gap-x-6 short:p-4">
         <div className="wideland:col-start-1">
           <p className="text-xs font-black tracking-[0.25em] text-accent">{t("journey.arrived").toUpperCase()}</p>
@@ -87,6 +98,16 @@ export function ArrivalSheet() {
             <ArtImage eager className="rounded-lg shadow-lg" job={job} alt={`${name(city.name)} postcard`} />
           </div>
         )}
+
+        <div className="mt-5 flex flex-col gap-3 wideland:col-start-1">
+          <NoteReview />
+          <LandingLog key={arrival.sessionId} sessionId={arrival.sessionId} />
+          {hasCard && (
+            <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(arrival.sessionId + cityId); }} className="tap flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper shadow">
+              <SendIcon />{!state.replyTo ? t("mail.send") : state.replyTo.name ? t("mail.replySend", { name: state.replyTo.name }) : t("mail.replySendAnon")}
+            </button>
+          )}
+        </div>
 
         <dl className="rise-late mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-paper p-4 text-sm sm:grid-cols-3 wideland:col-start-1 short:mt-3 short:p-3">
           <div className="flex items-center gap-2">
@@ -138,10 +159,9 @@ export function ArrivalSheet() {
         )}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse wideland:col-start-1 short:mt-3 tiny:flex-col">
-          <button ref={closeRef} data-arrival-close="" onClick={() => { ack(); if (routeDone) setTimeout(() => afterLayersClosed(() => router.push("/")), 0); }} className={`tap min-h-12 flex-1 whitespace-nowrap rounded-xl px-4 font-semibold ${routeDone ? "border border-ink text-ink" : "bg-ink text-paper"}`}>
+          <button data-arrival-close="" onClick={() => { ack(); if (routeDone) setTimeout(() => afterLayersClosed(() => router.push("/")), 0); }} className={`tap min-h-12 flex-1 whitespace-nowrap rounded-xl px-4 font-semibold ${routeDone ? "border border-ink text-ink" : "bg-ink text-paper"}`}>
             {routeDone ? t("arrival.otherPlaces") : t("arrival.next")}
           </button>
-          {hasCard && <ShareButton job={job} className="flex-1" />}
         </div>
       </div>
     </BottomSheet>

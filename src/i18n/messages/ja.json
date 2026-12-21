@@ -94,6 +94,9 @@
     "language": "言語"
   },
   "destination": {
+    "split": "{minutes}分を約{n}回",
+    "timeFits": "{minutes}分にぴったりのフライト",
+    "timeTitle": "どのくらい集中しますか？",
     "title": "次の目的地を選んでください",
     "suggested": "おすすめ",
     "anywhere": "都市を検索",
@@ -159,7 +162,7 @@
     "cappedNote": "{chosen}分を選びましたが、{city}まで残り{actual}分のため着陸と同時に終了します。",
     "exactNote": "この{actual}分のフライトで{km}km進み、{city}に到着します。",
     "partialNote": "この{actual}分のフライトで{km}km進みます（この区間の{pct}%）。",
-    "extendRoute": "{city}経由でルートを延ばして{chosen}分集中する"
+    "extendRoute": "{city}まで乗り継いで{chosen}分にする"
   },
   "arrival": {
     "title": "{city}へようこそ！",
@@ -175,7 +178,7 @@
     "ahead": "あなたより{hours}時間進んでいる",
     "behind": "あなたより{hours}時間遅れている",
     "otherPlaces": "ほかの場所を選ぶ",
-    "nextFlights": "次のフライト・タップですぐ出発",
+    "nextFlights": "次のフライト · {minutes}分に合わせて選びました",
     "connectingHint": "予定より{leftover}分早く着陸しました。下の乗り継ぎ便をタップしてそのまま集中を続けられます！"
   },
   "journal": {
@@ -372,6 +375,55 @@
     "reviewTitle": "このフライトのやること、終わりましたか？",
     "done": "終わった",
     "carry": "次のフライトで続ける"
+  },
+  "log": {
+    "label": "今回のフライトで終えたこと",
+    "hint": "ポストカードの裏面とフライト記録に残ります。",
+    "placeholder": "例：ログイン画面の不具合を修正",
+    "onCard": "今回終えたこと"
+  },
+  "mail": {
+    "send": "ポストカードを送る",
+    "replySend": "{name}さんに返事を送る",
+    "replySendAnon": "返事を送る",
+    "composeTitle": "{city}からのポストカード",
+    "message": "ひとこと",
+    "messagePlaceholder": "例：ここの夜景、とてもきれい。今日もがんばって！",
+    "useLog": "終えたことを入れる",
+    "name": "差出人",
+    "namePlaceholder": "名前やニックネーム",
+    "share": "リンクで送る",
+    "copied": "リンクをコピーしました。チャットに貼り付けて送ってください。",
+    "copyFail": "下のリンクを長押ししてコピーしてください。",
+    "linkLabel": "ポストカードのリンク",
+    "privacy": "文章はリンクの中だけに入り、サーバーには保存されません。リンクを知っている人は誰でも読めます。",
+    "image": "画像で保存",
+    "back": "戻る",
+    "shareText": "{city}からポストカードを送りました ✈️",
+    "fromSomeone": "誰か",
+    "arrivedFrom": "{name}さんが{city}からポストカードを送りました",
+    "arrivedAnon": "{city}からポストカードが届きました",
+    "flipHint": "カードをタップすると裏返ります",
+    "earned": "{minutes}分集中して{city}に到着し、受け取ったカードです。",
+    "reply": "返事を書きに飛ぶ",
+    "replyHint": "集中を終えると、到着した都市のカードで返事ができます。登録なしですぐ始められます。",
+    "keep": "自分のカードに保管",
+    "kept": "保管しました",
+    "brokenTitle": "ポストカードを読めません",
+    "brokenBody": "リンクが途中で切れている可能性があります。送り主にもう一度送ってもらってください。",
+    "start": "AIRMINDを始める",
+    "inbox": "届いたポストカード",
+    "remove": "保管をやめる",
+    "replyBanner": "{name}さんへの返事のカードを受け取りに向かっています。",
+    "replyBannerAnon": "返事のカードを受け取りに向かっています。",
+    "replyCancel": "返事をやめる"
+  },
+  "backup": {
+    "remind": "フライト記録{n}件はこの端末だけにあります。機種変更やブラウザデータの削除で消えてしまいます。",
+    "save": "バックアップを保存",
+    "later": "あとで",
+    "last": "最後のバックアップ：{date}",
+    "never": "まだバックアップがありません。"
   },
   "passport": {
     "title": "パスポート",

@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/react";
 import { Onboarding } from "@/components/Onboarding";
 import { useState } from "react";
 import { PostcardViewer } from "@/components/PostcardViewer";
+import { Inbox } from "@/components/Inbox";
 import { CollectionBoard } from "@/components/CollectionBoard";
 import { HowItWorksSheet } from "@/components/HowItWorks";
 import { Passport } from "@/components/Passport";
@@ -102,6 +103,7 @@ export default function JournalPage() {
         </div>
       </header>
 
+      {showPostcards && <Inbox />}
       {showPostcards && <CollectionBoard onOpen={setViewing} />}
 
       {showPassport && (
@@ -153,7 +155,7 @@ export default function JournalPage() {
               </div>
               <div>
                 <span className="block text-[#f4ecd8]/70">{t("rewards.nightFlights")}</span>
-                <b className="mt-0.5 block text-base tabular">{fmt(stats.nightFlights)} · {rank.earthLaps.toFixed(2)}×</b>
+                <b className="mt-0.5 block text-base tabular">{fmt(stats.nightFlights)}</b>
               </div>
             </div>
           </section>
@@ -262,7 +264,7 @@ export default function JournalPage() {
             <h2 className="mb-3 text-lg font-bold">{t("journal.sessions")} <span className="font-normal text-ink-soft tabular">{state.ledger.length || ""}</span></h2>
             <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
               {[...state.ledger].reverse().slice(0, showAllSessions ? state.ledger.length : 12).map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-2 px-4 py-3 text-sm">
+                <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3 text-sm">
                   <span className="shrink-0">{date(s.completedAt, undefined, { dateStyle: "medium", timeStyle: "short" })}</span>
                   <span className="min-w-0 flex-1 truncate px-2 text-ink-soft">
                     {s.activity ? (["studying", "working", "reading", "programming", "writing", "personal", "custom"].includes(s.activity) ? t(`timer.activity.${s.activity}` as MessageKey) : s.activity) : ""}
@@ -275,6 +277,7 @@ export default function JournalPage() {
                     )}
                   </span>
                   <span className="shrink-0 font-semibold tabular">{t("journal.minutesShort", { minutes: Math.round(s.focusedMs / 60000) })}</span>
+                  {s.log?.trim() && <p className="w-full break-words font-semibold">{s.log.trim()}</p>}
                 </li>
               ))}
               {state.ledger.length === 0 && <li className="px-4 py-3 text-sm text-ink-soft">{t("journal.empty")}</li>}
@@ -289,7 +292,7 @@ export default function JournalPage() {
         </>
       )}
 
-      <PostcardViewer arrival={viewing} timeZone={timeZone} onClose={() => setViewing(null)} />
+      <PostcardViewer arrival={viewing} onClose={() => setViewing(null)} />
       <HowItWorksSheet open={showManual} onClose={() => setShowManual(false)} initialTab="manual" />
     </div>
   );

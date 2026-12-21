@@ -12,6 +12,7 @@ import { ceilMinutes } from "@/features/focus/timer";
 import { buzz, startSession } from "./session";
 import { cabin } from "./cabin";
 import { Notice } from "./Notice";
+import { ReplyBanner } from "./ReplyBanner";
 
 /** Best guess at the nearest departure city from the device time zone. */
 export function guessDeparture(timeZone: string): string {
@@ -99,7 +100,7 @@ export function Onboarding() {
         </div>
       </header>
 
-      <div className="mb-1 empty:hidden"><Notice /></div>
+      <div className="mb-1 empty:hidden"><Notice /><ReplyBanner /></div>
 
       {/* Hero headline + Boarding ticket preview */}
       <div className="flex flex-col gap-5 wideland:grid wideland:grid-cols-[1.05fr_1fr] wideland:items-center wideland:gap-7">

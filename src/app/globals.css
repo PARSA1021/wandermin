@@ -190,5 +190,5 @@ html[data-calm-fx], html[data-calm-fx] body { transition: background-color .35s 
 html[data-calm], html[data-calm] body { background-color: #0b0e1a; transition: background-color 2.4s ease; }
 html[data-calm] aside { opacity: 0; pointer-events: none; transition: opacity 1.8s ease; }
 .is-calm { --color-paper-deep: #1f2537; }
-.is-calm [role="timer"], .is-calm .calm-hint { color: #e8e1d2; transition: color 2.4s ease; }
+.is-calm [role="timer"], .is-calm .calm-hint, .is-calm .calm-note { color: #e8e1d2; transition: color 2.4s ease; }
 .is-calm .window-view { box-shadow: 0 0 0 6px #1b2133, 0 0 0 7px #2a3146; }

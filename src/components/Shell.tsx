@@ -104,6 +104,14 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener("change", apply);
   }, [state.settings.theme]);
 
+  // a postcard link opens on its own: just the card, no app chrome around it
+  if (pathname.startsWith("/card/")) return (
+    <div className="mx-auto min-h-dvh w-full max-w-3xl px-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
+      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-black tracking-[0.22em]">AIRMIND</Link>
+      <main>{children}</main>
+    </div>
+  );
+
   const isActive = (href: string) => (href === "/" ? pathname === "/" || pathname.startsWith("/focus") : pathname.startsWith(href));
 
   return (

@@ -12,6 +12,7 @@ import { InstallCard } from "@/components/InstallCard";
 import { LockScreenOptions } from "@/components/LockScreenOptions";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { HowItWorksSheet } from "@/components/HowItWorks";
+import { downloadText, fileDay, saveBackup } from "@/components/backup";
 import { AboutApp } from "@/components/AboutApp";
 import { parseBackup, type AppState } from "@/store/state";
 
@@ -21,7 +22,7 @@ function Row({ title, children }: { title: string; children: React.ReactNode }) 
 
 export default function ProfilePage() {
   const { state, dispatch } = useApp();
-  const { t, name, fmt } = useI18n();
+  const { t, name, fmt, date } = useI18n();
   const s = state.settings;
   const rate = rateOf(s.speedMode);
   const sessionKm = s.defaultMinutes * rate;
@@ -45,22 +46,11 @@ export default function ProfilePage() {
     if (!parsed) { setImportMsg(t("profile.importInvalid")); return; }
     setImportMsg(null); setPending(parsed);
   };
-  const download = (text: string, name: string) => {
-    const blob = new Blob([text], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-  };
-  const today = () => new Date().toISOString().slice(0, 10);
-  const exportData = () => download(JSON.stringify(state, null, 2), `airmind-backup-${today()}.json`);
+  const exportData = () => { saveBackup(state); dispatch({ type: "backup-saved", now: Date.now() }); };
   // saved data the app could not read is kept aside (never silently lost); offer it as a file
   const [unreadable, setUnreadable] = useState<string | null>(null);
   useEffect(() => { try { setUnreadable(localStorage.getItem(RECOVERED_KEY)); } catch { /* storage blocked */ } }, []);
-  const saveUnreadable = () => { if (unreadable) download(unreadable, `airmind-unreadable-${today()}.json`); };
+  const saveUnreadable = () => { if (unreadable) downloadText(unreadable, `airmind-unreadable-${fileDay()}.json`); };
   const forgetUnreadable = () => { try { localStorage.removeItem(RECOVERED_KEY); } catch { /* ignore */ } setUnreadable(null); };
 
   return (
@@ -151,6 +141,7 @@ export default function ProfilePage() {
           </div>
         )}
         <p className="mt-1 text-sm text-ink-soft">{t("profile.dataBody")}</p>
+        <p className="mt-2 text-sm font-semibold">{state.backup.savedAt ? t("backup.last", { date: date(state.backup.savedAt, undefined, { dateStyle: "medium" }) }) : t("backup.never")}</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <button onClick={exportData} className="tap min-h-11 rounded-xl border border-line bg-paper px-4 text-sm font-semibold">{t("profile.export")}</button>
           <button onClick={() => fileRef.current?.click()} className="tap min-h-11 rounded-xl border border-line bg-paper px-4 text-sm font-semibold">{t("profile.import")}</button>
