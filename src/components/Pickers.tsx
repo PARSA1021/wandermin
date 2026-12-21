@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getCity, getCountry } from "@/data";
+import { CITIES, getCity, getCountry } from "@/data";
 import { rateOf, TRAVEL_CONFIG } from "@/config/travel";
 import { shortestPath, legDistanceKm } from "@/features/travel/graph";
 import { searchCities } from "@/features/travel/search";
@@ -128,7 +128,7 @@ export function DestinationPicker({ onDone, startOnPick = true }: { onDone?: () 
         className="mt-2 min-h-12 w-full rounded-xl border border-line bg-paper px-4" />
       {query.trim() && (
         <ul id="dest-results" className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label={t("destination.results")}>
-          {results.length === 0 && <li className="rounded-xl border border-dashed border-line p-4 text-sm text-ink-soft">{t("destination.noResults")}</li>}
+          {results.length === 0 && <li className="rounded-xl border border-dashed border-line p-4 text-sm text-ink-soft">{t("destination.noResults", { n: CITIES.length })}</li>}
           {results.map((c) => {
             const route = routeTo(c.id);
             if (!route) return null;

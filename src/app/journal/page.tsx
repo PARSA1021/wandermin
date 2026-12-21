@@ -1,5 +1,5 @@
 "use client";
-import { getCity } from "@/data";
+import { CITIES, getCity } from "@/data";
 import { legPasses } from "@/features/tickets/passes";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
@@ -97,7 +97,7 @@ export default function JournalPage() {
           ] as const).map(([id, key]) => (
             <button key={id} role="tab" aria-selected={view === id} onClick={() => { buzz(6); setView(id); }}
               className={`tap min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold ${view === id ? "border-ink bg-ink text-paper" : "border-line bg-card text-ink-soft"}`}>
-              {t(key)}
+              {t(key, { n: CITIES.length })}
             </button>
           ))}
         </div>

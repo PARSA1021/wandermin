@@ -1230,6 +1230,356 @@
         "lat": -36.8484,
         "lng": 174.7622
       }
+    },
+    {
+      "id": "helsinki",
+      "name": {
+        "en": "Helsinki",
+        "ko": "헬싱키",
+        "ja": "ヘルシンキ"
+      },
+      "countryCode": "FI",
+      "region": "europe",
+      "lat": 60.1699,
+      "lng": 24.9384,
+      "code": "HEL",
+      "tz": "Europe/Helsinki",
+      "departure": false,
+      "landmark": {
+        "id": "helsinki-cathedral",
+        "name": {
+          "en": "Helsinki Cathedral",
+          "ko": "헬싱키 대성당",
+          "ja": "ヘルシンキ大聖堂"
+        },
+        "lat": 60.1704,
+        "lng": 24.9522
+      }
+    },
+    {
+      "id": "budapest",
+      "name": {
+        "en": "Budapest",
+        "ko": "부다페스트",
+        "ja": "ブダペスト"
+      },
+      "countryCode": "HU",
+      "region": "europe",
+      "lat": 47.4979,
+      "lng": 19.0402,
+      "code": "BUD",
+      "tz": "Europe/Budapest",
+      "departure": false,
+      "landmark": {
+        "id": "hungarian-parliament",
+        "name": {
+          "en": "Hungarian Parliament",
+          "ko": "헝가리 국회의사당",
+          "ja": "ハンガリー国会議事堂"
+        },
+        "lat": 47.5071,
+        "lng": 19.0457
+      }
+    },
+    {
+      "id": "copenhagen",
+      "name": {
+        "en": "Copenhagen",
+        "ko": "코펜하겐",
+        "ja": "コペンハーゲン"
+      },
+      "countryCode": "DK",
+      "region": "europe",
+      "lat": 55.6761,
+      "lng": 12.5683,
+      "code": "CPH",
+      "tz": "Europe/Copenhagen",
+      "departure": false,
+      "landmark": {
+        "id": "nyhavn",
+        "name": {
+          "en": "Nyhavn",
+          "ko": "뉘하운",
+          "ja": "ニューハウン"
+        },
+        "lat": 55.6798,
+        "lng": 12.5912
+      }
+    },
+    {
+      "id": "stockholm",
+      "name": {
+        "en": "Stockholm",
+        "ko": "스톡홀름",
+        "ja": "ストックホルム"
+      },
+      "countryCode": "SE",
+      "region": "europe",
+      "lat": 59.3293,
+      "lng": 18.0686,
+      "code": "STO",
+      "tz": "Europe/Stockholm",
+      "departure": false,
+      "landmark": {
+        "id": "stockholm-city-hall",
+        "name": {
+          "en": "Stockholm City Hall",
+          "ko": "스톡홀름 시청사",
+          "ja": "ストックホルム市庁舎"
+        },
+        "lat": 59.3275,
+        "lng": 18.0543
+      }
+    },
+    {
+      "id": "edinburgh",
+      "name": {
+        "en": "Edinburgh",
+        "ko": "에든버러",
+        "ja": "エディンバラ"
+      },
+      "countryCode": "GB",
+      "region": "europe",
+      "lat": 55.9533,
+      "lng": -3.1883,
+      "code": "EDI",
+      "tz": "Europe/London",
+      "departure": false,
+      "landmark": {
+        "id": "edinburgh-castle",
+        "name": {
+          "en": "Edinburgh Castle",
+          "ko": "에든버러성",
+          "ja": "エディンバラ城"
+        },
+        "lat": 55.9486,
+        "lng": -3.1999
+      }
+    },
+    {
+      "id": "krakow",
+      "name": {
+        "en": "Kraków",
+        "ko": "크라쿠프",
+        "ja": "クラクフ"
+      },
+      "countryCode": "PL",
+      "region": "europe",
+      "lat": 50.0647,
+      "lng": 19.945,
+      "code": "KRK",
+      "tz": "Europe/Warsaw",
+      "departure": false,
+      "landmark": {
+        "id": "st-marys-basilica",
+        "name": {
+          "en": "St Mary's Basilica",
+          "ko": "성모 마리아 성당",
+          "ja": "聖マリア聖堂"
+        },
+        "lat": 50.0617,
+        "lng": 19.9393
+      }
+    },
+    {
+      "id": "dubrovnik",
+      "name": {
+        "en": "Dubrovnik",
+        "ko": "두브로브니크",
+        "ja": "ドゥブロヴニク"
+      },
+      "countryCode": "HR",
+      "region": "europe",
+      "lat": 42.6507,
+      "lng": 18.0944,
+      "code": "DBV",
+      "tz": "Europe/Zagreb",
+      "departure": false,
+      "landmark": {
+        "id": "dubrovnik-city-walls",
+        "name": {
+          "en": "Dubrovnik City Walls",
+          "ko": "두브로브니크 성벽",
+          "ja": "ドゥブロヴニクの城壁"
+        },
+        "lat": 42.6403,
+        "lng": 18.1083
+      }
+    },
+    {
+      "id": "santorini",
+      "name": {
+        "en": "Santorini",
+        "ko": "산토리니",
+        "ja": "サントリーニ"
+      },
+      "countryCode": "GR",
+      "region": "europe",
+      "lat": 36.3932,
+      "lng": 25.4615,
+      "code": "JTR",
+      "tz": "Europe/Athens",
+      "departure": false,
+      "landmark": {
+        "id": "oia",
+        "name": {
+          "en": "Oia",
+          "ko": "이아 마을",
+          "ja": "イア"
+        },
+        "lat": 36.4618,
+        "lng": 25.3753
+      }
+    },
+    {
+      "id": "fukuoka",
+      "name": {
+        "en": "Fukuoka",
+        "ko": "후쿠오카",
+        "ja": "福岡"
+      },
+      "countryCode": "JP",
+      "region": "asia",
+      "lat": 33.5904,
+      "lng": 130.4017,
+      "code": "FUK",
+      "tz": "Asia/Tokyo",
+      "departure": false,
+      "landmark": {
+        "id": "nakasu-yatai",
+        "name": {
+          "en": "Nakasu Yatai Stalls",
+          "ko": "나카스 포장마차 거리",
+          "ja": "中洲の屋台"
+        },
+        "lat": 33.5905,
+        "lng": 130.4068
+      }
+    },
+    {
+      "id": "sapporo",
+      "name": {
+        "en": "Sapporo",
+        "ko": "삿포로",
+        "ja": "札幌"
+      },
+      "countryCode": "JP",
+      "region": "asia",
+      "lat": 43.0618,
+      "lng": 141.3545,
+      "code": "SPK",
+      "tz": "Asia/Tokyo",
+      "departure": false,
+      "landmark": {
+        "id": "sapporo-tv-tower",
+        "name": {
+          "en": "Sapporo TV Tower",
+          "ko": "삿포로 TV 타워",
+          "ja": "さっぽろテレビ塔"
+        },
+        "lat": 43.0611,
+        "lng": 141.3564
+      }
+    },
+    {
+      "id": "nha-trang",
+      "name": {
+        "en": "Nha Trang",
+        "ko": "나트랑",
+        "ja": "ニャチャン"
+      },
+      "countryCode": "VN",
+      "region": "asia",
+      "lat": 12.2388,
+      "lng": 109.1967,
+      "code": "NHA",
+      "tz": "Asia/Ho_Chi_Minh",
+      "departure": false,
+      "landmark": {
+        "id": "po-nagar",
+        "name": {
+          "en": "Po Nagar Towers",
+          "ko": "포나가르 사원",
+          "ja": "ポー・ナガル塔"
+        },
+        "lat": 12.2654,
+        "lng": 109.1953
+      }
+    },
+    {
+      "id": "cebu",
+      "name": {
+        "en": "Cebu",
+        "ko": "세부",
+        "ja": "セブ"
+      },
+      "countryCode": "PH",
+      "region": "asia",
+      "lat": 10.3157,
+      "lng": 123.8854,
+      "code": "CEB",
+      "tz": "Asia/Manila",
+      "departure": false,
+      "landmark": {
+        "id": "magellans-cross",
+        "name": {
+          "en": "Magellan's Cross",
+          "ko": "마젤란의 십자가",
+          "ja": "マゼラン・クロス"
+        },
+        "lat": 10.2935,
+        "lng": 123.902
+      }
+    },
+    {
+      "id": "ulaanbaatar",
+      "name": {
+        "en": "Ulaanbaatar",
+        "ko": "울란바토르",
+        "ja": "ウランバートル"
+      },
+      "countryCode": "MN",
+      "region": "asia",
+      "lat": 47.8864,
+      "lng": 106.9057,
+      "code": "ULN",
+      "tz": "Asia/Ulaanbaatar",
+      "departure": false,
+      "landmark": {
+        "id": "gandan-monastery",
+        "name": {
+          "en": "Gandan Monastery",
+          "ko": "간단 사원",
+          "ja": "ガンダン寺"
+        },
+        "lat": 47.9222,
+        "lng": 106.8953
+      }
+    },
+    {
+      "id": "beijing",
+      "name": {
+        "en": "Beijing",
+        "ko": "베이징",
+        "ja": "北京"
+      },
+      "countryCode": "CN",
+      "region": "asia",
+      "lat": 39.9042,
+      "lng": 116.4074,
+      "code": "BJS",
+      "tz": "Asia/Shanghai",
+      "departure": false,
+      "landmark": {
+        "id": "temple-of-heaven",
+        "name": {
+          "en": "Temple of Heaven",
+          "ko": "천단",
+          "ja": "天壇"
+        },
+        "lat": 39.8822,
+        "lng": 116.4066
+      }
     }
   ]
 }

@@ -542,6 +542,118 @@
         "ja": "ウェリントン"
       },
       "postcardLabel": "NEW ZEALAND"
+    },
+    {
+      "code": "FI",
+      "name": {
+        "en": "Finland",
+        "ko": "핀란드",
+        "ja": "フィンランド"
+      },
+      "capital": {
+        "en": "Helsinki",
+        "ko": "헬싱키",
+        "ja": "ヘルシンキ"
+      },
+      "postcardLabel": "FINLAND"
+    },
+    {
+      "code": "HU",
+      "name": {
+        "en": "Hungary",
+        "ko": "헝가리",
+        "ja": "ハンガリー"
+      },
+      "capital": {
+        "en": "Budapest",
+        "ko": "부다페스트",
+        "ja": "ブダペスト"
+      },
+      "postcardLabel": "HUNGARY"
+    },
+    {
+      "code": "DK",
+      "name": {
+        "en": "Denmark",
+        "ko": "덴마크",
+        "ja": "デンマーク"
+      },
+      "capital": {
+        "en": "Copenhagen",
+        "ko": "코펜하겐",
+        "ja": "コペンハーゲン"
+      },
+      "postcardLabel": "DENMARK"
+    },
+    {
+      "code": "SE",
+      "name": {
+        "en": "Sweden",
+        "ko": "스웨덴",
+        "ja": "スウェーデン"
+      },
+      "capital": {
+        "en": "Stockholm",
+        "ko": "스톡홀름",
+        "ja": "ストックホルム"
+      },
+      "postcardLabel": "SWEDEN"
+    },
+    {
+      "code": "PL",
+      "name": {
+        "en": "Poland",
+        "ko": "폴란드",
+        "ja": "ポーランド"
+      },
+      "capital": {
+        "en": "Warsaw",
+        "ko": "바르샤바",
+        "ja": "ワルシャワ"
+      },
+      "postcardLabel": "POLAND"
+    },
+    {
+      "code": "HR",
+      "name": {
+        "en": "Croatia",
+        "ko": "크로아티아",
+        "ja": "クロアチア"
+      },
+      "capital": {
+        "en": "Zagreb",
+        "ko": "자그레브",
+        "ja": "ザグレブ"
+      },
+      "postcardLabel": "CROATIA"
+    },
+    {
+      "code": "PH",
+      "name": {
+        "en": "Philippines",
+        "ko": "필리핀",
+        "ja": "フィリピン"
+      },
+      "capital": {
+        "en": "Manila",
+        "ko": "마닐라",
+        "ja": "マニラ"
+      },
+      "postcardLabel": "PHILIPPINES"
+    },
+    {
+      "code": "MN",
+      "name": {
+        "en": "Mongolia",
+        "ko": "몽골",
+        "ja": "モンゴル"
+      },
+      "capital": {
+        "en": "Ulaanbaatar",
+        "ko": "울란바토르",
+        "ja": "ウランバートル"
+      },
+      "postcardLabel": "MONGOLIA"
     }
   ]
 }

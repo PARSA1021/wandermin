@@ -1,6 +1,7 @@
 /** Link-preview image (1200×630) for chats and social apps: what AIRMIND is, at a glance. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { CITIES } from "@/data";
 import { buildPostcardContent, renderPostcardSvg } from "@/features/postcards/template";
 import { getScene } from "@/features/postcards/scenes";
 import { buildBoardingPass, composeBoardingPass, passAccent } from "@/features/tickets/boarding-pass";
@@ -24,7 +25,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   <text x="152" y="113" font-family="${KR}" font-weight="900" font-size="34" letter-spacing="5" fill="#283152">AIRMIND</text>
   <text x="64" y="228" font-family="${KR}" font-weight="900" font-size="58" fill="#283152">집중하는 동안,</text>
   <text x="64" y="300" font-family="${KR}" font-weight="900" font-size="58" fill="#283152">세계를 여행해요</text>
-  <text x="64" y="364" font-family="${KR}" font-weight="500" font-size="27" fill="#4a4652">집중 1분 = 50km 비행 · 50개 도시</text>
+  <text x="64" y="364" font-family="${KR}" font-weight="500" font-size="27" fill="#4a4652">집중 1분 = 50km 비행 · ${CITIES.length}개 도시</text>
   <text x="64" y="404" font-family="${KR}" font-weight="500" font-size="27" fill="#4a4652">도착할 때마다 픽셀 엽서를 받아요</text>
   <rect x="64" y="452" width="360" height="62" rx="31" fill="#b83a2b"/>
   <text x="244" y="493" text-anchor="middle" font-family="${KR}" font-weight="700" font-size="26" fill="#fbf6ea">무료 · 가입 없이 바로 시작</text>
