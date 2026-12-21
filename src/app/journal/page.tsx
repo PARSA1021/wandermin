@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { CITIES, getCity } from "@/data";
 import { legPasses } from "@/features/tickets/passes";
 import { useApp } from "@/store/AppProvider";
@@ -9,6 +10,8 @@ import { PostcardViewer } from "@/components/PostcardViewer";
 import { Inbox } from "@/components/Inbox";
 import { CollectionBoard } from "@/components/CollectionBoard";
 import { HowItWorksSheet } from "@/components/HowItWorks";
+import { StateCard } from "@/components/PixelArt";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { Postmarks } from "@/components/Postmarks";
 import { Passport } from "@/components/Passport";
 import { ArtImage } from "@/components/ArtImage";
@@ -89,7 +92,8 @@ export default function JournalPage() {
           <h1 className="text-2xl font-bold sm:text-3xl">{t("nav.journal")}</h1>
           <p className="mt-1 text-sm text-ink-soft">{t("journal.subtitle")}</p>
         </div>
-        <div role="tablist" aria-label={t("nav.journal")} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div role="tablist" aria-label={t("nav.journal")} className="no-scrollbar relative -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <SlidingIndicator className="rounded-full bg-ink" />
           {([
             ["all", "journal.viewAll"],
             ["postcards", "journal.viewPostcards"],
@@ -97,14 +101,14 @@ export default function JournalPage() {
             ["log", "journal.viewLog"],
           ] as const).map(([id, key]) => (
             <button key={id} role="tab" aria-selected={view === id} onClick={() => { buzz(6); setView(id); }}
-              className={`tap min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold ${view === id ? "border-ink bg-ink text-paper" : "border-line bg-card text-ink-soft"}`}>
+              className={`tap min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 relative text-xs font-semibold ${view === id ? "border-transparent text-paper" : "border-line text-ink-soft"}`}>
               {t(key, { n: CITIES.length })}
             </button>
           ))}
         </div>
       </header>
 
-      {showPostcards && <Inbox />}
+      {showPostcards && <Inbox showEmpty={view === "postcards"} />}
       {showPostcards && <CollectionBoard onOpen={setViewing} />}
 
       {showPassport && (
@@ -167,7 +171,7 @@ export default function JournalPage() {
             </div>
             <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {badges.map((b) => (
-                <li key={b.id} className={`flex items-center gap-3 rounded-2xl border p-3.5 ${b.earned ? "badge-earned" : "border-line bg-paper/50 opacity-80"}`}>
+                <li key={b.id} className={`flex items-center gap-3 rounded-2xl border p-3.5 ${b.earned ? "badge-earned" : "border-line bg-paper/50"}`}>
                   <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-mono text-xs font-black ${b.earned ? "bg-accent text-paper" : "bg-paper-deep text-ink-soft"}`}>
                     {b.earned ? "★" : b.code}
                   </span>
@@ -238,7 +242,7 @@ export default function JournalPage() {
 
           <section>
             <h2 className="mb-3 text-lg font-bold">{t("journal.passes")} <span className="font-normal text-ink-soft tabular">{passes.length || ""}</span></h2>
-            {passes.length === 0 ? <p className="rounded-2xl border border-dashed border-line p-5 text-ink-soft">{t("journal.empty")}</p> : (
+            {passes.length === 0 ? <StateCard art="mailbox" title={t("ui.emptyLogTitle")} body={t("ui.emptyLogBody")}><Link href="/focus" className="tap cta flex min-h-12 items-center rounded-xl bg-accent px-6 font-bold text-paper">{t("home.startCta")}</Link></StateCard> : (
               <>
                 <ul className="grid gap-4 lg:grid-cols-2">
                   {visiblePasses.map((p) => <li key={p.legIndex} className="offscreen-lazy"><ArtImage job={{ kind: "pass", input: p }} alt={`${name(getCity(p.fromId).name)} → ${name(getCity(p.toId).name)}`} /></li>)}

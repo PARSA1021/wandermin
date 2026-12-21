@@ -537,5 +537,28 @@
     },
     "honestBody": "Every arrival adds a postcard. Time keeps running if you leave the app; breaks and sessions under a minute are not recorded.",
     "ranksTitle": "Ranks grow with your postcards"
+  },
+  "ui": {
+    "cursorOpen": "Open",
+    "cursorRoute": "See the way",
+    "cursorFly": "Fly",
+    "cursorFlip": "Turn over",
+    "backOnline": "You're back online.",
+    "egg": "You found the stowaway paper planes! You're doing well today.",
+    "backupSaved": "Backup file saved.",
+    "imageSaved": "Postcard image saved.",
+    "imageFailed": "The image couldn't be made. Please try again.",
+    "removed": "Removed from your postcards.",
+    "artRetry": "Couldn't draw this. Tap to retry",
+    "importHint": "Pick a .json file saved from Settings. Your current record is unchanged.",
+    "whyMessage": "Write a message to send it.",
+    "whyMinutes": "Enter 5 to 180 minutes to start.",
+    "offlineSend": "You're offline. You can still make and copy the link, then send it when you're connected.",
+    "emptyCardsTitle": "Waiting for your first postcard",
+    "emptyCardsBody": "One focus session and your first postcard lands here.",
+    "emptyLogTitle": "No records yet",
+    "emptyLogBody": "Boarding passes and what you finished will gather here.",
+    "emptyInboxTitle": "No postcards received yet",
+    "emptyInboxBody": "Send one to a friend first. You can keep their reply here."
   }
 }

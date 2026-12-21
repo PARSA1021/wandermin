@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { secretTap } from "./PaperPlanes";
 import { useI18n } from "@/i18n/react";
 import { isNativeApp } from "@/lib/platform";
 import { CURRENT_BUILD, CURRENT_BUILT_AT, applyUpdate, checkForUpdate, getUpdateStatus, onUpdateStatus, versionLabel, type UpdateStatus } from "./updates";
@@ -20,7 +21,7 @@ export function AboutApp() {
     <section aria-labelledby="about-title" className="rounded-3xl border border-line bg-card p-5" data-about="">
       <h2 id="about-title" className="text-lg font-bold">{t("about.title")}</h2>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm">
+        <p className="select-none text-sm" onClick={secretTap}>
           <span className="text-ink-soft">{t("about.version")} </span>
           <b className="tabular" data-version="">{versionLabel(CURRENT_BUILD, CURRENT_BUILT_AT)}</b>
         </p>

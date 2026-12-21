@@ -7,7 +7,9 @@ import { attachNativeAppListeners, isCapacitorNative } from "@/lib/nativeBridge"
 import { Shell } from "./Shell";
 import { ArrivalSheet } from "./ArrivalSheet";
 import { FlightCompanion } from "./FlightCompanion";
-import { OfflinePill } from "./InstallCard";
+import { PaperPlanes } from "./PaperPlanes";
+import { PointerEffects } from "./PointerEffects";
+import { StatusStack } from "./StatusStack";
 import { AppBadge, UpdateToast } from "./AppSignals";
 
 export function ClientRoot({ children }: { children: ReactNode }) {
@@ -25,7 +27,9 @@ export function ClientRoot({ children }: { children: ReactNode }) {
   return (
     <AppProvider>
       <I18nProvider>
-        <OfflinePill />
+        <StatusStack />
+        <PointerEffects />
+        <PaperPlanes />
         <UpdateToast />
         <AppBadge />
         <Shell>{children}</Shell>

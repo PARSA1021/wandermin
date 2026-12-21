@@ -103,25 +103,25 @@ export function ArrivalSheet() {
           <NoteReview />
           <LandingLog key={arrival.sessionId} sessionId={arrival.sessionId} />
           {hasCard && (
-            <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(arrival.sessionId + cityId); }} className="tap flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper shadow">
+            <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(arrival.sessionId + cityId); }} data-magnetic="" className="tap cta flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper">
               <SendIcon />{!state.replyTo ? t("mail.send") : state.replyTo.name ? t("mail.replySend", { name: state.replyTo.name }) : t("mail.replySendAnon")}
             </button>
           )}
         </div>
 
-        <dl className="rise-late mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-paper p-4 text-sm sm:grid-cols-3 wideland:col-start-1 short:mt-3 short:p-3">
+        <div className="rise-late mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-paper p-4 text-sm sm:grid-cols-3 wideland:col-start-1 short:mt-3 short:p-3">
           <div className="flex items-center gap-2">
             {firstInCountry && <span className="stamp-in shrink-0" style={{ animationDelay: "900ms" }}><Stamp size={56} info={{ code: country.code, label: country.postcardLabel, date: fmtDate(arrival.arrivedAt, city.tz), kind: "arrival" }} /></span>}
-            <div><dt className="text-ink-soft">{name(country.name)}</dt><dd className="font-semibold">{firstInCountry ? t("passport.newStamp") : "✓"}</dd></div>
+            <div><p className="text-ink-soft">{name(country.name)}</p><p className="font-semibold">{firstInCountry ? t("passport.newStamp") : "✓"}</p></div>
           </div>
-          <div><dt className="text-ink-soft">{t("arrival.capital")}</dt><dd className="font-semibold">{country.capital ? name(country.capital) : "—"}</dd></div>
-          <div><dt className="text-ink-soft">{t("arrival.landmark")}</dt><dd className="font-semibold">{name(city.landmark.name)}</dd></div>
-          <div data-local-time=""><dt className="text-ink-soft">{t("arrival.localTime")}</dt>
-            <dd className="font-semibold tabular">{localClock(arrival.arrivedAt, city.tz)}
+          <div><p className="text-ink-soft">{t("arrival.capital")}</p><p className="font-semibold">{country.capital ? name(country.capital) : "—"}</p></div>
+          <div><p className="text-ink-soft">{t("arrival.landmark")}</p><p className="font-semibold">{name(city.landmark.name)}</p></div>
+          <div data-local-time=""><p className="text-ink-soft">{t("arrival.localTime")}</p>
+            <p className="font-semibold tabular">{localClock(arrival.arrivedAt, city.tz)}
               <span className="block text-xs font-normal text-ink-soft">{(() => { const h = hoursAhead(city.tz, timeZone, arrival.arrivedAt); const n = fmtHours(Math.abs(h)); return h === 0 ? t("arrival.sameTime") : h > 0 ? t("arrival.ahead", { hours: n }) : t("arrival.behind", { hours: n }); })()}</span>
-            </dd>
+            </p>
           </div>
-        </dl>
+        </div>
 
         {/* Reward unlock summary (rank up, new badges, daily progress) */}
         <div className="rise-late mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-paper/70 px-4 py-3 text-xs wideland:col-start-1">

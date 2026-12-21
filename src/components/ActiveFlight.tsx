@@ -8,12 +8,19 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
 import { ConfirmSheet } from "./ConfirmSheet";
+import { PlayPauseIcon, SwapIcon } from "./MorphIcon";
 import { PixelText } from "./PixelText";
 import { TakeoffOverlay } from "./Takeoff";
 import { WindowView } from "./WindowView";
 import { cabin } from "./cabin";
 import { useWakeLock } from "./hooks";
 import { buzz } from "./session";
+
+const SoundIcon = ({ on }: { on: boolean }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />{on ? <path d="M15.54 8.46a5 5 0 0 1 0 7.07M18.4 5.6a9 9 0 0 1 0 12.8" /> : <path d="M23 9l-6 6M17 9l6 6" />}
+  </svg>
+);
 
 /** Circular progress around the window view; a small plane rides the ring. */
 export function TimerRing({ progress, paused, kind }: { progress: number; paused: boolean; kind: "focus" | "break" }) {
@@ -153,8 +160,8 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
 
       <div className="calm-fade flex w-full flex-col items-center gap-3.5">
         <div className="grid w-full grid-cols-2 gap-2">
-          <button onClick={togglePause} className="min-h-14 whitespace-nowrap rounded-2xl bg-ink px-2 font-semibold text-paper">
-            {paused ? t("timer.resume") : t("timer.pause")}
+          <button onClick={togglePause} className="flex min-h-14 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-ink px-2 font-semibold text-paper">
+            <PlayPauseIcon paused={paused} />{paused ? t("timer.resume") : t("timer.pause")}
           </button>
           <button onClick={() => { if (active.kind === "break") dispatch({ type: "finish", now: Date.now() }); else setConfirm("finish"); }}
             className="min-h-14 whitespace-nowrap rounded-2xl border border-ink px-2 font-semibold">
@@ -168,10 +175,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" aria-pressed={soundOn} aria-label={t("focus.cabinToggleAria")} onClick={toggleSound}
                 className={`tap flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold ${soundOn ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink"}`}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {soundOn ? <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /></>
-                    : <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></>}
-                </svg>
+                <SwapIcon done={soundOn} off={<SoundIcon on={false} />} on={<SoundIcon on />} />
                 <span>{soundOn ? t("focus.cabinOn") : t("focus.cabinOff")}</span>
               </button>
               {!paused && (

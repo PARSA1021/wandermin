@@ -11,6 +11,8 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { buzz, startSession } from "./session";
 import { ArtImage } from "./ArtImage";
+import { SlidingIndicator } from "./SlidingIndicator";
+import { Stagger } from "./Stagger";
 import type { PostcardJob } from "@/features/art/jobs";
 
 /**
@@ -68,7 +70,7 @@ export function CityOption({ option, onPick, launch, compact = false }: { option
   const total = Math.ceil(option.km / rate), usual = state.settings.defaultMinutes;
   const preview: PostcardJob = { kind: "postcard", cityId: city.id, fromId: option.via.at(-1) ?? city.id, arrivedAt: Date.UTC(2026, 0, 1), focusMinutesAtArrival: 0, timeZone, ghost: true };
   return (
-    <button onClick={onPick} className={`tap group flex w-full items-center gap-3 rounded-2xl border border-line bg-paper text-left transition-colors hover:border-ink ${compact ? "p-2.5" : "p-3"}`}>
+    <button onClick={onPick} data-cursor={launch ? t("ui.cursorFly") : undefined} className={`tap group flex w-full items-center gap-3 rounded-2xl border border-line bg-paper text-left transition-colors hover:border-ink ${compact ? "p-2.5" : "p-3"}`}>
       <span className="ghost-card w-20 shrink-0 overflow-hidden rounded-md sm:w-24" aria-hidden="true"><ArtImage job={preview} alt="" /></span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -90,7 +92,7 @@ export function CityOption({ option, onPick, launch, compact = false }: { option
  */
 export function DestinationPicker({ onDone, startOnPick = true }: { onDone?: () => void; startOnPick?: boolean }) {
   const { state, dispatch } = useApp();
-  const { t } = useI18n();
+  const { t, name } = useI18n();
   const minutes = state.settings.defaultMinutes;
   const times = [...new Set([...PRESET_MINUTES.filter((m) => m !== 30 && m !== 50), minutes])].sort((a, b) => a - b);
   const { from, options, stamped, routeTo, launchTo } = useNextTrip();
@@ -104,22 +106,23 @@ export function DestinationPicker({ onDone, startOnPick = true }: { onDone?: () 
     <section className="rise rounded-3xl border border-line bg-card p-5 sm:p-6">
       <h2 className="text-xl font-bold">{t("destination.title")}</h2>
       <p id="time-first" className="mt-3 text-sm font-semibold text-ink-soft">{t("destination.timeTitle")}</p>
-      <div role="radiogroup" aria-labelledby="time-first" className="no-scrollbar -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div role="radiogroup" aria-labelledby="time-first" className="no-scrollbar relative -mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
+        <SlidingIndicator className="rounded-full bg-ink" />
         {times.map((m) => (
           <button key={m} type="button" role="radio" aria-checked={m === minutes} data-minutes={m} onClick={() => { buzz(8); dispatch({ type: "settings", patch: { defaultMinutes: m } }); }}
-            className={`tap min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold tabular ${m === minutes ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:border-ink"}`}>{t("timer.duration", { count: m })}</button>
+            className={`tap relative min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold tabular ${m === minutes ? "border-transparent text-paper" : "border-line text-ink hover:border-ink"}`}>{t("timer.duration", { count: m })}</button>
         ))}
       </div>
       <p className="mt-5 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("destination.timeFits", { minutes })}</p>
-      <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" data-timed="">
+      <Stagger className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" data-timed="">
         {options.timed.map((o) => <li key={o.cityId}><CityOption option={o} launch={launch} onPick={() => go(o.cityId, o.km)} /></li>)}
-      </ul>
+      </Stagger>
       {options.countries.length > 0 && (
         <>
           <p className="mt-5 text-xs font-bold uppercase tracking-wider text-ink-soft">{t("destination.newCountries")}</p>
-          <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label={t("destination.newCountries")}>
+          <Stagger className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label={t("destination.newCountries")}>
             {options.countries.map((o) => <li key={o.cityId}><CityOption option={o} launch={launch} onPick={() => go(o.cityId, o.km)} /></li>)}
-          </ul>
+          </Stagger>
         </>
       )}
       <label htmlFor="dest-search" className="mt-5 block text-xs font-bold uppercase tracking-wider text-ink-soft">{t("destination.anywhere")}</label>
@@ -128,7 +131,7 @@ export function DestinationPicker({ onDone, startOnPick = true }: { onDone?: () 
         className="mt-2 min-h-12 w-full rounded-xl border border-line bg-paper px-4" />
       {query.trim() && (
         <ul id="dest-results" className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label={t("destination.results")}>
-          {results.length === 0 && <li className="rounded-xl border border-dashed border-line p-4 text-sm text-ink-soft">{t("destination.noResults", { n: CITIES.length })}</li>}
+          {results.length === 0 && <li className="rounded-xl border border-dashed border-line p-4 text-sm text-ink-soft sm:col-span-2" data-no-results=""><p>{t("destination.noResults", { n: CITIES.length })}</p><p className="mt-3 flex flex-wrap gap-2">{["paris", "budapest", "bali", "new-york"].map((id) => <button key={id} type="button" onClick={() => setQuery(name(getCity(id).name))} className="tap min-h-11 rounded-full border border-line bg-paper px-4 font-semibold text-ink">{name(getCity(id).name)}</button>)}</p></li>}
           {results.map((c) => {
             const route = routeTo(c.id);
             if (!route) return null;

@@ -537,5 +537,28 @@
     },
     "honestBody": "도착할 때마다 엽서가 한 장씩 늘어요. 앱을 벗어나도 시간은 계속 흐르고, 1분 미만의 집중과 휴식은 기록되지 않아요.",
     "ranksTitle": "엽서를 쓸수록 올라가는 등급"
+  },
+  "ui": {
+    "cursorOpen": "열어 보기",
+    "cursorRoute": "가는 길 보기",
+    "cursorFly": "출발",
+    "cursorFlip": "뒤집기",
+    "backOnline": "다시 연결됐어요.",
+    "egg": "몰래 탄 종이비행기를 찾았어요! 오늘도 잘하고 있어요.",
+    "backupSaved": "백업 파일을 저장했어요.",
+    "imageSaved": "엽서 이미지를 저장했어요.",
+    "imageFailed": "이미지를 만들지 못했어요. 다시 눌러 주세요.",
+    "removed": "엽서함에서 뺐어요.",
+    "artRetry": "그림을 못 그렸어요. 눌러서 다시 시도",
+    "importHint": "설정에서 저장한 .json 파일을 골라 주세요. 지금 기록은 그대로예요.",
+    "whyMessage": "한마디를 적으면 보낼 수 있어요.",
+    "whyMinutes": "5분에서 180분 사이로 적으면 시작할 수 있어요.",
+    "offlineSend": "지금은 오프라인이에요. 링크는 만들 수 있으니 복사해 두었다가 연결되면 보내세요.",
+    "emptyCardsTitle": "첫 엽서를 기다리고 있어요",
+    "emptyCardsBody": "한 번 집중하면 이 자리에 첫 엽서가 놓여요.",
+    "emptyLogTitle": "아직 기록이 없어요",
+    "emptyLogBody": "집중을 마치면 탑승권과 끝낸 일이 여기에 쌓여요.",
+    "emptyInboxTitle": "받은 엽서가 없어요",
+    "emptyInboxBody": "친구에게 엽서를 먼저 보내 보세요. 답장이 오면 여기에 보관할 수 있어요."
   }
 }

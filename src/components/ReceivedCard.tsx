@@ -7,7 +7,12 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { FlipCard, Handwriting } from "./MailCard";
 import { SendIcon } from "./SendCard";
+import { CheckIcon, SwapIcon } from "./MorphIcon";
+import { StateCard } from "./PixelArt";
 import { buzz } from "./session";
+import { toast } from "./toast";
+
+const BoxIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9h16v11H4zM4 9l2.5-5h11L20 9M12 4v5" /></svg>;
 
 /** What the person who got a postcard link sees: the card, the words on the back, and a way to answer. */
 export function ReceivedCard({ cityId }: { cityId: string }) {
@@ -36,10 +41,10 @@ export function ReceivedCard({ cityId }: { cityId: string }) {
   const city = name(getCity(cityId).name);
 
   if (!mail) return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-4 pt-16 text-center">
-      <h1 className="text-2xl font-bold">{t("mail.brokenTitle")}</h1>
-      <p className="text-ink-soft">{t("mail.brokenBody")}</p>
+    <div className="mx-auto max-w-md pt-10 text-center">
+      <StateCard bare heading="h1" art="torn" title={t("mail.brokenTitle")} body={t("mail.brokenBody")}>
       <button onClick={() => router.push("/")} className="tap min-h-12 rounded-xl bg-ink px-6 font-semibold text-paper">{t("mail.start")}</button>
+      </StateCard>
     </div>
   );
 
@@ -53,7 +58,7 @@ export function ReceivedCard({ cityId }: { cityId: string }) {
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-5 pb-6 pt-2 sm:pt-6">
       <h1 className="text-center text-2xl font-bold leading-snug sm:text-3xl">{mail.name ? t("mail.arrivedFrom", { name: mail.name, city }) : t("mail.arrivedAnon", { city })}</h1>
-      <button type="button" data-flip="" aria-label={flipped ? t("postcard.showFront") : t("postcard.showBack")} onClick={() => { buzz(8); setFlipped((f) => !f); }} className="rise block w-full rounded-lg text-left">
+      <button type="button" data-flip="" data-tilt="" data-cursor={t("ui.cursorFlip")} aria-label={flipped ? t("postcard.showFront") : t("postcard.showBack")} onClick={() => { buzz(8); setFlipped((f) => !f); }} className="rise block w-full rounded-lg text-left">
         <FlipCard card={mail} flipped={flipped}><Handwriting message={mail.message || t("postcard.backGreeting", { city })} name={mail.name} /></FlipCard>
       </button>
       <div className="text-center text-sm text-ink-soft">
@@ -61,10 +66,10 @@ export function ReceivedCard({ cityId }: { cityId: string }) {
         <p className="mt-1">{t("mail.earned", { minutes: mail.focusMinutes, city })}</p>
       </div>
       <div className="flex flex-col gap-2">
-        <button type="button" data-reply="" onClick={reply} className="tap flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-lg font-bold text-paper shadow-lg"><SendIcon />{t("mail.reply")}</button>
+        <button type="button" data-reply="" data-magnetic="" onClick={reply} className="tap cta flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-lg font-bold text-paper"><SendIcon />{t("mail.reply")}</button>
         <p className="text-center text-xs text-ink-soft">{t("mail.replyHint")}</p>
-        <button type="button" data-keep="" disabled={kept} onClick={() => { buzz(10); dispatch({ type: "keep-mail", mail, now: Date.now() }); }}
-          className="tap mt-2 min-h-12 rounded-xl border border-ink px-4 font-semibold disabled:border-line disabled:text-ink-soft">{kept ? `✓ ${t("mail.kept")}` : t("mail.keep")}</button>
+        <button type="button" data-keep="" disabled={kept} onClick={() => { buzz(10); dispatch({ type: "keep-mail", mail, now: Date.now() }); toast(t("mail.kept"), { action: { label: t("common.undo"), run: () => dispatch({ type: "drop-mail", id: mailId(mail) }) } }); }}
+          className="tap mt-2 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink px-4 font-semibold disabled:border-line disabled:text-ink-soft"><SwapIcon done={kept} off={<BoxIcon />} on={<CheckIcon />} />{kept ? t("mail.kept") : t("mail.keep")}</button>
       </div>
     </div>
   );

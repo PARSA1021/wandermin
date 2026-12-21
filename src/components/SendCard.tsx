@@ -6,6 +6,8 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { isCapacitorNative } from "@/lib/nativeBridge";
 import { FlipCard, Handwriting, mailJob } from "./MailCard";
+import { CheckIcon, SwapIcon } from "./MorphIcon";
+import { useOnline } from "./StatusStack";
 import { ShareButton } from "./PostcardViewer";
 import { buzz } from "./session";
 
@@ -30,6 +32,7 @@ export function SendCard({ card, log, onBack }: { card: Pick<Mail, "cityId" | "f
   const [link, setLink] = useState("");
   const city = tr(getCity(card.cityId).name);
   const line = log?.trim();
+  const online = useOnline();
 
   useEffect(() => { top.current?.closest(".sheet-panel")?.scrollTo({ top: 0 }); }, []);
 
@@ -76,8 +79,10 @@ export function SendCard({ card, log, onBack }: { card: Pick<Mail, "cityId" | "f
             onFocus={() => setSide(true)} onChange={(e) => { setPenName(e.target.value); setResult(null); }}
             className="mt-1 min-h-12 w-full rounded-xl border border-line bg-paper px-4" />
         </div>
-        <button type="button" data-send="" disabled={!message.trim()} onClick={send}
-          className="tap flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-lg font-bold text-paper shadow disabled:opacity-40"><SendIcon />{t("mail.share")}</button>
+        <button type="button" data-send="" data-magnetic="" disabled={!message.trim()} aria-describedby={message.trim() ? undefined : `${id}-why`} onClick={send}
+          className="tap cta flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-lg font-bold text-paper disabled:opacity-40"><SwapIcon done={!!result} off={<SendIcon />} on={<CheckIcon />} />{t("mail.share")}</button>
+        {!message.trim() && <p id={`${id}-why`} className="-mt-1 text-center text-xs font-semibold text-ink-soft">{t("ui.whyMessage")}</p>}
+        {!online && <p className="rounded-xl border border-line bg-paper px-4 py-3 text-xs">{t("ui.offlineSend")}</p>}
         <div role="status" className="empty:hidden">
           {result && <p className="rounded-xl bg-ok/15 px-4 py-3 text-sm font-semibold">{result === "copied" ? `✓ ${t("mail.copied")}` : t("mail.copyFail")}</p>}
         </div>

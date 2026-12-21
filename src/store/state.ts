@@ -276,7 +276,10 @@ export function reduce(state: AppState, action: Action): AppState {
       return { ...state, ledger: state.ledger.map((x) => (x.id === action.sessionId ? { ...x, log: [...action.text].slice(0, LOG_MAX).join("") } : x)) };
     case "keep-mail": {
       const id = mailId(action.mail);
-      return state.inbox.some((m) => m.id === id) ? state : { ...state, inbox: [{ ...action.mail, id, receivedAt: action.now }, ...state.inbox].slice(0, INBOX_MAX) };
+      if (state.inbox.some((m) => m.id === id)) return state;
+      // sorted, so a removal that is undone puts the card back where it was
+      const inbox = [{ ...action.mail, id, receivedAt: action.now }, ...state.inbox].sort((a, b) => b.receivedAt - a.receivedAt).slice(0, INBOX_MAX);
+      return { ...state, inbox };
     }
     case "drop-mail":
       return { ...state, inbox: state.inbox.filter((m) => m.id !== action.id) };

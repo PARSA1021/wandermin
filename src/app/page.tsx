@@ -80,7 +80,7 @@ export default function HomePage() {
 
       {leg ? (
         <section className="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
-          {heroPass && <ArtImage eager className="w-full" job={{ kind: "pass", input: heroPass }} alt={`${name(getCity(heroPass.fromId).name)} → ${name(getCity(heroPass.toId).name)}`} />}
+          {heroPass && <div data-tilt="" data-parallax="0.06"><ArtImage eager className="w-full" job={{ kind: "pass", input: heroPass }} alt={`${name(getCity(heroPass.fromId).name)} → ${name(getCity(heroPass.toId).name)}`} /></div>}
           <div className="flex flex-col gap-4">
             <div>
               <p className="text-sm font-semibold text-ink-soft">{t("home.nextDestination", { city: name(getCity(leg.toId).name) })} · {name(getCountry(getCity(leg.toId).countryCode).name)}</p>
@@ -103,7 +103,7 @@ export default function HomePage() {
                     customActivity: state.settings.activity === "custom" ? state.settings.customActivity || undefined : undefined,
                   });
                   router.push("/focus");
-                }} className="min-h-14 rounded-2xl bg-accent px-6 text-lg font-bold text-paper shadow">
+                }} data-magnetic="" className="cta min-h-14 rounded-2xl bg-accent px-6 text-lg font-bold text-paper">
                   {quick.capped && finalStop
                     ? t("home.quickStartLand", { city: name(getCity(finalStop).name), time: t("timer.duration", { count: ceilMinutes(quick.ms) }) })
                     : t("home.quickStart", { minutes: state.settings.defaultMinutes })}
@@ -182,7 +182,7 @@ export default function HomePage() {
             {recent.map((a) => {
               return getSceneAvailable(a.cityId) && (
                 <li key={`${a.cityId}-${a.arrivedAt}`} className="w-[78%] shrink-0 snap-start sm:w-auto">
-                  <Link href="/journal" className="tap block"><ArtImage className="rounded-lg shadow" job={postcardJob(a, timeZone)} alt={name(getCity(a.cityId).name)} /></Link>
+                  <Link href="/journal" data-cursor={t("ui.cursorOpen")} className="tap block"><ArtImage className="rounded-lg shadow" job={postcardJob(a, timeZone)} alt={name(getCity(a.cityId).name)} /></Link>
                 </li>
               );
             })}

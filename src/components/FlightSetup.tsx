@@ -199,7 +199,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
             )}
 
             {/* Primary thumb-reachable Start CTA */}
-            <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 bg-gradient-to-t from-paper via-paper to-transparent px-4 pb-2 pt-4 sm:bottom-0 sm:not-short:static sm:not-short:mx-0 sm:not-short:bg-none sm:not-short:p-0 short:pt-2">
+            <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 bg-gradient-to-t from-paper via-paper to-transparent px-4 pb-2 pt-4 sm:bottom-[env(safe-area-inset-bottom)] sm:not-short:static sm:not-short:mx-0 sm:not-short:bg-none sm:not-short:p-0 short:pt-2">
               <button disabled={!valid} onClick={() => {
                 onClearFinished();
                 buzz(20);
@@ -212,9 +212,10 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                   note,
                 });
                 setNote("");
-              }} className="min-h-16 w-full rounded-2xl bg-accent text-lg font-bold text-paper shadow-lg disabled:opacity-40">
+              }} data-magnetic="" aria-describedby={valid ? undefined : "start-why"} className="cta min-h-16 w-full rounded-2xl bg-accent text-lg font-bold text-paper disabled:opacity-40">
                 {t("timer.start")} · {!valid ? "—" : landing ? t("timer.landsIn", { city: landing.city, time: t("timer.duration", { count: ceilMinutes(landing.ms) }) }) : t("timer.duration", { count: chosen })}
               </button>
+              {!valid && <p id="start-why" className="mt-2 text-center text-xs font-semibold text-ink-soft">{t("ui.whyMinutes")}</p>}
             </div>
           </div>
         </div>
