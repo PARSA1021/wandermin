@@ -41,7 +41,7 @@ export function TimerRing({ progress, paused, kind }: { progress: number; paused
  */
 export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSession; now: number; onJustFinished: () => void }) {
   const { state, journey, dispatch, timeZone } = useApp();
-  const { t, name, fmt, date } = useI18n();
+  const { t, name, date } = useI18n();
   const [confirm, setConfirm] = useState<null | "finish" | "cancel">(null);
   const closeConfirm = useCallback(() => setConfirm(null), []);
   const [wakeUntil, setWakeUntil] = useState(0);
@@ -135,7 +135,6 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
         {pass && (
           <p className="text-xs text-ink-soft tabular">
             {name(getCity(pass.fromId).name)} → {name(getCity(pass.toId).name)} · {t("companion.lands", { time: landsClock })}
-            {leg && <> · {fmt(Math.round(legFlownKm))}/{fmt(Math.round(leg.legKm))} km</>}
           </p>
         )}
       </div>

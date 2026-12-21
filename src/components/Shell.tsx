@@ -5,7 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { formatClock, remainingMs } from "@/features/focus/timer";
-import { computeFlightStats, getPilotRank } from "@/features/travel/rewards";
+import { computeFlightStats, getRank } from "@/features/travel/rewards";
 import type { MessageKey } from "@/i18n";
 import { secondPhase, useNow } from "./hooks";
 import { UndoToast } from "./UndoToast";
@@ -39,14 +39,14 @@ function SessionChip() {
   );
 }
 
-/** Compact pilot progress card in the desktop sidebar so momentum stays visible. */
-function SidebarPilotCard() {
+/** Compact progress card in the desktop sidebar so momentum stays visible. */
+function SidebarProgress() {
   const { state, journey, timeZone } = useApp();
   const { t } = useI18n();
   const now = useNow(60_000, !!state.plan);
   if (!state.plan || !journey) return null;
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
-  const rank = getPilotRank(journey.totalKm);
+  const rank = getRank(journey.arrivals.length);
   return (
     <Link href="/journal" className="hidden rounded-2xl border border-line bg-paper/70 p-3 text-xs transition-colors hover:border-ink lg:block">
       <div className="flex items-center justify-between gap-2">
@@ -75,11 +75,11 @@ function TabTitle() {
   const active = state.active;
   const now = useNow(1000, !!active && !active.pausedAt, secondPhase(active));
   useEffect(() => {
-    if (!active) { document.title = "AIRMIND"; return; }
+    if (!active) { document.title = "POSTMIN"; return; }
     const where = active.kind === "break" ? t("focus.onBreak") : journey?.currentLeg ? `→ ${name(getCity(journey.currentLeg.toId).name)}` : "";
-    document.title = `${active.pausedAt ? "⏸ " : ""}${formatClock(remainingMs(active, now))} ${where} · AIRMIND`;
+    document.title = `${active.pausedAt ? "⏸ " : ""}${formatClock(remainingMs(active, now))} ${where} · POSTMIN`;
   });
-  useEffect(() => () => { document.title = "AIRMIND"; }, []);
+  useEffect(() => () => { document.title = "POSTMIN"; }, []);
   return null;
 }
 
@@ -107,7 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
   // a postcard link opens on its own: just the card, no app chrome around it
   if (pathname.startsWith("/card/")) return (
     <div className="mx-auto min-h-dvh w-full max-w-3xl px-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
-      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-black tracking-[0.22em]">AIRMIND</Link>
+      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-black tracking-[0.22em]">POSTMIN</Link>
       <main>{children}</main>
     </div>
   );
@@ -122,7 +122,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-line bg-card/60 pl-[env(safe-area-inset-left)] sm:flex sm:w-[calc(5rem+env(safe-area-inset-left))] lg:w-64">
         <div className="px-3 pb-6 pt-6 lg:px-6">
           <div className="text-center text-sm font-black tracking-[0.18em] text-ink lg:text-left lg:text-lg">
-            <span className="lg:hidden">AM</span><span className="hidden lg:inline">AIRMIND</span>
+            <span className="lg:hidden">PM</span><span className="hidden lg:inline">POSTMIN</span>
           </div>
           <p className="mt-1 hidden text-xs text-ink-soft lg:block">{t("app.slogan")}</p>
         </div>
@@ -140,7 +140,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="hidden flex-col gap-3 p-4 lg:flex">
           <SessionChip />
-          <SidebarPilotCard />
+          <SidebarProgress />
         </div>
       </aside>
 

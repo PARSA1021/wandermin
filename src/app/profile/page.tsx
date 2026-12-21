@@ -50,7 +50,7 @@ export default function ProfilePage() {
   // saved data the app could not read is kept aside (never silently lost); offer it as a file
   const [unreadable, setUnreadable] = useState<string | null>(null);
   useEffect(() => { try { setUnreadable(localStorage.getItem(RECOVERED_KEY)); } catch { /* storage blocked */ } }, []);
-  const saveUnreadable = () => { if (unreadable) downloadText(unreadable, `airmind-unreadable-${fileDay()}.json`); };
+  const saveUnreadable = () => { if (unreadable) downloadText(unreadable, `postmin-unreadable-${fileDay()}.json`); };
   const forgetUnreadable = () => { try { localStorage.removeItem(RECOVERED_KEY); } catch { /* ignore */ } setUnreadable(null); };
 
   return (

@@ -1,6 +1,13 @@
-# WANDERMIN
+# POSTMIN
 
-**Every Minute Takes You Somewhere.** · 매 순간, 새로운 세상으로. · 一分ごとに、新しい世界へ。
+**집중하면 써지는 엽서.** · Focus, and a postcard writes itself. · 集中が、一枚のはがきになる。
+
+Pick a time, focus while a plane flies you to a real city, and write one line about what you finished on
+its postcard. Keep it, or send it as a link. The user is a traveller who writes postcards, not a pilot:
+ranks count postcards, streaks are daily postmarks, and distance stays in the background.
+
+Formerly WANDERMIN, then AIRMIND. The storage keys (`wandermin.v1`, `wm-*`), the app id
+(`app.wandermin.focus`) and the site address keep the old name on purpose, so nobody loses their record.
 
 Focus timer that turns completed focus minutes into real-world travel distance (default 1 min = 50 km).
 

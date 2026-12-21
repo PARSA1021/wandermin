@@ -14,6 +14,7 @@ import { ReplyBanner } from "@/components/ReplyBanner";
 import { NoteReview } from "@/components/NoteReview";
 import { HowItWorksButton } from "@/components/HowItWorks";
 import { InstallCard } from "@/components/InstallCard";
+import { Postmarks } from "@/components/Postmarks";
 import { ArtImage } from "@/components/ArtImage";
 import { postcardJob } from "@/components/PostcardViewer";
 import { getSceneAvailable } from "@/features/art/available";
@@ -22,7 +23,7 @@ import { ceilMinutes, elapsedMs } from "@/features/focus/timer";
 import { flightLeftMs, plannedSessionMs } from "@/store/state";
 import { fitSessionMinutes } from "@/features/travel/next";
 import { livePass } from "@/features/tickets/passes";
-import { computeFlightStats, getPilotRank } from "@/features/travel/rewards";
+import { computeFlightStats, getRank } from "@/features/travel/rewards";
 import type { MessageKey } from "@/i18n";
 
 export default function HomePage() {
@@ -40,7 +41,7 @@ export default function HomePage() {
   const liveRemaining = leg ? leg.legKm - liveKm : 0;
 
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
-  const rank = getPilotRank(journey.totalKm);
+  const rank = getRank(journey.arrivals.length);
   const recent = [...journey.arrivals].reverse().slice(0, 6);
   const here = getCity(journey.lastCityId);
   const quickMinutes = fitSessionMinutes(state.settings.defaultMinutes, flightLeftMs(state));
@@ -87,7 +88,7 @@ export default function HomePage() {
                 <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(2, liveProgress * 100)}%` }} />
               </div>
               <p className="mt-2 text-sm tabular text-ink-soft">
-                {t("travel.remaining", { km: fmt(Math.round(liveRemaining)), city: name(getCity(leg.toId).name) })} · {t("home.remainingFocus", { minutes: Math.ceil(liveRemaining / (state.active?.kind === "focus" ? state.active.kmPerMinute : rate)) })}
+                <b className="text-ink">{t("home.remainingFocus", { minutes: Math.ceil(liveRemaining / (state.active?.kind === "focus" ? state.active.kmPerMinute : rate)) })}</b> <span className="text-xs">· {fmt(Math.round(liveRemaining))} km</span>
               </p>
             </div>
             {state.active ? (
@@ -138,11 +139,11 @@ export default function HomePage() {
               <div className={`h-full rounded-full transition-[width] ${stats.dailyGoalMet ? "bg-ok" : "bg-accent"}`} style={{ width: `${Math.max(stats.todayMinutes > 0 ? 4 : 0, stats.dailyProgress * 100)}%` }} />
             </div>
           </div>
+          <div className="flex-1" data-postmarks="">
+            <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-bold">{t("rewards.streakLabel")}</span><span className="text-xs font-semibold text-ink-soft tabular">{t("rewards.streakDays", { days: stats.currentStreak })}</span></div>
+            <Postmarks days={stats.last28Days.slice(-7)} label={t("rewards.streakLabel")} className="mt-1.5 max-w-72" />
+          </div>
           <div className="flex items-center justify-between gap-4 border-t border-line pt-2 text-xs sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <div>
-              <span className="block text-ink-soft">{t("rewards.streakLabel")}</span>
-              <b className="text-sm tabular">{t("rewards.streakDays", { days: stats.currentStreak })}</b>
-            </div>
             <div>
               <span className="block text-ink-soft">{t("collection.title")}</span>
               <b className="text-sm tabular">{collectedCities}/{CITIES.length}</b>

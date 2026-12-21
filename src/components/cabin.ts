@@ -1,6 +1,6 @@
 "use client";
 /**
- * Gapless cabin audio engine for WANDERMIN.
+ * Gapless cabin audio engine for POSTMIN.
  *
  * Why Web Audio API + silent `<audio>` anchor instead of `<audio loop>`?
  * 1. Compressed files (.m4a/.mp3) have encoder padding at start/end, and HTMLAudioElement.loop
@@ -380,6 +380,27 @@ export const cabin = {
   },
   playing() {
     return wantPlaying && !!ctx && ctx.state === "running";
+  },
+  /** Arrival: the post office stamping the card — a soft wooden thump with a short paper rasp. */
+  stamp(delay = 0.2) {
+    const ac = getAudioContext();
+    if (!ac) return void this.ding();
+    try {
+      if (ac.state === "suspended") void ac.resume();
+      const at = ac.currentTime + delay;
+      // two presses: ink pad, then the card
+      for (const [t0, level] of [[at, 0.35], [at + 0.26, 1]] as const) {
+        const body = ac.createOscillator(), g = ac.createGain();
+        body.type = "sine"; body.frequency.setValueAtTime(170, t0); body.frequency.exponentialRampToValueAtTime(52, t0 + 0.13);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.7 * level, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+        body.connect(g); g.connect(ac.destination); body.start(t0); body.stop(t0 + 0.26);
+        const len = Math.floor(ac.sampleRate * 0.07), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+        const noise = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain();
+        noise.buffer = buf; lp.type = "lowpass"; lp.frequency.value = 1400; ng.gain.value = 0.32 * level;
+        noise.connect(lp); lp.connect(ng); ng.connect(ac.destination); noise.start(t0);
+      }
+    } catch { void this.ding(); }
   },
   async ding() {
     ensureElements();

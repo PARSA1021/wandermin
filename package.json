@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "WANDERMIN — Every Minute Takes You Somewhere.",
+  "description": "POSTMIN — Focus, and a postcard writes itself.",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

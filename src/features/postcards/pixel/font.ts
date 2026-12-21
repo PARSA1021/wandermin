@@ -1,6 +1,6 @@
 import type { Color, PixelCanvas } from "./canvas";
 
-/** Original bitmap fonts drawn for WANDERMIN (no external font licence needed). */
+/** Original bitmap fonts drawn for POSTMIN (no external font licence needed). */
 export interface BitmapFont {
   height: number;
   spacing: number;

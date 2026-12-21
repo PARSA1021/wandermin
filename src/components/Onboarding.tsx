@@ -87,10 +87,8 @@ export function Onboarding() {
       {/* Brand header + instant language pills */}
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-ink text-paper shadow-sm" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" /></svg>
-          </span>
-          <span className="text-sm font-black tracking-[0.22em] text-ink">AIRMIND</span>
+          <img src="/icons/icon-192.png" alt="" width={32} height={32} className="pixelated h-8 w-8 rounded-lg" />
+          <span className="text-sm font-black tracking-[0.22em] text-ink">POSTMIN</span>
         </div>
         <div role="group" aria-label={t("onboarding.language")} className="flex overflow-hidden rounded-full border border-line bg-card text-xs font-semibold">
           {SUPPORTED_LOCALES.map((l) => (

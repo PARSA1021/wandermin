@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "AIRMIND",
-    "slogan": "Every Minute Takes You Somewhere."
+    "name": "POSTMIN",
+    "slogan": "Focus, and a postcard writes itself."
   },
   "nav": {
     "home": "Home",
@@ -22,8 +22,8 @@
     "inFlight": "Flying to {city} · {percent}%",
     "remainingFocus": "{minutes} focus minutes to go",
     "startCta": "Start focusing",
-    "recent": "Recent discoveries",
-    "noDiscoveries": "Your first postcard is {minutes} focus minutes away.",
+    "recent": "Recently written",
+    "noDiscoveries": "{minutes} minutes of focus and your first postcard is written.",
     "arrivedAll": "You reached {city}. Where next?",
     "today": "Today",
     "quickStart": "Start {minutes} min",
@@ -32,7 +32,7 @@
     "quickStartLand": "Fly to {city} · {time}",
     "seeAll": "See all",
     "statsLabel": "Your travel so far",
-    "firstCardTitle": "This postcard is waiting in {city}",
+    "firstCardTitle": "You'll write this postcard in {city}",
     "oneTap": "Fly now →",
     "changeDest": "Change destination",
     "oneTapShort": "Fly →"
@@ -74,9 +74,9 @@
     "save": "Save image",
     "share": "Share",
     "album": "Postcard album",
-    "shareText": "I collected a postcard from {city} on AIRMIND ✈️",
+    "shareText": "I finished a focus session and wrote a postcard from {city} ✈️",
     "flightNote": "Flight to-do",
-    "backGreeting": "Souvenir postcard from your focus flight to {city}",
+    "backGreeting": "A focus postcard written in {city}",
     "showBack": "Flip to back · note",
     "showFront": "View front art"
   },
@@ -102,7 +102,7 @@
     "anywhere": "Search any city",
     "pick": "Pick a city…",
     "via": "via {stops}",
-    "minutes": "{km} km · about {minutes} min",
+    "minutes": "about {minutes} min · {km} km",
     "go": "Fly there",
     "searchPlaceholder": "City or country (e.g. Paris, Japan)",
     "results": "Search results",
@@ -147,12 +147,6 @@
     "cabinAudioLabel": "Airplane cabin sound",
     "lightsOff": "Lights off",
     "seatbeltOn": "Seatbelt sign",
-    "phase": {
-      "hold": "HOLD · Paused",
-      "climb": "CLIMB · Ascending",
-      "cruise": "CRUISE · In flight",
-      "approach": "APPROACH · Descending"
-    },
     "sound": {
       "jet": "Cabin hum",
       "night": "Night flight",
@@ -172,7 +166,7 @@
     "next": "Continue",
     "newCountry": "New country stamp!",
     "chooseNext": "Choose next destination",
-    "whereCards": "You can find this postcard any time in the Postcards tab.",
+    "whereCards": "You can find this postcard any time under Postcards.",
     "localTime": "Local time",
     "sameTime": "Same time as you",
     "ahead": "{hours} h ahead of you",
@@ -193,11 +187,11 @@
     "week": "This week",
     "hours": "{hours} h {minutes} min",
     "minutesShort": "{minutes} min",
-    "subtitle": "All your postcards, passport stamps, badges and flight logs in one place.",
+    "subtitle": "Postcards you've written and received, passport stamps and your focus log.",
     "viewAll": "All",
     "viewPostcards": "Postcards {n}",
     "viewPassport": "Passport & badges",
-    "viewLog": "Logbook & passes",
+    "viewLog": "Log & passes",
     "showMorePasses": "Show {n} older boarding passes",
     "showLessPasses": "Show recent passes only",
     "showMoreSessions": "Show {n} older sessions",
@@ -225,7 +219,7 @@
     "import": "Restore from a backup file",
     "importConfirm": "Replace this device's travel log with the backup?",
     "importDone": "Backup restored.",
-    "importInvalid": "That file isn't an AIRMIND backup.",
+    "importInvalid": "That file isn't an POSTMIN backup.",
     "importAction": "Restore",
     "unreadableTitle": "There's saved data the app couldn't read",
     "unreadableBody": "Save the original as a file so it can be recovered later.",
@@ -243,7 +237,7 @@
     "undo": "Undo"
   },
   "pwa": {
-    "install": "Install AIRMIND",
+    "install": "Install POSTMIN",
     "installBody": "Add it to your home screen: it opens full-screen, works offline and can show your flight on the lock screen.",
     "installButton": "Install",
     "iosSteps": "In Safari, tap the Share button, then “Add to Home Screen”.",
@@ -271,9 +265,9 @@
     "breakTitle": "On a break",
     "endsAt": "Ends {time}",
     "arrivedTitle": "Arrived in {city}!",
-    "arrivedBody": "A new postcard is waiting for you.",
+    "arrivedBody": "Time to write your new postcard.",
     "doneTitle": "Session complete",
-    "doneBody": "{minutes} focus minutes flown.",
+    "doneBody": "{minutes} minutes of focus done.",
     "lockTitle": "Show the flight on the lock screen",
     "desktopTitle": "Cabin sound & notifications",
     "soundSection": "Cabin sound",
@@ -299,14 +293,14 @@
     "resetZoom": "Reset zoom"
   },
   "welcome": {
-    "lead": "Focus, and you fly between real cities. Every arrival leaves you a postcard.",
+    "lead": "25 minutes of focus, one postcard from a faraway city. Write what you finished, then keep it or send it.",
     "sampleAlt": "Sample postcard: Tokyo",
-    "how1Title": "Focus = flight",
-    "how1": "Each focused minute flies you {km} km. Pause anytime.",
-    "how2Title": "Arrive, get a postcard",
-    "how2": "Land in a real city and collect its pixel-art postcard.",
-    "how3Title": "Your travel log",
-    "how3": "Every flight stays in Postcards and on the map. Days off are fine.",
+    "how1Title": "Pick a time and focus",
+    "how1": "While you focus, a plane flies you to a real city. Pause anytime.",
+    "how2Title": "Arrive and write",
+    "how2": "When you land, leave one line about what you finished on the postcard.",
+    "how3Title": "Keep it or send it",
+    "how3": "Collect your postcards, or add a message and send one as a link.",
     "start": "Get started",
     "private": "No sign-up. Everything stays on this device.",
     "back": "Back",
@@ -327,7 +321,7 @@
     "awayOk": "You can leave the app or lock the screen — time keeps counting.",
     "board": "Board and focus · {minutes} min",
     "later": "Not now — go to Home",
-    "howItWorks": "How AIRMIND works",
+    "howItWorks": "How POSTMIN works",
     "moreFlights": "More direct flights ({n})",
     "landsInOne": "This flight lands in {time} — the session ends as you land.",
     "boardTime": "Board and focus · {time}"
@@ -341,7 +335,7 @@
     "open": "How it works"
   },
   "collection": {
-    "title": "Postcard collection",
+    "title": "Postcards I've written",
     "all": "All",
     "locked": "Not visited yet",
     "away": "about {minutes} min of focus",
@@ -368,7 +362,7 @@
     "body": "{time} to {city}"
   },
   "note": {
-    "label": "To-do for this flight (optional)",
+    "label": "What will you do? (optional)",
     "placeholder": "e.g. 2 pages of vocabulary",
     "carried": "Carried over from your last flight",
     "onboard": "On this flight: {note}",
@@ -377,8 +371,8 @@
     "carry": "Continue next flight"
   },
   "log": {
-    "label": "What did you finish on this flight?",
-    "hint": "Kept on the back of your postcard and in your flight log.",
+    "label": "Write what you finished",
+    "hint": "Kept on the back of the postcard and in your log. You can leave it blank.",
     "placeholder": "e.g. Fixed the sign-in bug",
     "onCard": "Finished on this flight"
   },
@@ -411,7 +405,7 @@
     "kept": "Kept in your postcards",
     "brokenTitle": "This postcard can't be read",
     "brokenBody": "The link may have been cut off. Ask the sender to share it again.",
-    "start": "Start with AIRMIND",
+    "start": "Start with POSTMIN",
     "inbox": "Received postcards",
     "remove": "Remove from my postcards",
     "replyBanner": "You're on your way to a postcard for {name}.",
@@ -454,64 +448,94 @@
     "terms": "Terms of Use"
   },
   "rewards": {
-    "dailyGoalLabel": "Today's flight goal",
+    "dailyGoalLabel": "Today's focus goal",
     "dailyGoalDone": "Daily goal complete!",
     "dailyGoalShort": "Goal {min} min",
     "dailyProgressInline": "Today {done}/{goal} min",
     "minUnit": "min",
-    "streakLabel": "Flight streak",
+    "streakLabel": "Postmarks in a row",
     "bestStreak": "Best streak",
     "streakShort": "{days}d streak",
     "streakDays": "{days} days",
-    "earthLaps": "Earth laps",
-    "longestFlight": "Longest flight",
-    "nightFlights": "Night flights",
+    "longestFlight": "Longest focus",
+    "nightFlights": "Night sessions",
     "viewBadges": "Badges",
-    "badgesTitle": "Flight badges",
-    "nextRank": "{km} km to {rank}",
-    "maxRank": "Highest pilot rank reached!",
-    "rankUp": "Promoted to {rank}!",
-    "shareSummary": "Share flight log",
-    "shareSummaryText": "{rank} on AIRMIND · {km} km flown · {cities} cities visited ✈️",
-    "rhythmTitle": "28-day flight rhythm",
-    "rhythmHint": "Missed days never erase past miles. Fly today to keep your streak alive.",
+    "badgesTitle": "Badges",
+    "nextRank": "{n, plural, one {# postcard} other {# postcards}} to {rank}",
+    "maxRank": "You've reached the highest rank!",
+    "rankUp": "New rank: {rank}",
+    "shareSummary": "Share my log",
+    "shareSummaryText": "I've written {n, plural, one {# postcard} other {# postcards}} on POSTMIN · {cities} cities · {rank} ✈️",
+    "rhythmTitle": "Postmarks, last 4 weeks",
+    "rhythmHint": "Every day you focus gets a postmark. A day off never erases the ones you have.",
     "activityTitle": "Focus by activity",
     "activityEmpty": "Completed sessions with activities appear here.",
-    "notesSummary": "Tasks completed {done}/{total}",
+    "notesSummary": "To-dos done {done}/{total}",
     "rank": {
-      "cadet": "Cadet Pilot",
-      "officer": "First Officer",
-      "captain": "Captain",
-      "senior": "Senior Captain",
-      "globe": "Globe Trotter",
-      "legend": "Stratosphere Legend"
+      "newcomer": "New Traveller",
+      "first": "First Postcard",
+      "writer": "Postcard Writer",
+      "regular": "Regular Traveller",
+      "postbox": "World Postbox",
+      "postmaster": "Legendary Postmaster"
     },
     "badge": {
-      "first-flight": { "name": "First Takeoff", "desc": "Completed your first focus flight" },
-      "first-postcard": { "name": "First Postcard", "desc": "Landed in your first city" },
-      "nonstop-ace": { "name": "Nonstop Ace", "desc": "3 flights completed without pausing" },
-      "streak-3": { "name": "3-Day Flyer", "desc": "Flew 3 days in a row" },
-      "border-crosser": { "name": "Border Crosser", "desc": "Collected stamps from 5 countries" },
-      "explorer-3": { "name": "Continent Hopper", "desc": "Landed in 3 or more world regions" },
-      "streak-7": { "name": "7-Day Pilot", "desc": "Flew 7 days in a row" },
-      "ten-hours": { "name": "10-Hour Club", "desc": "Logged 600+ minutes of focus" },
-      "around-world": { "name": "Around the World", "desc": "Flew 40,075 km or more" }
-    }
+      "first-flight": {
+        "name": "First Focus",
+        "desc": "Finished your first focus session"
+      },
+      "first-postcard": {
+        "name": "First Postcard",
+        "desc": "Wrote a postcard from your first city"
+      },
+      "nonstop-ace": {
+        "name": "In One Sitting",
+        "desc": "3 sessions without a pause"
+      },
+      "streak-3": {
+        "name": "3 Postmarks",
+        "desc": "Postmarked 3 days in a row"
+      },
+      "border-crosser": {
+        "name": "Border Crosser",
+        "desc": "Collected stamps from 5 countries"
+      },
+      "explorer-3": {
+        "name": "Continent Hopper",
+        "desc": "Landed in 3 or more world regions"
+      },
+      "streak-7": {
+        "name": "A Week of Postmarks",
+        "desc": "Postmarked 7 days in a row"
+      },
+      "ten-hours": {
+        "name": "10-Hour Club",
+        "desc": "Logged 600+ minutes of focus"
+      },
+      "around-world": {
+        "name": "Around the World",
+        "desc": "Flew 40,075 km or more"
+      }
+    },
+    "cards": "{n, plural, one {# postcard} other {# postcards}}"
   },
   "speed": {
-    "label": "Flight speed mode",
-    "express": { "name": "Focus Express (Default)", "short": "50 km/min · 1 hop per 25m" },
-    "real": { "name": "Real Jetliner", "short": "15 km/min · ~900 km/h cruise" }
+    "label": "Flight speed",
+    "express": {
+      "name": "Standard",
+      "short": "25 min reaches a nearby city"
+    },
+    "real": {
+      "name": "Like a real airliner",
+      "short": "Longer focus to arrive"
+    }
   },
   "manual": {
-    "tab": { "guide": "Quick guide", "manual": "Flight rules" },
-    "speedTitle": "1. Two flight speed modes",
-    "speedBody": "Focus Express (50 km/min = 1,250 km in 25 min) lets a single Pomodoro reach nearby hubs like Seoul → Tokyo (1,149 km). For deep multi-hour sessions, switch to Real Jetliner (15 km/min · ~900 km/h) anytime in Settings.",
-    "navTitle": "2. Real world routes and local clocks",
-    "navBody": "Distances follow real flight paths across the globe. Your cabin window sky, postcard postmark, and arrival time all adjust automatically to each destination's local time zone.",
-    "honestTitle": "3. Accurate timing & landing rules",
-    "honestBody": "Time keeps flowing accurately even if you switch apps or lock your screen. Breaks and sessions under 1 minute add no distance, and a flight finishes when your plane lands. Complete a session with zero pauses to earn Nonstop status.",
-    "ranksTitle": "4. Pilot ranks & gentle streaks",
-    "ranksBody": "Climb through 6 pilot ranks as your total distance grows. Yesterday's streak holds steady until midnight today, so taking a day off never feels punishing."
+    "tab": {
+      "guide": "Quick guide",
+      "manual": "About ranks"
+    },
+    "honestBody": "Every arrival adds a postcard. Time keeps running if you leave the app; breaks and sessions under a minute are not recorded.",
+    "ranksTitle": "Ranks grow with your postcards"
   }
 }

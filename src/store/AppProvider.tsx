@@ -92,13 +92,13 @@ export function useApp(): Ctx {
 /** Shown for the instant before saved data loads: the app's frame, so it never looks like a blank web page. */
 function AppSkeleton() {
   return (
-    <div className="min-h-dvh sm:flex" aria-busy="true" aria-label="AIRMIND">
+    <div className="min-h-dvh sm:flex" aria-busy="true" aria-label="POSTMIN">
       <aside className="hidden h-dvh shrink-0 border-r border-line bg-card/60 sm:block sm:w-20 lg:w-60">
-        <p className="px-6 pt-6 text-center text-sm font-black tracking-[0.18em] lg:text-left lg:text-lg">AIRMIND</p>
+        <p className="px-6 pt-6 text-center text-sm font-black tracking-[0.18em] lg:text-left lg:text-lg">POSTMIN</p>
         <div className="mt-6 flex flex-col gap-2 px-3">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-12" />)}</div>
       </aside>
       <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-10">
-        <p className="text-xs font-black tracking-[0.25em] text-accent sm:hidden">AIRMIND</p>
+        <p className="text-xs font-black tracking-[0.25em] text-accent sm:hidden">POSTMIN</p>
         <div className="skeleton mt-3 h-8 w-2/3" />
         <div className="skeleton mt-5 h-40" />
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-20" />)}</div>

@@ -29,7 +29,7 @@ const JET_SPRITE = [
   "............EEEEE...............",
 ];
 const JET_COLORS: Record<string, string> = {
-  R: "#b83a2b", // WANDERMIN red tailfin
+  R: "#b83a2b", // POSTMIN red tailfin
   W: "#fbf6ea", // fuselage paper white
   I: "#283152", // navy cheatline
   C: "#5f7094", // window/cabin shade

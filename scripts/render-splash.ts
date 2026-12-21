@@ -12,7 +12,7 @@ for (const { w, h } of SPLASH_SIZES) {
       <rect width="100%" height="100%" fill="#f4ecd8"/>
       <clipPath id="c"><rect x="${(W - s) / 2}" y="${(H - s) / 2 - s * 0.25}" width="${s}" height="${s}" rx="${r}"/></clipPath>
       <svg x="${(W - s) / 2}" y="${(H - s) / 2 - s * 0.25}" width="${s}" height="${s}" viewBox="0 0 64 64" shape-rendering="crispEdges" clip-path="url(#c)">${icon}</svg>
-      <text x="50%" y="${H / 2 + s * 0.62}" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="900" letter-spacing="${s * 0.04}" font-size="${s * 0.17}" fill="#283152">WANDERMIN</text>
+      <text x="50%" y="${H / 2 + s * 0.62}" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="900" letter-spacing="${s * 0.04}" font-size="${s * 0.17}" fill="#283152">POSTMIN</text>
     </svg>`;
     const file = `public/splash/${W}x${H}.png`;
     writeFileSync("/tmp/splash.svg", svg);

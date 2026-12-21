@@ -6,7 +6,7 @@ import { getSceneAvailable } from "@/features/art/available";
 import { BREAK_MINUTES } from "@/features/focus/timer";
 import { legPasses } from "@/features/tickets/passes";
 import { computeJourney } from "@/features/travel/journey";
-import { computeBadges, computeFlightStats, getPilotRank } from "@/features/travel/rewards";
+import { computeBadges, computeFlightStats, getRank } from "@/features/travel/rewards";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
@@ -55,8 +55,8 @@ export function ArrivalSheet() {
   // Compare rewards before and after the arriving session to highlight newly unlocked milestones
   const prevLedger = state.ledger.filter((s) => s.id !== arrival.sessionId);
   const prevJourney = computeJourney(state.plan, prevLedger);
-  const prevRank = getPilotRank(prevJourney.totalKm);
-  const currRank = getPilotRank(journey.totalKm);
+  const prevRank = getRank(prevJourney.arrivals.length);
+  const currRank = getRank(journey.arrivals.length);
   const rankedUp = currRank.current.id !== prevRank.current.id;
   const prevStats = computeFlightStats(prevLedger, prevJourney, state.plan.departureId, state.settings.dailyGoalMinutes, arrival.arrivedAt, timeZone);
   const currStats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, arrival.arrivedAt, timeZone);

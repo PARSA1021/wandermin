@@ -40,7 +40,7 @@ export function SendCard({ card, log, onBack }: { card: Pick<Mail, "cityId" | "f
     dispatch({ type: "settings", patch: { penName: penName.trim() } });
     const sent = () => { if (state.replyTo) dispatch({ type: "reply-to", name: null }); };
     if (navigator.share) {
-      try { await navigator.share({ title: "AIRMIND", text: t("mail.shareText", { city }), url }); sent(); return; }
+      try { await navigator.share({ title: "POSTMIN", text: t("mail.shareText", { city }), url }); sent(); return; }
       catch (e) { if ((e as Error).name === "AbortError") return; }
     }
     try { await navigator.clipboard.writeText(url); setResult("copied"); } catch { setResult("manual"); }

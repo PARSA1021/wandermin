@@ -11,4 +11,4 @@ export function downloadText(text: string, filename: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
 export const fileDay = () => new Date().toISOString().slice(0, 10);
-export const saveBackup = (state: AppState) => downloadText(JSON.stringify(state, null, 2), `airmind-backup-${fileDay()}.json`);
+export const saveBackup = (state: AppState) => downloadText(JSON.stringify(state, null, 2), `postmin-backup-${fileDay()}.json`);

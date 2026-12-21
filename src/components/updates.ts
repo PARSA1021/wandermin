@@ -1,6 +1,6 @@
 "use client";
 /**
- * Knowing whether a newer WANDERMIN is out, and updating to it. The running build is baked in at build
+ * Knowing whether a newer POSTMIN is out, and updating to it. The running build is baked in at build
  * time; /version.json says what is deployed now. Updating = refresh the service worker and reload (pages
  * are network-first, so the reload brings the new build; the travel record lives in the browser and the
  * timer runs on timestamps, so nothing is lost, even mid-flight).

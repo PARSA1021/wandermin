@@ -296,7 +296,7 @@ export function reduce(state: AppState, action: Action): AppState {
   }
 }
 
-/** Read a backup file the user picked. Returns null unless it is a well-formed WANDERMIN backup. */
+/** Read a backup file the user picked. Returns null unless it is a well-formed POSTMIN (or older WANDERMIN / AIRMIND) backup. */
 export function parseBackup(raw: string): AppState | null {
   try {
     const data = JSON.parse(raw) as Partial<AppState>;

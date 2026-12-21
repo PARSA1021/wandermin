@@ -1,4 +1,4 @@
-/** Link-preview image (1200×630) for chats and social apps: what AIRMIND is, at a glance. */
+/** Link-preview image (1200×630) for chats and social apps: what POSTMIN is, at a glance. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { CITIES } from "@/data";
@@ -22,14 +22,14 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.
   <rect width="1200" height="630" fill="#f4ecd8"/>
   <rect x="0" y="0" width="1200" height="10" fill="#b83a2b"/>
   <image href="${icon}" x="64" y="64" width="72" height="72"/>
-  <text x="152" y="113" font-family="${KR}" font-weight="900" font-size="34" letter-spacing="5" fill="#283152">AIRMIND</text>
-  <text x="64" y="228" font-family="${KR}" font-weight="900" font-size="58" fill="#283152">집중하는 동안,</text>
-  <text x="64" y="300" font-family="${KR}" font-weight="900" font-size="58" fill="#283152">세계를 여행해요</text>
-  <text x="64" y="364" font-family="${KR}" font-weight="500" font-size="27" fill="#4a4652">집중 1분 = 50km 비행 · ${CITIES.length}개 도시</text>
-  <text x="64" y="404" font-family="${KR}" font-weight="500" font-size="27" fill="#4a4652">도착할 때마다 픽셀 엽서를 받아요</text>
+  <text x="152" y="113" font-family="${KR}" font-weight="900" font-size="34" letter-spacing="5" fill="#283152">POSTMIN</text>
+  <text x="64" y="228" font-family="${KR}" font-weight="900" font-size="58" fill="#283152">집중하면</text>
+  <text x="64" y="300" font-family="${KR}" font-weight="900" font-size="58" fill="#283152">써지는 엽서</text>
+  <text x="64" y="364" font-family="${KR}" font-weight="500" font-size="27" fill="#4a4652">25분 집중하면, 먼 도시에서 엽서 한 장</text>
+  <text x="64" y="404" font-family="${KR}" font-weight="500" font-size="27" fill="#4a4652">${CITIES.length}개 도시 · 끝낸 일을 적고 링크로 보내요</text>
   <rect x="64" y="452" width="360" height="62" rx="31" fill="#b83a2b"/>
   <text x="244" y="493" text-anchor="middle" font-family="${KR}" font-weight="700" font-size="26" fill="#fbf6ea">무료 · 가입 없이 바로 시작</text>
-  <text x="64" y="572" font-family="${KR}" font-weight="500" font-size="22" fill="#6a6670">Every Minute Takes You Somewhere.</text>
+  <text x="64" y="572" font-family="${KR}" font-weight="500" font-size="22" fill="#6a6670">Focus, and a postcard writes itself.</text>
   <g transform="translate(640 70) rotate(-5)"><rect x="-6" y="-6" width="492" height="338" rx="6" fill="#00000018"/><image href="${card("rio-de-janeiro", "buenos-aires", 39)}" width="480" height="328"/></g>
   <g transform="translate(700 260) rotate(4)"><rect x="-6" y="-6" width="492" height="338" rx="6" fill="#00000022"/><image href="${card("tokyo", "seoul", 23)}" width="480" height="328"/></g>
   <g transform="translate(580 440) rotate(-2)"><image href="${pass}" width="504" height="200"/></g>

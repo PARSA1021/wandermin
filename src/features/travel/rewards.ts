@@ -5,42 +5,28 @@
 import { getCity } from "@/data";
 import type { CompletedSession, Journey } from "./journey";
 
-export type PilotRankId = "cadet" | "officer" | "captain" | "senior" | "globe" | "legend";
+export type RankId = "newcomer" | "first" | "writer" | "regular" | "postbox" | "postmaster";
 
-export interface PilotRank {
-  id: PilotRankId;
-  minKm: number;
-  code: string;
-}
+/** Ranks follow the postcards a traveller has written, not the distance flown. */
+export interface Rank { id: RankId; cards: number; code: string }
 
-export const PILOT_RANKS: readonly PilotRank[] = [
-  { id: "cadet", minKm: 0, code: "CDT" },
-  { id: "officer", minKm: 1_500, code: "FO" },
-  { id: "captain", minKm: 5_000, code: "CPT" },
-  { id: "senior", minKm: 15_000, code: "SNR" },
-  { id: "globe", minKm: 40_075, code: "GLB" },
-  { id: "legend", minKm: 100_000, code: "STR" },
+export const RANKS: readonly Rank[] = [
+  { id: "newcomer", cards: 0, code: "NEW" },
+  { id: "first", cards: 1, code: "1ST" },
+  { id: "writer", cards: 4, code: "PEN" },
+  { id: "regular", cards: 10, code: "REG" },
+  { id: "postbox", cards: 25, code: "BOX" },
+  { id: "postmaster", cards: 60, code: "PMG" },
 ] as const;
 
-export interface RankProgress {
-  current: PilotRank;
-  next: PilotRank | null;
-  progress: number;
-  kmToNext: number;
-  earthLaps: number;
-}
+export interface RankProgress { current: Rank; next: Rank | null; progress: number; cardsToNext: number }
 
-export function getPilotRank(totalKm: number): RankProgress {
-  const km = Math.max(0, totalKm);
+export function getRank(postcards: number): RankProgress {
+  const n = Math.max(0, postcards);
   let idx = 0;
-  for (let i = 0; i < PILOT_RANKS.length; i++) {
-    if (km >= PILOT_RANKS[i]!.minKm) idx = i;
-  }
-  const current = PILOT_RANKS[idx]!;
-  const next = PILOT_RANKS[idx + 1] ?? null;
-  const progress = next ? Math.min(1, Math.max(0, (km - current.minKm) / (next.minKm - current.minKm))) : 1;
-  const kmToNext = next ? Math.max(0, Math.ceil(next.minKm - km)) : 0;
-  return { current, next, progress, kmToNext, earthLaps: km / 40_075 };
+  for (let i = 0; i < RANKS.length; i++) if (n >= RANKS[i]!.cards) idx = i;
+  const current = RANKS[idx]!, next = RANKS[idx + 1] ?? null;
+  return { current, next, progress: next ? (n - current.cards) / (next.cards - current.cards) : 1, cardsToNext: next ? next.cards - n : 0 };
 }
 
 /** Local YYYY-MM-DD key in the given time zone (or device local if timeZone is invalid). */

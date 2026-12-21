@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "AIRMIND",
-    "slogan": "매 순간, 새로운 세상으로."
+    "name": "POSTMIN",
+    "slogan": "집중하면 써지는 엽서."
   },
   "nav": {
     "home": "홈",
@@ -22,8 +22,8 @@
     "inFlight": "{city}행 비행 중 · {percent}%",
     "remainingFocus": "도착까지 집중 {minutes}분",
     "startCta": "집중 시작하기",
-    "recent": "최근 발견",
-    "noDiscoveries": "첫 엽서까지 집중 {minutes}분 남았어요.",
+    "recent": "최근에 쓴 엽서",
+    "noDiscoveries": "{minutes}분만 집중하면 첫 엽서가 써져요.",
     "arrivedAll": "{city}에 도착했어요. 다음은 어디로 갈까요?",
     "today": "오늘",
     "quickStart": "{minutes}분 바로 시작",
@@ -32,7 +32,7 @@
     "quickStartLand": "{city}까지 {time} 바로 시작",
     "seeAll": "모두 보기",
     "statsLabel": "지금까지의 여행",
-    "firstCardTitle": "{city}에 도착하면 이 엽서를 받아요",
+    "firstCardTitle": "{city}에 도착하면 이 엽서를 써요",
     "oneTap": "바로 출발 →",
     "changeDest": "목적지 바꾸기",
     "oneTapShort": "출발 →"
@@ -74,9 +74,9 @@
     "save": "이미지 저장",
     "share": "공유하기",
     "album": "엽서 앨범",
-    "shareText": "AIRMIND에서 {city} 엽서를 받았어요 ✈️",
+    "shareText": "집중을 마치고 {city}에서 엽서를 썼어요 ✈️",
     "flightNote": "비행 중 메모",
-    "backGreeting": "{city}에서의 집중 비행 기념 엽서",
+    "backGreeting": "{city}에서 쓴 집중 엽서",
     "showBack": "엽서 뒷면 · 메모 보기",
     "showFront": "엽서 앞면 그림 보기"
   },
@@ -102,7 +102,7 @@
     "anywhere": "도시 검색",
     "pick": "도시 선택…",
     "via": "{stops} 경유",
-    "minutes": "{km}km · 약 {minutes}분",
+    "minutes": "약 {minutes}분 · {km}km",
     "go": "이곳으로 출발",
     "searchPlaceholder": "도시·나라 이름 (예: 파리, 일본, ㅍㄹ)",
     "results": "검색 결과",
@@ -147,12 +147,6 @@
     "cabinAudioLabel": "비행기 기내 소음",
     "lightsOff": "소등 모드",
     "seatbeltOn": "안전벨트 착용",
-    "phase": {
-      "hold": "HOLD · 대기 중",
-      "climb": "CLIMB · 상승 중",
-      "cruise": "CRUISE · 순항 중",
-      "approach": "APPROACH · 착륙 접근"
-    },
     "sound": {
       "jet": "기내 소음",
       "night": "야간 비행",
@@ -172,7 +166,7 @@
     "next": "계속하기",
     "newCountry": "새 나라 스탬프!",
     "chooseNext": "다음 목적지 고르기",
-    "whereCards": "받은 엽서는 언제든 [엽서함] 탭에서 다시 볼 수 있어요.",
+    "whereCards": "이 엽서는 언제든 [엽서함]에서 다시 볼 수 있어요.",
     "localTime": "현지 시각",
     "sameTime": "나와 같은 시간대",
     "ahead": "나보다 {hours}시간 빠름",
@@ -193,11 +187,11 @@
     "week": "이번 주",
     "hours": "{hours}시간 {minutes}분",
     "minutesShort": "{minutes}분",
-    "subtitle": "모은 엽서와 여권 스탬프, 비행 기록이 한곳에 모여요.",
+    "subtitle": "내가 쓰고 받은 엽서, 여권 도장, 집중 기록이 모여 있어요.",
     "viewAll": "전체 보기",
     "viewPostcards": "엽서 {n}",
     "viewPassport": "여권 · 배지",
-    "viewLog": "비행 기록 · 탑승권",
+    "viewLog": "기록 · 탑승권",
     "showMorePasses": "지난 탑승권 {n}장 더 보기",
     "showLessPasses": "최근 탑승권만 보기",
     "showMoreSessions": "이전 집중 기록 {n}건 더 보기",
@@ -225,7 +219,7 @@
     "import": "저장한 기록 파일 불러오기",
     "importConfirm": "이 기기의 여행 기록을 백업 내용으로 바꿀까요?",
     "importDone": "백업을 불러왔어요.",
-    "importInvalid": "AIRMIND 백업 파일이 아니에요.",
+    "importInvalid": "POSTMIN 백업 파일이 아니에요.",
     "importAction": "불러오기",
     "unreadableTitle": "읽지 못한 이전 기록이 있어요",
     "unreadableBody": "원본을 파일로 저장해 두면 나중에 복구를 도와드릴 수 있어요.",
@@ -243,7 +237,7 @@
     "undo": "되돌리기"
   },
   "pwa": {
-    "install": "AIRMIND 앱 설치",
+    "install": "POSTMIN 앱 설치",
     "installBody": "홈 화면에 추가하면 전체 화면으로 열리고, 오프라인에서도 동작하며, 잠금 화면에 비행을 표시할 수 있어요.",
     "installButton": "설치하기",
     "iosSteps": "Safari에서 공유 버튼을 누른 뒤 ‘홈 화면에 추가’를 선택하세요.",
@@ -271,9 +265,9 @@
     "breakTitle": "휴식 중",
     "endsAt": "{time} 종료",
     "arrivedTitle": "{city} 도착!",
-    "arrivedBody": "새 엽서가 기다리고 있어요.",
+    "arrivedBody": "새 엽서를 쓸 차례예요.",
     "doneTitle": "세션 완료",
-    "doneBody": "집중 {minutes}분을 비행했어요.",
+    "doneBody": "{minutes}분 집중했어요.",
     "lockTitle": "잠금 화면에 비행 보기",
     "desktopTitle": "기내 사운드 · 알림",
     "soundSection": "기내 사운드",
@@ -299,14 +293,14 @@
     "resetZoom": "초기화"
   },
   "welcome": {
-    "lead": "집중하는 동안 실제 도시 사이를 날아가요. 도착할 때마다 엽서가 남아요.",
+    "lead": "25분 집중하면, 먼 도시에서 엽서 한 장. 끝낸 일을 적어 간직하거나 보내 보세요.",
     "sampleAlt": "엽서 예시: 도쿄",
-    "how1Title": "집중 = 비행",
-    "how1": "집중한 1분마다 {km}km를 날아가요. 언제든 일시정지할 수 있어요.",
-    "how2Title": "도착하면 엽서",
-    "how2": "실제 도시에 도착하면 그 도시의 픽셀 아트 엽서를 받아요.",
-    "how3Title": "나만의 여행 기록",
-    "how3": "모든 비행이 엽서함과 지도에 남아요. 쉬는 날이 있어도 괜찮아요.",
+    "how1Title": "시간을 고르고 집중해요",
+    "how1": "집중하는 동안 비행기가 실제 도시로 날아가요. 언제든 일시정지할 수 있어요.",
+    "how2Title": "도착하면 엽서를 써요",
+    "how2": "도시에 도착하면 오늘 끝낸 일을 엽서에 한 줄로 남겨요.",
+    "how3Title": "간직하거나 보내요",
+    "how3": "엽서함에 모으거나, 한마디를 적어 링크로 보낼 수 있어요.",
     "start": "시작하기",
     "private": "가입 없이 바로 써요. 모든 기록은 이 기기에만 저장돼요.",
     "back": "뒤로",
@@ -327,7 +321,7 @@
     "awayOk": "앱을 나가거나 화면을 꺼도 시간은 계속 흘러요.",
     "board": "탑승하고 집중 시작 · {minutes}분",
     "later": "나중에 할게요",
-    "howItWorks": "AIRMIND 사용법",
+    "howItWorks": "POSTMIN 사용법",
     "moreFlights": "직항 더 보기 ({n})",
     "landsInOne": "이 비행은 {time}이면 도착해요. 착륙하면 세션이 끝나요.",
     "boardTime": "탑승하고 집중 시작 · {time}"
@@ -341,7 +335,7 @@
     "open": "사용법"
   },
   "collection": {
-    "title": "엽서 컬렉션",
+    "title": "내가 쓴 엽서",
     "all": "전체",
     "locked": "아직 못 간 도시",
     "away": "집중 약 {minutes}분",
@@ -368,7 +362,7 @@
     "body": "{city}까지 {time}"
   },
   "note": {
-    "label": "이번 비행에서 할 일 (선택)",
+    "label": "이번에 할 일 (선택)",
     "placeholder": "예: 영어 단어 2장",
     "carried": "지난 비행에서 이어진 할 일이에요",
     "onboard": "이번 비행: {note}",
@@ -377,8 +371,8 @@
     "carry": "다음 비행에 이어서"
   },
   "log": {
-    "label": "이번 비행에서 끝낸 것",
-    "hint": "엽서 뒷면과 비행 기록에 남아요.",
+    "label": "이번에 끝낸 일을 엽서에 적어요",
+    "hint": "엽서 뒷면과 기록에 남아요. 비워 둬도 괜찮아요.",
     "placeholder": "예: 로그인 화면 버그 고침",
     "onCard": "이번에 끝낸 것"
   },
@@ -411,7 +405,7 @@
     "kept": "엽서함에 보관했어요",
     "brokenTitle": "엽서를 읽을 수 없어요",
     "brokenBody": "링크가 중간에 잘렸을 수 있어요. 보낸 사람에게 다시 받아 보세요.",
-    "start": "AIRMIND 시작하기",
+    "start": "POSTMIN 시작하기",
     "inbox": "받은 엽서",
     "remove": "엽서함에서 빼기",
     "replyBanner": "{name}님에게 답장할 엽서를 받으러 가는 길이에요.",
@@ -454,64 +448,94 @@
     "terms": "이용약관"
   },
   "rewards": {
-    "dailyGoalLabel": "오늘의 비행 목표",
+    "dailyGoalLabel": "오늘의 집중 목표",
     "dailyGoalDone": "오늘의 목표 달성!",
     "dailyGoalShort": "목표 {min}분",
     "dailyProgressInline": "오늘 {done}/{goal}분",
     "minUnit": "분",
-    "streakLabel": "연속 비행",
+    "streakLabel": "연속 소인",
     "bestStreak": "최고 연속",
     "streakShort": "{days}일 연속",
     "streakDays": "{days}일",
-    "earthLaps": "지구 일주",
-    "longestFlight": "최장 비행",
-    "nightFlights": "야간 비행",
+    "longestFlight": "가장 긴 집중",
+    "nightFlights": "밤 집중 횟수",
     "viewBadges": "배지 보기",
-    "badgesTitle": "비행 기념 배지",
-    "nextRank": "다음 등급 [{rank}]까지 {km}km",
-    "maxRank": "최고 등급에 도달했어요!",
-    "rankUp": "승급! {rank}",
-    "shareSummary": "비행 기록 공유",
-    "shareSummaryText": "AIRMIND에서 {rank} 등급 · {km}km 비행 · {cities}개 도시 여행 ✈️",
-    "rhythmTitle": "최근 4주 비행 리듬",
-    "rhythmHint": "하루 쉬어도 연속 기록이 바로 사라지지 않아요. 오늘 비행하면 이어집니다.",
+    "badgesTitle": "기념 배지",
+    "nextRank": "[{rank}]까지 엽서 {n}장",
+    "maxRank": "가장 높은 등급이에요!",
+    "rankUp": "새 등급! {rank}",
+    "shareSummary": "기록 공유",
+    "shareSummaryText": "POSTMIN에서 엽서 {n}장을 썼어요 · {cities}개 도시 · {rank} ✈️",
+    "rhythmTitle": "최근 4주의 소인",
+    "rhythmHint": "집중한 날마다 소인이 찍혀요. 하루 쉬어도 모은 소인은 사라지지 않아요.",
     "activityTitle": "집중 분야별 시간",
     "activityEmpty": "활동이 기록된 세션이 쌓이면 여기에 표시됩니다.",
-    "notesSummary": "비행 과제 완료 {done}/{total}",
+    "notesSummary": "할 일 완료 {done}/{total}",
     "rank": {
-      "cadet": "수습 조종사",
-      "officer": "부기장",
-      "captain": "기장",
-      "senior": "선임 기장",
-      "globe": "세계 일주 파일럿",
-      "legend": "성층권 레전드"
+      "newcomer": "새 여행자",
+      "first": "첫 엽서의 주인",
+      "writer": "엽서 쓰는 여행자",
+      "regular": "단골 여행자",
+      "postbox": "세계 우체통",
+      "postmaster": "전설의 우체국장"
     },
     "badge": {
-      "first-flight": { "name": "첫 이륙", "desc": "첫 집중 비행을 완료했어요" },
-      "first-postcard": { "name": "첫 엽서", "desc": "첫 도시에 도착해 엽서를 받았어요" },
-      "nonstop-ace": { "name": "논스톱 에이스", "desc": "멈춤 없이 논스톱 비행 3회 완료" },
-      "streak-3": { "name": "3일 연속 비행", "desc": "3일 연속으로 집중 비행을 했어요" },
-      "border-crosser": { "name": "국경 넘기", "desc": "서로 다른 5개 나라 도장 획득" },
-      "explorer-3": { "name": "대륙 탐험가", "desc": "3개 이상의 대륙에 도착했어요" },
-      "streak-7": { "name": "7일 파일럿", "desc": "일주일 연속 비행 달성" },
-      "ten-hours": { "name": "10시간 클럽", "desc": "누적 집중 600분을 달성했어요" },
-      "around-world": { "name": "지구 한 바퀴", "desc": "누적 40,075km 이상 비행" }
-    }
+      "first-flight": {
+        "name": "첫 집중",
+        "desc": "첫 집중을 끝냈어요"
+      },
+      "first-postcard": {
+        "name": "첫 엽서",
+        "desc": "첫 도시에 도착해 엽서를 썼어요"
+      },
+      "nonstop-ace": {
+        "name": "한 번에 쓴 엽서",
+        "desc": "멈추지 않고 3번 집중했어요"
+      },
+      "streak-3": {
+        "name": "소인 3일",
+        "desc": "3일 연속으로 소인을 받았어요"
+      },
+      "border-crosser": {
+        "name": "국경 넘기",
+        "desc": "서로 다른 5개 나라 도장 획득"
+      },
+      "explorer-3": {
+        "name": "대륙 탐험가",
+        "desc": "3개 이상의 대륙에 도착했어요"
+      },
+      "streak-7": {
+        "name": "소인 일주일",
+        "desc": "7일 연속으로 소인을 받았어요"
+      },
+      "ten-hours": {
+        "name": "10시간 클럽",
+        "desc": "누적 집중 600분을 달성했어요"
+      },
+      "around-world": {
+        "name": "지구 한 바퀴",
+        "desc": "누적 40,075km 이상 비행"
+      }
+    },
+    "cards": "엽서 {n}장"
   },
   "speed": {
-    "label": "비행 항속 모드",
-    "express": { "name": "집중 항속 (기본)", "short": "1분 = 50 km · 25분 1도시" },
-    "real": { "name": "리얼 여객기", "short": "1분 = 15 km · 시속 900km" }
+    "label": "비행 속도",
+    "express": {
+      "name": "기본",
+      "short": "25분이면 가까운 도시에 도착"
+    },
+    "real": {
+      "name": "실제 여객기처럼",
+      "short": "더 오래 집중해야 도착"
+    }
   },
   "manual": {
-    "tab": { "guide": "여행 방법", "manual": "비행 규칙 · 기준" },
-    "speedTitle": "1. 두 가지 비행 속도 모드",
-    "speedBody": "기본 ‘집중 항속(분당 50km)’은 25분 집중 한 번으로 서울→도쿄(1,149km) 같은 가까운 도시에 닿도록 맞춘 속도입니다. 장시간 몰입을 원한다면 설정에서 실제 여객기 순항 속도인 ‘리얼 여객기(분당 15km · 시속 900km)’로 바꿀 수 있어요.",
-    "navTitle": "2. 실제 지구 거리와 현지 시간",
-    "navBody": "도시 간 거리는 실제 하늘길을 기준으로 계산되며, 창밖 하늘빛(새벽·낮·노을·밤)과 엽서 소인·도착 시각은 목적지 현지 시간대에 맞춰 자동으로 변합니다.",
-    "honestTitle": "3. 정확한 시간 계산과 착륙 규칙",
-    "honestBody": "앱을 잠시 벗어나도 실제 흐른 시간만큼 비행이 이어집니다. 1분 미만 세션과 휴식은 거리에 반영되지 않으며, 도시에 착륙하면 비행 완료와 함께 세션이 마무리됩니다. 일시정지 없이 끝까지 완료하면 논스톱 비행으로 기록돼요.",
-    "ranksTitle": "4. 조종사 등급표 & 연속 비행",
-    "ranksBody": "비행 거리에 따라 6단계 등급이 오릅니다. 하루 쉬더라도 연속 비행 기록은 오늘 자정 전까지 유지되어 부담 없이 이어갈 수 있습니다."
+    "tab": {
+      "guide": "여행 방법",
+      "manual": "등급 안내"
+    },
+    "honestBody": "도착할 때마다 엽서가 한 장씩 늘어요. 앱을 벗어나도 시간은 계속 흐르고, 1분 미만의 집중과 휴식은 기록되지 않아요.",
+    "ranksTitle": "엽서를 쓸수록 올라가는 등급"
   }
 }

@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "app.wandermin.focus",
-  appName: "AIRMIND",
+  appName: "POSTMIN",
   webDir: "out",
   backgroundColor: "#f4ecd8",
   server: {

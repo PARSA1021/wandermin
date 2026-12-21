@@ -140,7 +140,7 @@ export function composePostcard(content: PostcardContent, scene: PostcardScene):
   const rowC = rowB + fontB.height + 4;
   const route = `${content.route.fromName} → ${content.route.toName} · ${fmt(content.route.km)} KM`;
   drawText(c, canPrint(route, FONT_3x5) ? route : `${content.cityCode}`, left, rowC, { font: FONT_3x5, color: PAPER.inkSoft });
-  const brand = "AIRMIND";
+  const brand = "POSTMIN";
   drawText(c, brand, right - measureText(brand, FONT_3x5), rowC, { font: FONT_3x5, color: scene.accent });
   return c;
 }

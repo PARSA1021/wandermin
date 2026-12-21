@@ -106,7 +106,7 @@ export function FlightCompanion() {
     }
     const now = Date.now();
     ms.metadata = new MediaMetadata({
-      title, artist: body(now), album: "AIRMIND",
+      title, artist: body(now), album: "POSTMIN",
       artwork: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
     });
     ms.playbackState = paused ? "paused" : "playing";
@@ -131,7 +131,7 @@ export function FlightCompanion() {
         smallLine: `${name(getCity(leg.fromId).name)} → ${name(getCity(leg.toId).name)}`,
       });
       if (!alive || !art || !stateRef.current.active) return;
-      ms.metadata = new MediaMetadata({ title, artist: body(Date.now()), album: "AIRMIND", artwork: [{ src: art, sizes: "1024x1024", type: "image/png" }, ...icons] });
+      ms.metadata = new MediaMetadata({ title, artist: body(Date.now()), album: "POSTMIN", artwork: [{ src: art, sizes: "1024x1024", type: "image/png" }, ...icons] });
       if (artRef.current) artRef.current.last = Date.now();
     };
     // the 1024px card is drawn when the main thread is idle (never in the middle of the takeoff animation)
@@ -218,8 +218,9 @@ export function FlightCompanion() {
       shouldNotify = true;
     } catch { /* private mode */ }
     if (shouldNotify) {
-      cabin.ding();
-      buzz([40, 80, 40]);
+      // a postcard gets its postmark; a session that ends in mid-air gets the quiet chime
+      if (state.pendingArrivals.length > before.arrivals) { cabin.stamp(); buzz([20, 240, 70]); }
+      else { cabin.ding(); buzz([40, 80, 40]); }
     }
     if (!state.settings.lockNotice || !shouldNotify || isCapacitorNative()) return;
     const arrived = state.pendingArrivals.length > before.arrivals ? state.pendingArrivals.at(-1) : undefined;

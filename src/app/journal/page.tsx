@@ -9,12 +9,13 @@ import { PostcardViewer } from "@/components/PostcardViewer";
 import { Inbox } from "@/components/Inbox";
 import { CollectionBoard } from "@/components/CollectionBoard";
 import { HowItWorksSheet } from "@/components/HowItWorks";
+import { Postmarks } from "@/components/Postmarks";
 import { Passport } from "@/components/Passport";
 import { ArtImage } from "@/components/ArtImage";
 import { shareFlightSummary } from "@/components/FlightCardShare";
 import { buzz } from "@/components/session";
 import { useNow } from "@/components/hooks";
-import { computeBadges, computeFlightStats, getPilotRank } from "@/features/travel/rewards";
+import { computeBadges, computeFlightStats, getRank } from "@/features/travel/rewards";
 import type { Arrival } from "@/features/travel/journey";
 import type { MessageKey } from "@/i18n";
 
@@ -40,7 +41,7 @@ export default function JournalPage() {
   const visiblePasses = showAllPasses ? passes : passes.slice(0, 4);
 
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
-  const rank = getPilotRank(journey.totalKm);
+  const rank = getRank(journey.arrivals.length);
   const badges = computeBadges(stats, journey);
   const earnedCount = badges.filter((b) => b.earned).length;
 
@@ -71,7 +72,7 @@ export default function JournalPage() {
         badgesLabel: t("rewards.badgesTitle"),
         badgesValue: `${earnedCount}/${badges.length}`,
         slogan: t("app.slogan"),
-      }, t("rewards.shareSummaryText", { rank: t(`rewards.rank.${rank.current.id}` as MessageKey), km: fmt(Math.round(journey.totalKm)), cities: firstByCity.size }));
+      }, t("rewards.shareSummaryText", { rank: t(`rewards.rank.${rank.current.id}` as MessageKey), n: journey.arrivals.length, cities: firstByCity.size }));
     } finally {
       setSharingSummary(false);
     }
@@ -113,11 +114,11 @@ export default function JournalPage() {
           <section id="pilot-log" aria-labelledby="pilot-log-title" className="pilot-card overflow-hidden rounded-3xl border border-line p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-black tracking-[0.22em] text-[#f2d9a0]">AIRMIND PILOT LOG</p>
+                <p className="text-xs font-black tracking-[0.22em] text-[#f2d9a0]">POSTMIN TRAVEL LOG</p>
                 <h2 id="pilot-log-title" className="mt-1.5 text-xl font-bold sm:text-2xl">{t(`rewards.rank.${rank.current.id}` as MessageKey)}</h2>
                 {rank.next ? (
                   <p className="mt-1 text-xs text-[#f4ecd8]/80 tabular">
-                    {t("rewards.nextRank", { rank: t(`rewards.rank.${rank.next.id}` as MessageKey), km: fmt(rank.kmToNext) })}
+                    {t("rewards.nextRank", { rank: t(`rewards.rank.${rank.next.id}` as MessageKey), n: rank.cardsToNext })}
                   </p>
                 ) : (
                   <p className="mt-1 text-xs text-[#f2d9a0]">{t("rewards.maxRank")}</p>
@@ -198,15 +199,7 @@ export default function JournalPage() {
                 <h2 className="text-lg font-bold">{t("rewards.rhythmTitle")}</h2>
                 <span className="text-xs text-ink-soft tabular">{t("rewards.dailyGoalShort", { min: stats.dailyGoalMinutes })}</span>
               </div>
-              <div className="mt-4 grid grid-cols-7 gap-2" role="img" aria-label={t("rewards.rhythmTitle")}>
-                {stats.last28Days.map((cell) => {
-                  const cls = cell.level === 0 ? "bg-paper-deep" : cell.level === 1 ? "bg-accent/25" : cell.level === 2 ? "bg-accent/55" : cell.level === 3 ? "bg-accent/80" : "bg-ok";
-                  return (
-                    <div key={cell.dayKey} title={`${cell.dayKey}: ${Math.round(cell.minutes)} min`}
-                      className={`aspect-square rounded-lg ${cls} transition-colors`} />
-                  );
-                })}
-              </div>
+              <Postmarks days={stats.last28Days} label={t("rewards.rhythmTitle")} className="mx-auto mt-4 max-w-sm" />
               <p className="mt-3 text-xs text-ink-soft">{t("rewards.rhythmHint")}</p>
             </section>
 

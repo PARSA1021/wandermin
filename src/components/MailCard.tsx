@@ -43,7 +43,7 @@ export function FlipCard({ card, flipped, special = false, footer = "", children
               </div>
             </div>
           </div>
-          <div className="flex items-center justify-between text-[9px] font-mono text-[#5f5b66]"><span>AIRMIND AIR</span><span>{footer}</span></div>
+          <div className="flex items-center justify-between text-[9px] font-mono text-[#5f5b66]"><span>POSTMIN AIR</span><span>{footer}</span></div>
         </div>
       </div>
     </div>

@@ -71,8 +71,8 @@ export function CityOption({ option, onPick, launch, compact = false }: { option
     <button onClick={onPick} className={`tap group flex w-full items-center gap-3 rounded-2xl border border-line bg-paper text-left transition-colors hover:border-ink ${compact ? "p-2.5" : "p-3"}`}>
       <span className="ghost-card w-20 shrink-0 overflow-hidden rounded-md sm:w-24" aria-hidden="true"><ArtImage job={preview} alt="" /></span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate font-semibold">{name(city.name)}</span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="font-semibold">{name(city.name)}</span>
           {option.newCountry && <span className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-bold text-ink" data-new-country="">{t("destination.newStamp")}</span>}
         </span>
         <span className="block truncate text-xs text-ink-soft">{name(getCountry(city.countryCode).name)}{option.via.length > 0 && <> · {t("destination.via", { stops: option.via.map((id) => name(getCity(id).name)).join(", ") })}</>}</span>
