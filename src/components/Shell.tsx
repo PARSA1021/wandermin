@@ -80,7 +80,7 @@ function TabTitle() {
   const now = useNow(1000, !!active && !active.pausedAt, secondPhase(active));
   useEffect(() => {
     if (!active) { document.title = "AIRMIND"; return; }
-    const where = active.kind === "break" ? t("focus.onBreak") : journey?.currentLeg ? `→ ${name(getCity(journey.currentLeg.toId).name)}` : "";
+    const where = active.kind === "break" ? t(state.settings.seatPref === "crew" ? "crew.rest" : "focus.onBreak") : journey?.currentLeg ? `→ ${name(getCity(journey.currentLeg.toId).name)}` : "";
     document.title = `${active.pausedAt ? "⏸ " : ""}${formatClock(remainingMs(active, now))} ${where} · AIRMIND`;
   });
   useEffect(() => () => { document.title = "AIRMIND"; }, []);

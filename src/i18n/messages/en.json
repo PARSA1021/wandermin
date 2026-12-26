@@ -16,7 +16,7 @@
       "afternoon": "Good afternoon",
       "evening": "Good evening"
     },
-    "currentLocation": "You are near {place}",
+    "currentLocation": "You are in {place}",
     "nextDestination": "Next stop: {city}",
     "todayFocus": "Today: {minutes, plural, one {# minute} other {# minutes}} of focus",
     "inFlight": "Flying to {city} · {percent}%",
@@ -87,13 +87,14 @@
     "theme": "Theme",
     "windowView": "View from the window while focusing",
     "autoBreak": "Auto-start 5-min break after flight",
-    "seatPref": "Boarding pass seat",
+    "seatPref": "Crew mode",
     "seat": {
-      "window": "Window seat (A/F)",
+      "window": "Passenger (window)",
       "crew": "Cabin crew (CREW)"
     },
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "seatPrefHint": "Fly like cabin crew: CREW seat on your pass, UTC (Z) time, a top-of-descent call 10 minutes before landing and a crew logbook."
   },
   "onboarding": {
     "language": "Language"
@@ -161,14 +162,15 @@
     "cappedNote": "You picked {chosen} min, but {city} is {actual} min away — the session ends on landing.",
     "exactNote": "This {actual}-min flight covers {km} km and lands in {city}.",
     "partialNote": "This {actual}-min flight covers {km} km ({pct}% of this leg).",
-    "extendRoute": "Fly on to {city} to fill {chosen} min"
+    "extendRoute": "Fly on to {city} to fill {chosen} min",
+    "localTime": "{city} local {time}"
   },
   "arrival": {
     "title": "Welcome to {city}!",
     "capital": "Capital",
     "landmark": "Landmark",
     "reached": "Reached after {minutes} focus minutes",
-    "crewLayover": "Doors to arrival · enjoy your {city} layover",
+    "crewLayover": "Doors to manual · enjoy your {city} layover",
     "next": "Continue",
     "newCountry": "New country stamp!",
     "chooseNext": "Choose next destination",
@@ -195,7 +197,7 @@
     "minutesShort": "{minutes} min",
     "subtitle": "Postcards you've written and received, passport stamps and your focus log.",
     "viewAll": "All",
-    "viewPostcards": "Postcards {n}",
+    "viewPostcards": "Postcards",
     "viewPassport": "Passport & badges",
     "viewLog": "Log & passes",
     "showMorePasses": "Show {n} older boarding passes",
@@ -299,7 +301,7 @@
     "resetZoom": "Reset zoom"
   },
   "welcome": {
-    "lead": "25 minutes of focus, one postcard from a faraway city. Write what you finished, then keep it or send it.",
+    "lead": "Focus, and a postcard arrives from a faraway city. Your first flight lands in 7 minutes. Write what you finished, then keep it or send it.",
     "sampleAlt": "Sample postcard: Tokyo",
     "how1Title": "Pick a time and focus",
     "how1": "While you focus, a plane flies you to a real city. Pause anytime.",
@@ -429,7 +431,22 @@
     "title": "Passport",
     "empty": "Your first flight puts the departure stamp in your passport.",
     "left": "{n} countries left to stamp",
-    "newStamp": "New stamp in your passport"
+    "newStamp": "New stamp in your passport",
+    "holderDefault": "Traveller",
+    "notDocument": "KEEPSAKE · NOT A TRAVEL DOCUMENT",
+    "type": "Type",
+    "issuer": "Issuer",
+    "number": "Passport No.",
+    "holder": "Holder",
+    "home": "Home port",
+    "issued": "Date of issue",
+    "expires": "Date of expiry",
+    "countries": "Countries",
+    "focus": "Focus hours",
+    "status": "Status",
+    "mrz": "Machine-readable lines (decorative)",
+    "page": "Visa page {n}",
+    "stampsCount": "{n} stamps of {total} countries"
   },
   "flight": {
     "nonstop": "Nonstop flight",
@@ -566,5 +583,17 @@
     "emptyLogBody": "Boarding passes and what you finished will gather here.",
     "emptyInboxTitle": "No postcards received yet",
     "emptyInboxBody": "Send one to a friend first. You can keep their reply here."
+  },
+  "crew": {
+    "rest": "Crew rest",
+    "descent": "Cabin crew, prepare for landing · 10 minutes to go",
+    "descentChip": "TOP OF DESCENT · PREPARE FOR LANDING",
+    "doorsArmed": "DOORS TO AUTOMATIC · CROSS-CHECK",
+    "logTitle": "Flight log",
+    "monthBlock": "Block this month",
+    "monthSectors": "Sectors this month",
+    "totalBlock": "Total block",
+    "longest": "Longest sector",
+    "logEmpty": "Your first sector lands here, logged in UTC."
   }
 }

@@ -14,6 +14,7 @@ import { StateCard } from "@/components/PixelArt";
 import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { Postmarks } from "@/components/Postmarks";
 import { Passport } from "@/components/Passport";
+import { CrewLogbook } from "@/components/CrewLogbook";
 import { ArtImage } from "@/components/ArtImage";
 import { shareFlightSummary } from "@/components/FlightCardShare";
 import { buzz } from "@/components/session";
@@ -191,6 +192,7 @@ export default function JournalPage() {
 
       {showLog && (
         <>
+          <CrewLogbook now={now} />
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {tiles.map(([label, value]) => (
               <div key={label} className="rounded-2xl border border-line bg-card p-4"><p className="text-xs text-ink-soft">{label}</p><p className="mt-1 text-xl font-bold tabular">{value}</p></div>

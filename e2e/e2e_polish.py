@@ -14,7 +14,7 @@ with sync_playwright() as p:
         g.goto(U); g.evaluate("s=>localStorage.setItem('wandermin.v1',s)",json.dumps(s)); g.goto(U+path); g.wait_for_timeout(1500)
     g=page(); load(g,full)
     pill=g.locator("nav:visible .slide-indicator"); x0=pill.bounding_box()["x"]
-    g.locator("nav:visible a",has_text="엽서함").click(); g.wait_for_timeout(120); xm=pill.bounding_box()["x"]; g.wait_for_timeout(700); x1=pill.bounding_box()["x"]
+    g.locator("nav:visible a",has_text="엽서함").click(); g.wait_for_selector('nav:visible a[aria-current="page"]:has-text("엽서함")'); g.wait_for_timeout(90); xm=pill.bounding_box()["x"]; g.wait_for_timeout(700); x1=pill.bounding_box()["x"]
     ok("tab highlight slides",x0<xm<x1+8 and x1>x0+100,(x0,xm,x1)); ok("page came from the right",g.locator("main").get_attribute("data-dir")=="right")
     g.get_by_role("tab",name="기록 · 탑승권").click(); g.wait_for_timeout(500); a=g.get_by_role("tab",name="기록 · 탑승권").bounding_box(); c=g.locator("[role=tablist] .slide-indicator").first.bounding_box(); ok("chip highlight sits on the chosen tab",abs(a["x"]-c["x"])<2 and abs(a["width"]-c["width"])<2)
     g.locator("nav:visible a",has_text="지도").click(); g.wait_for_timeout(700); ok("and back from the left",g.locator("main").get_attribute("data-dir")=="left"); ok("no sideways scroll",g.evaluate("document.documentElement.scrollWidth<=innerWidth"))
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     g.wait_for_timeout(500); ok("secret planes",g.locator("[data-planes] svg").count()==9 and g.locator("[data-toast]",has_text="종이비행기").is_visible()); g.screenshot(path=O+"q2.png"); g.wait_for_timeout(4300); ok("planes tidy up",g.locator("[data-planes]").count()==0)
     # empty journal
     e=page(); load(e,dict(version=1,plan=dict(departureId="seoul",stops=["tokyo"]),ledger=[]),"/journal"); ok("empty states",e.locator("[data-state=mailbox]").count()>=2); e.screenshot(path=O+"q3.png")
-    e.get_by_role("tab",name="엽서 64").click(); e.wait_for_timeout(300); ok("empty inbox",e.get_by_text("받은 엽서가 없어요").is_visible())
+    e.get_by_role("tab",name="엽서",exact=True).click(); e.wait_for_timeout(300); ok("empty inbox",e.get_by_text("받은 엽서가 없어요").is_visible())
     # optimistic remove + undo
     m=page(); m.goto(U+"/card/tokyo#WzEsInNlb3VsIiwyOTk2Mzg3OSwyMywi66-87IiYIiwi7Jes6riwIOyVvOqyveydtCDsoJXrp5Ag7JiI67uQLiDrhIjrj4Qg7Jik64qYIO2emOuCtCEiXQ"); m.wait_for_timeout(900)
     n=lambda: m.evaluate("JSON.parse(localStorage['wandermin.v1']).inbox.length")

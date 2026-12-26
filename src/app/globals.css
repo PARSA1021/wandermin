@@ -154,6 +154,14 @@ html[data-motion="reduce"] .confetti { display: none; }
 
 /* passport page: faint guilloche lines, stamps land with a small press */
 .passport-page { background: repeating-linear-gradient(0deg, transparent 0 22px, color-mix(in srgb, var(--color-line) 55%, transparent) 22px 23px), var(--color-card); }
+.passport-visa {
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, #8fa6c6 14%, transparent) 0 30%, transparent 31%),
+    repeating-linear-gradient(45deg, color-mix(in srgb, #8fa6c6 9%, transparent) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, #c79aa4 8%, transparent) 0 1px, transparent 1px 9px),
+    #f3efe2;
+  color: #1d2236;
+}
 .stamp-in { animation: stamp-in .45s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes stamp-in { 0% { opacity: 0; transform: scale(1.5); } 60% { opacity: 1; transform: scale(.94); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .stamp-in { animation: none; } }

@@ -16,6 +16,7 @@ import { WindowView } from "./WindowView";
 import { cabin } from "./cabin";
 import { useWakeLock } from "./hooks";
 import { buzz } from "./session";
+import { toast } from "./toast";
 
 const SoundIcon = ({ on }: { on: boolean }) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -49,7 +50,7 @@ export function TimerRing({ progress, paused, kind }: { progress: number; paused
  */
 export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSession; now: number; onJustFinished: () => void }) {
   const { state, journey, dispatch, timeZone } = useApp();
-  const { t, name, fmt, date } = useI18n();
+  const { t, name, fmt } = useI18n();
   const [confirm, setConfirm] = useState<null | "finish" | "cancel">(null);
   const closeConfirm = useCallback(() => setConfirm(null), []);
   const [wakeUntil, setWakeUntil] = useState(0);
@@ -101,8 +102,9 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
   const pass = active.kind === "focus" && state.plan
     ? livePass(state.plan, state.ledger, timeZone, { startedAt: active.startedAt, elapsedMinutes: elapsedMin, kmPerMinute: active.kmPerMinute, seatPref: state.settings.seatPref })
     : null;
+  const crewMode = state.settings.seatPref === "crew";
   const label = active.kind === "break"
-    ? t("focus.onBreak")
+    ? t(crewMode ? "crew.rest" : "focus.onBreak")
     : t("focus.focusing", { activity: active.activity === "custom" && active.customActivity ? active.customActivity : t(`timer.activity.${active.activity}` as MessageKey) });
 
   const leg = journey?.currentLeg;
@@ -111,8 +113,22 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
   const windowDest: PostcardJob | null = active.kind === "focus" && leg
     ? { kind: "postcard", cityId: leg.toId, fromId: leg.fromId, arrivedAt: Date.UTC(2026, 0, 1), focusMinutesAtArrival: 0, timeZone }
     : null;
-  const landsClock = date(expectedEndAt(active, now), undefined, { hour: "2-digit", minute: "2-digit" });
+  // one 24-hour format on the whole line, like an airport board (the old line mixed "15:43" with "오후 03:50")
+  const landsClock = localClock(expectedEndAt(active, now), timeZone);
+  const crew = crewMode;
   const soundOn = state.settings.cabinSound;
+
+  // Top of descent (crew mode): ten minutes out, the hi-lo chime and the call crews know — once per flight,
+  // and only on flights long enough to have a cruise (15 min or more).
+  const descending = crewMode && active.kind === "focus" && active.plannedMs >= 15 * 60_000 && remaining > 0 && remaining <= 10 * 60_000;
+  useEffect(() => {
+    if (!descending || paused) return;
+    const key = `wm.tod.${active.id}`;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch { /* private mode: may repeat */ }
+    if (state.settings.cabinSound) cabin.descentChime();
+    buzz([30, 120, 30]);
+    toast(t("crew.descent"));
+  }, [descending, paused, active.id, state.settings.cabinSound, t]);
 
   const toggleSound = () => {
     const next = !soundOn;
@@ -135,16 +151,23 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
       className={`${calm ? "is-calm" : ""} mx-auto flex max-w-md flex-col items-center gap-5 pt-4 text-center sm:pt-8`}
     >
       {active.kind === "focus" && pass && state.plan && (
-        <TakeoffOverlay sessionId={active.id} startedAt={active.startedAt} city={name(getCity(state.plan.stops.at(-1) ?? pass.toId).name)} time={t("timer.duration", { count: ceilMinutes(active.plannedMs) })} />
+        <TakeoffOverlay crew={crewMode} sessionId={active.id} startedAt={active.startedAt} city={name(getCity(state.plan.stops.at(-1) ?? pass.toId).name)} time={t("timer.duration", { count: ceilMinutes(active.plannedMs) })} />
       )}
 
       <div className="calm-fade flex flex-col items-center gap-1">
         <p className="text-sm font-semibold text-ink-soft">{paused ? t("focus.paused") : label}</p>
         {pass && (
-          <p className="text-xs text-ink-soft tabular">
-            {name(getCity(pass.fromId).name)} → {name(getCity(pass.toId).name)} ({localClock(now, getCity(pass.toId).tz)}) · {t("companion.lands", { time: landsClock })}
-            {leg && <> · {fmt(Math.round(legFlownKm))}/{fmt(Math.round(leg.legKm))} km</>}
-          </p>
+          <>
+            <p className="text-xs text-ink-soft tabular">
+              {name(getCity(pass.fromId).name)} → {name(getCity(pass.toId).name)} · {t("companion.lands", { time: landsClock })}
+              {leg && <> · {fmt(Math.round(legFlownKm))}/{fmt(Math.round(leg.legKm))} km</>}
+            </p>
+            <p className="text-[11px] text-ink-soft/80 tabular" data-local-time="">
+              {t("focus.localTime", { city: name(getCity(pass.toId).name), time: localClock(now, getCity(pass.toId).tz) })}
+              {crew && <> · <span data-zulu="">{localClock(now, "UTC")}Z</span></>}
+            </p>
+            {descending && <p className="mt-1 rounded-full bg-accent/15 px-3 py-0.5 text-[11px] font-bold tracking-wide text-ink" data-descent="">{t("crew.descentChip")}</p>}
+          </>
         )}
       </div>
 

@@ -68,7 +68,9 @@ export function buildBoardingPass(input: BoardingPassInput): BoardingPassContent
   const h = hash(`seat|${from.code}|${to.code}`);
   const seat = input.seatPref === "crew" ? "CREW" : `${1 + (h % 38)}${"AF"[(h >>> 8) % 2]}`;
   // like a real pass: boarding in the departure city's local time, arrival in the destination's
-  const b = clock(input.boardedAt, from.tz ?? input.timeZone);
+  // crew work in UTC ("Zulu"): a CREW pass shows both times in Z, as on a crew roster
+  const zulu = input.seatPref === "crew";
+  const b = clock(input.boardedAt, zulu ? "UTC" : from.tz ?? input.timeZone);
   return {
     state,
     toId: to.id,
@@ -78,8 +80,8 @@ export function buildBoardingPass(input: BoardingPassInput): BoardingPassContent
     to: { code: to.code, name: to.name.en },
     date: b.date,
     year: b.year,
-    boarding: b.time,
-    arrived: input.arrivedAt !== undefined ? clock(input.arrivedAt, to.tz ?? input.timeZone).time : undefined,
+    boarding: zulu ? `${b.time}Z` : b.time,
+    arrived: input.arrivedAt !== undefined ? `${clock(input.arrivedAt, zulu ? "UTC" : to.tz ?? input.timeZone).time}${zulu ? "Z" : ""}` : undefined,
     km: Math.round(km),
     focusMinutes: Math.ceil(focusMinutes),
     kmPerMinute: input.kmPerMinute,

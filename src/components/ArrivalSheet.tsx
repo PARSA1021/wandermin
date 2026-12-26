@@ -138,7 +138,7 @@ export function ArrivalSheet() {
           ))}
         </div>
 
-        {routeDone && leftoverMin >= 5 && (
+        {routeDone && leftoverMin >= 5 && state.ledger.length > 1 && (
           <p className="mt-3 rounded-xl border border-accent/30 bg-accent/10 px-4 py-2.5 text-xs font-semibold text-ink wideland:col-start-1">
             ✈ {t("arrival.connectingHint", { leftover: leftoverMin })}
           </p>

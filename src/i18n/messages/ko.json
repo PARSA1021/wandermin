@@ -16,7 +16,7 @@
       "afternoon": "좋은 오후예요",
       "evening": "좋은 저녁이에요"
     },
-    "currentLocation": "현재 {place} 근처에 있어요",
+    "currentLocation": "지금 {place}에 있어요",
     "nextDestination": "다음 목적지: {city}",
     "todayFocus": "오늘 집중 {minutes}분",
     "inFlight": "{city}행 비행 중 · {percent}%",
@@ -87,13 +87,14 @@
     "theme": "화면 테마",
     "windowView": "집중 중 창밖 풍경 보기",
     "autoBreak": "착륙 후 5분 휴식 자동 시작",
-    "seatPref": "탑승권 좌석 스타일",
+    "seatPref": "크루 모드",
     "seat": {
-      "window": "창가 좌석 (A/F)",
+      "window": "승객 (창가 좌석)",
       "crew": "승무원 (CREW)"
     },
     "on": "켜짐",
-    "off": "꺼짐"
+    "off": "꺼짐",
+    "seatPrefHint": "승무원처럼 비행해요. 탑승권 좌석이 CREW로 바뀌고, UTC(Z) 시각·착륙 10분 전 하강 안내·크루 로그북이 켜져요."
   },
   "onboarding": {
     "language": "언어"
@@ -161,14 +162,15 @@
     "cappedNote": "{chosen}분을 골랐지만 {city}까지 {actual}분 남아서 도착 시 자동 착륙해요.",
     "exactNote": "이번 {actual}분 비행으로 {km}km를 날아 {city}에 도착해요.",
     "partialNote": "이번 {actual}분 비행으로 {km}km 날아가요 (현재 구간 {pct}% 완료).",
-    "extendRoute": "{city}까지 이어서 {chosen}분 채우기"
+    "extendRoute": "{city}까지 이어서 {chosen}분 채우기",
+    "localTime": "{city} 현지 {time}"
   },
   "arrival": {
     "title": "{city}에 오신 걸 환영해요!",
     "capital": "수도",
     "landmark": "랜드마크",
     "reached": "집중 {minutes}분 만에 도착",
-    "crewLayover": "Doors to arrival · {city} 레이오버를 즐겨보세요",
+    "crewLayover": "Doors to manual · {city} 레이오버를 즐겨보세요",
     "next": "계속하기",
     "newCountry": "새 나라 스탬프!",
     "chooseNext": "다음 목적지 고르기",
@@ -195,7 +197,7 @@
     "minutesShort": "{minutes}분",
     "subtitle": "내가 쓰고 받은 엽서, 여권 도장, 집중 기록이 모여 있어요.",
     "viewAll": "전체 보기",
-    "viewPostcards": "엽서 {n}",
+    "viewPostcards": "엽서",
     "viewPassport": "여권 · 배지",
     "viewLog": "기록 · 탑승권",
     "showMorePasses": "지난 탑승권 {n}장 더 보기",
@@ -266,7 +268,7 @@
     "unsupported": "이 브라우저에서는 사용할 수 없어요.",
     "iosInstallFirst": "아이폰·아이패드에서는 홈 화면에 앱을 설치한 뒤 알림을 쓸 수 있어요.",
     "title": "{city}행 비행 중",
-    "lands": "{time} 착륙 예정",
+    "lands": "{time} 착륙",
     "pausedBody": "일시정지 · {time} 남음",
     "breakTitle": "휴식 중",
     "endsAt": "{time} 종료",
@@ -299,7 +301,7 @@
     "resetZoom": "초기화"
   },
   "welcome": {
-    "lead": "25분 집중하면, 먼 도시에서 엽서 한 장. 끝낸 일을 적어 간직하거나 보내 보세요.",
+    "lead": "집중하면 먼 도시에서 엽서 한 장. 첫 비행은 7분이면 도착해요. 끝낸 일을 적어 간직하거나 보내 보세요.",
     "sampleAlt": "엽서 예시: 도쿄",
     "how1Title": "시간을 고르고 집중해요",
     "how1": "집중하는 동안 비행기가 실제 도시로 날아가요. 언제든 일시정지할 수 있어요.",
@@ -429,7 +431,22 @@
     "title": "여권",
     "empty": "첫 비행을 하면 여권에 출국 도장이 찍혀요.",
     "left": "도장을 기다리는 나라가 {n}곳 남았어요",
-    "newStamp": "여권에 새 도장이 찍혔어요"
+    "newStamp": "여권에 새 도장이 찍혔어요",
+    "holderDefault": "여행자",
+    "notDocument": "기념용 · 여행 증명서 아님",
+    "type": "종류",
+    "issuer": "발행",
+    "number": "여권번호",
+    "holder": "소지인",
+    "home": "출발 도시",
+    "issued": "발급일",
+    "expires": "만료일",
+    "countries": "방문 국가",
+    "focus": "집중 시간",
+    "status": "구분",
+    "mrz": "기계 판독 줄 (장식)",
+    "page": "사증 {n}쪽",
+    "stampsCount": "도장 {n}개 / {total}개국"
   },
   "flight": {
     "nonstop": "논스톱 비행",
@@ -566,5 +583,17 @@
     "emptyLogBody": "집중을 마치면 탑승권과 끝낸 일이 여기에 쌓여요.",
     "emptyInboxTitle": "받은 엽서가 없어요",
     "emptyInboxBody": "친구에게 엽서를 먼저 보내 보세요. 답장이 오면 여기에 보관할 수 있어요."
+  },
+  "crew": {
+    "rest": "크루 레스트",
+    "descent": "Cabin crew, prepare for landing · 착륙 10분 전이에요",
+    "descentChip": "TOP OF DESCENT · 착륙 준비",
+    "doorsArmed": "DOORS TO AUTOMATIC · CROSS-CHECK",
+    "logTitle": "비행 기록",
+    "monthBlock": "이번 달 블록타임",
+    "monthSectors": "이번 달 섹터",
+    "totalBlock": "누적 블록타임",
+    "longest": "최장 섹터",
+    "logEmpty": "첫 섹터를 마치면 UTC 기준으로 여기에 기록돼요."
   }
 }

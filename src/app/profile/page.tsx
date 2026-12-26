@@ -19,8 +19,13 @@ import { toast } from "@/components/toast";
 import { AboutApp } from "@/components/AboutApp";
 import { parseBackup, type AppState } from "@/store/state";
 
-function Row({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="flex flex-col gap-2 border-b border-line py-4 last:border-0 sm:flex-row sm:items-center sm:justify-between"><span className="font-semibold">{title}</span>{children}</div>;
+function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 border-b border-line py-4 last:border-0 sm:flex-row sm:items-center sm:justify-between">
+      {hint ? <span className="flex flex-col gap-0.5 sm:max-w-[55%]"><span className="font-semibold">{title}</span><span className="text-xs text-ink-soft">{hint}</span></span> : <span className="font-semibold">{title}</span>}
+      {children}
+    </div>
+  );
 }
 
 export default function ProfilePage() {
@@ -108,7 +113,7 @@ export default function ProfilePage() {
         <div className="mb-3 rounded-2xl border border-line bg-paper px-4 py-3 text-xs text-ink-soft tabular">
           {t("profile.flightPreview", { minutes: s.defaultMinutes, km: fmt(sessionKm), goal: s.dailyGoalMinutes, sessions: dailySessions })}
         </div>
-        <Row title={t("settings.seatPref")}>
+        <Row title={t("settings.seatPref")} hint={t("settings.seatPrefHint")}>
           <div role="radiogroup" aria-label={t("settings.seatPref")} className="flex flex-wrap gap-1.5">
             {(["window", "crew"] as const).map((pref) => (
               <button key={pref} role="radio" aria-checked={s.seatPref === pref} onClick={() => dispatch({ type: "settings", patch: { seatPref: pref } })}

@@ -434,4 +434,30 @@ export const cabin = {
       osc.stop(now + 0.6);
     } catch { /* unsupported */ }
   },
+  /**
+   * The two-tone "hi-lo" cabin chime crews hear at top of descent: a high note, then a lower one.
+   * Played about ten minutes before landing in crew mode.
+   */
+  descentChime() {
+    const ac = getAudioContext();
+    if (!ac) return;
+    try {
+      if (ac.state === "suspended") void ac.resume();
+      const now = ac.currentTime;
+      const peak = Math.min(0.16, mappedGain(targetVolume) * 0.45);
+      [[880, 0], [698.46, 0.42]].forEach(([freq, at]) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq!, now + at!);
+        g.gain.setValueAtTime(0.0001, now + at!);
+        g.gain.linearRampToValueAtTime(peak, now + at! + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + at! + 0.75);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now + at!);
+        osc.stop(now + at! + 0.8);
+      });
+    } catch { /* unsupported */ }
+  },
 };

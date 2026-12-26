@@ -62,7 +62,7 @@ function TakeoffJet({ width = 128 }: { width?: number }) {
  * A short takeoff moment when a focus session starts: the plane rolls down the runway and climbs out
  * through the clouds. Shown only for a fresh start (not after a reload); a tap skips it.
  */
-export function TakeoffOverlay({ sessionId, startedAt, city, time }: { sessionId: string; startedAt: number; city: string; time: string }) {
+export function TakeoffOverlay({ sessionId, startedAt, city, time, crew = false }: { sessionId: string; startedAt: number; city: string; time: string; crew?: boolean }) {
   const { t } = useI18n();
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -87,6 +87,7 @@ export function TakeoffOverlay({ sessionId, startedAt, city, time }: { sessionId
         <p className="takeoff-sub mx-auto mt-3 inline-flex items-center gap-2 rounded-xl border border-ink/20 bg-card/85 px-4 py-1.5 text-base font-bold text-ink shadow-sm backdrop-blur tabular">
           {t("takeoff.body", { city, time })}
         </p>
+        {crew && <p className="takeoff-sub mt-2 text-xs font-black tracking-[0.18em] text-ink/80" data-crew-call="">{t("crew.doorsArmed")}</p>}
       </div>
     </div>
   );

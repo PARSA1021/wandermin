@@ -5,6 +5,7 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { PLANE_BITS } from "./Takeoff";
 import { localDate } from "@/features/travel/localTime";
+import { mrzLines, passportNumber } from "@/features/passport/mrz";
 
 const INKS = ["#c8322a", "#2f5fa8", "#2f7a52", "#7a4ab0", "#b8642a", "#283152", "#b03a66"];
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -68,25 +69,164 @@ export function useStamps(): StampInfo[] {
   return out;
 }
 
-/** The passport: a navy cover band and a page that fills up with stamps. */
-export function Passport() {
-  const { t } = useI18n();
-  const stamps = useStamps();
+const PER_PAGE = 6;
+
+/** Fine interlaced wave lines, like the security print on a passport page (purely decorative). */
+function Guilloche({ id, color }: { id: string; color: string }) {
+  const paths = Array.from({ length: 14 }, (_, i) => {
+    const amp = 6 + (i % 4) * 3, phase = i * 0.45, y0 = 8 + i * 9;
+    const d = Array.from({ length: 61 }, (_, k) => { const x = k * 10; const y = y0 + Math.sin(x / 38 + phase) * amp + Math.sin(x / 13 + phase * 2) * 1.6; return `${k ? "L" : "M"}${x} ${y.toFixed(1)}`; }).join(" ");
+    return <path key={i} d={d} />;
+  });
   return (
-    <section aria-labelledby="passport-title" className="overflow-hidden rounded-3xl border border-line bg-card">
-      <div className="flex items-center justify-between gap-3 bg-[#283152] px-5 py-3 text-[#f2d9a0]">
-        <h2 id="passport-title" className="text-sm font-black tracking-[0.3em]">PASSPORT · {t("passport.title")}</h2>
-        <span className="text-sm font-bold tabular">{stamps.length}/{COUNTRIES.length}</span>
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox="0 0 600 140">
+      <defs><pattern id={id} width="600" height="140" patternUnits="userSpaceOnUse"><g fill="none" stroke={color} strokeWidth="0.6" opacity="0.5">{paths}</g></pattern></defs>
+      <rect width="600" height="140" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+/** The fictional AIRMIND emblem: a paper plane in a laurel-like ring of dots, stamped in gold foil. */
+function Emblem({ size = 44, color = "#e3c27a" }: { size?: number; color?: string }) {
+  const dots = Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return <circle key={i} cx={30 + Math.cos(a) * 25} cy={30 + Math.sin(a) * 25} r={i % 2 ? 1.1 : 1.7} />; });
+  const plane = PLANE_BITS.flatMap((row, y) => [...row].map((b, x) => (b === "#" ? <rect key={`${x}-${y}`} x={17 + x * 2.2} y={22 + y * 2.2} width="2.2" height="2.2" /> : null)));
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" aria-hidden="true" fill={color}>
+      {dots}
+      <circle cx="30" cy="30" r="19" fill="none" stroke={color} strokeWidth="1.4" />
+      {plane}
+    </svg>
+  );
+}
+
+/** A pixel "portrait" for the photo box: a symmetric pattern drawn from the traveller's seed, never a face. */
+function PixelPortrait({ seed, ghost = false }: { seed: string; ghost?: boolean }) {
+  const h = hash(seed);
+  const cells: React.ReactNode[] = [];
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) {
+    if (((h >>> ((y * 4 + x) % 31)) & 1) === 0) continue;
+    cells.push(<rect key={`${x}-${y}`} x={x + 1} y={y + 1} width="1" height="1" />, <rect key={`m${x}-${y}`} x={8 - x} y={y + 1} width="1" height="1" />);
+  }
+  const ink = INKS[h % INKS.length]!;
+  return (
+    <svg viewBox="0 0 10 10" className="h-full w-full" shapeRendering="crispEdges" aria-hidden="true" style={ghost ? { opacity: 0.22, filter: "grayscale(1)" } : undefined}>
+      <rect width="10" height="10" fill={ghost ? "transparent" : "#e9eef2"} />
+      <g fill={ghost ? "#283152" : ink}>{cells}</g>
+    </svg>
+  );
+}
+
+function Field({ ko, en, value, mono = false }: { ko: string; en: string; value: string; mono?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <p className="truncate text-[9px] leading-tight text-[#5d6478]">{ko === en ? en : `${ko} / ${en}`}</p>
+      <p className={`truncate text-[13px] font-bold leading-snug text-[#1d2236] ${mono ? "font-mono tracking-wider" : ""}`}>{value}</p>
+    </div>
+  );
+}
+
+const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+/**
+ * The passport, laid out like a real one but plainly a keepsake: a burgundy cover band with a gold-foil
+ * emblem, a data page (pixel portrait, bilingual fields, security waves, machine-readable lines) and
+ * numbered visa pages that fill up with stamps. Issuer "AIRMIND" is fictional; no real state or identity.
+ */
+export function Passport() {
+  const { t, name, fmt } = useI18n();
+  const { state } = useApp();
+  const stamps = useStamps();
+  const gid = `g-${useId().replace(/:/g, "")}`;
+  const crew = state.settings.seatPref === "crew";
+  const first = state.ledger.length ? Math.min(...state.ledger.map((s) => s.startedAt ?? s.completedAt)) : null;
+  const departure = state.plan ? getCity(state.plan.departureId) : null;
+  const seed = `${state.plan?.departureId ?? "x"}|${first ?? 0}`;
+  const number = passportNumber(seed);
+  const issued = first !== null ? isoDay(first) : null;
+  const expires = first !== null ? isoDay(first + 3652 * 86_400_000) : null;
+  const holder = state.settings.penName.trim() || t("passport.holderDefault");
+  const [l1, l2] = mrzLines({ penName: state.settings.penName, number, issued: issued ?? "2026-01-01", expires: expires ?? "2036-01-01", crew });
+  const hours = Math.round(state.ledger.reduce((m, s) => m + s.focusedMs, 0) / 360_000) / 10;
+  const pages = Array.from({ length: Math.max(1, Math.ceil(stamps.length / PER_PAGE)) }, (_, i) => stamps.slice(i * PER_PAGE, (i + 1) * PER_PAGE));
+  const dot = (d: string | null) => (d ? d.replace(/-/g, ".") : "—");
+
+  return (
+    <section aria-labelledby="passport-title" className="overflow-hidden rounded-3xl border border-[#4a1420]/40 bg-[#5b1a28] shadow-sm" data-passport="">
+      {/* cover band */}
+      <div className="flex items-center gap-3 px-5 py-4 text-[#e3c27a]">
+        <Emblem />
+        <div className="min-w-0 flex-1">
+          <h2 id="passport-title" className="text-[15px] font-black tracking-[0.32em]">AIRMIND · {t("passport.title")}</h2>
+          <p className="text-[10px] font-bold tracking-[0.28em] opacity-80">PASSPORT · 여권 · 旅券</p>
+        </div>
+        <span className="rounded-full border border-[#e3c27a]/50 px-2.5 py-0.5 text-xs font-bold tabular" aria-label={t("passport.stampsCount", { n: stamps.length, total: COUNTRIES.length })}>{stamps.length}/{COUNTRIES.length}</span>
       </div>
-      <div className="passport-page p-4">
+
+      <div className="flex flex-col gap-2 bg-[#5b1a28] px-2 pb-2 sm:px-3 sm:pb-3">
+        {/* data page */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#f3efe2]" data-passport-data="">
+          <Guilloche id={gid} color="#8fa6c6" />
+          <div className="relative px-4 pt-3 pb-2 sm:px-5">
+            <div className="flex items-baseline justify-between gap-2 border-b border-[#283152]/15 pb-1.5">
+              <p className="text-[10px] font-black tracking-[0.2em] text-[#283152]">AIRMIND TRAVEL PASSPORT</p>
+              <p className="text-[9px] font-bold tracking-widest text-[#8a2a3a]">{t("passport.notDocument")}</p>
+            </div>
+            <div className="mt-2.5 flex gap-3 sm:gap-4">
+              <div className="flex shrink-0 flex-col items-center gap-1">
+                <div className="h-[6.5rem] w-[5.2rem] overflow-hidden rounded-md border border-[#283152]/25 sm:h-[7.5rem] sm:w-[6rem]"><PixelPortrait seed={seed} /></div>
+                <p className="max-w-[6rem] truncate text-[10px] italic text-[#283152]/80" aria-hidden="true">{holder}</p>
+              </div>
+              <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
+                <Field ko={t("passport.type")} en="Type" value={crew ? "PC" : "P"} mono />
+                <Field ko={t("passport.issuer")} en="Issuer" value="AMD" mono />
+                <Field ko={t("passport.number")} en="Passport No." value={number} mono />
+                <div className="col-span-2 sm:col-span-3"><Field ko={t("passport.holder")} en="Holder" value={holder} /></div>
+                <Field ko={t("passport.home")} en="Home port" value={departure ? `${name(departure.name)} (${departure.code})` : "—"} />
+                <Field ko={t("passport.issued")} en="Date of issue" value={dot(issued)} mono />
+                <Field ko={t("passport.expires")} en="Date of expiry" value={dot(expires)} mono />
+                <Field ko={t("passport.countries")} en="Countries" value={`${fmt(stamps.length)} / ${fmt(COUNTRIES.length)}`} />
+                <Field ko={t("passport.focus")} en="Focus hours" value={`${fmt(hours)} h`} />
+                <Field ko={t("passport.status")} en="Status" value={crew ? "CABIN CREW" : "TRAVELLER"} mono />
+              </div>
+              <div className="hidden w-12 shrink-0 self-center sm:block" aria-hidden="true"><div className="h-16 w-12"><PixelPortrait seed={seed} ghost /></div></div>
+            </div>
+          </div>
+          <div className="relative border-t border-[#283152]/10 bg-white/55 px-3 py-2 sm:px-5" aria-label={t("passport.mrz")}>
+            {/* each line is stretched to the page width, so all 44 characters always show, as on a real page */}
+            <div className="flex flex-col gap-0.5" data-mrz="" data-lines={`${l1}\n${l2}`}>
+              {[l1, l2].map((line, i) => (
+                <svg key={i} viewBox="0 0 440 16" className="block w-full" role="presentation" aria-hidden="true">
+                  <text x="0" y="13" textLength="440" lengthAdjust="spacingAndGlyphs" fontFamily="'OCR B', 'OCR-B', ui-monospace, Menlo, monospace" fontSize="14.5" fill="#1d2236">{line}</text>
+                </svg>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* visa pages */}
         {stamps.length === 0 ? (
-          <p className="py-6 text-center text-sm text-ink-soft">{t("passport.empty")}</p>
+          <div className="passport-visa rounded-2xl px-4 py-8 text-center text-sm text-ink-soft">{t("passport.empty")}</div>
         ) : (
-          <ul className="grid grid-cols-3 place-items-center gap-1 sm:grid-cols-4 lg:grid-cols-6">
-            {stamps.map((s, i) => <li key={s.code} className="stamp-in" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}><Stamp info={s} size={104} /></li>)}
-          </ul>
+          <ol className={`grid gap-2 ${pages.length > 1 ? "lg:grid-cols-2" : ""}`}>
+            {pages.map((page, pi) => (
+              <li key={pi} className="passport-visa relative rounded-2xl px-3 pt-3 pb-6" aria-label={t("passport.page", { n: pi + 1 })}>
+                <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-3xl font-black tracking-[0.4em] text-[#283152]/[0.05]" aria-hidden="true">VISAS · 사증</p>
+                <ul className="relative grid grid-cols-3 place-items-center gap-y-1">
+                  {page.map((st, i) => {
+                    const k = hash(st.code);
+                    return (
+                      <li key={st.code} className="stamp-in" style={{ animationDelay: `${Math.min(pi * PER_PAGE + i, 8) * 60}ms`, transform: `translate(${(k % 13) - 6}px, ${((k >> 4) % 11) - 5}px)` }}>
+                        <Stamp info={st} size={96} />
+                      </li>
+                    );
+                  })}
+                </ul>
+                <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 font-mono text-[10px] text-ink-soft">— {pi + 1 + 2} —</span>
+              </li>
+            ))}
+          </ol>
         )}
-        <p className="mt-3 text-center text-xs text-ink-soft">{t("passport.left", { n: COUNTRIES.length - stamps.length })}</p>
+        <p className="pb-1 text-center text-xs text-[#e3c27a]/85">{t("passport.left", { n: COUNTRIES.length - stamps.length })}</p>
       </div>
     </section>
   );

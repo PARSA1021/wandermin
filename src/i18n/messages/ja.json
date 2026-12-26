@@ -16,7 +16,7 @@
       "afternoon": "こんにちは",
       "evening": "こんばんは"
     },
-    "currentLocation": "現在地：{place}付近",
+    "currentLocation": "いま{place}にいます",
     "nextDestination": "次の目的地：{city}",
     "todayFocus": "今日の集中：{minutes}分",
     "inFlight": "{city}へ飛行中 · {percent}%",
@@ -87,13 +87,14 @@
     "theme": "テーマ",
     "windowView": "集中中に窓の外の景色を見る",
     "autoBreak": "着陸後に5分休憩を自動開始",
-    "seatPref": "搭乗券の座席スタイル",
+    "seatPref": "クルーモード",
     "seat": {
-      "window": "窓側席 (A/F)",
+      "window": "乗客 (窓側席)",
       "crew": "乗務員 (CREW)"
     },
     "on": "オン",
-    "off": "オフ"
+    "off": "オフ",
+    "seatPrefHint": "客室乗務員のように飛びます。搭乗券の座席がCREWになり、UTC(Z)時刻・着陸10分前の降下アナウンス・クルーログブックが使えます。"
   },
   "onboarding": {
     "language": "言語"
@@ -161,14 +162,15 @@
     "cappedNote": "{chosen}分を選びましたが、{city}まで残り{actual}分のため着陸と同時に終了します。",
     "exactNote": "この{actual}分のフライトで{km}km進み、{city}に到着します。",
     "partialNote": "この{actual}分のフライトで{km}km進みます（この区間の{pct}%）。",
-    "extendRoute": "{city}まで乗り継いで{chosen}分にする"
+    "extendRoute": "{city}まで乗り継いで{chosen}分にする",
+    "localTime": "{city} 現地 {time}"
   },
   "arrival": {
     "title": "{city}へようこそ！",
     "capital": "首都",
     "landmark": "ランドマーク",
     "reached": "集中{minutes}分で到着",
-    "crewLayover": "Doors to arrival · {city}でのステイをお楽しみください",
+    "crewLayover": "Doors to manual · {city}でのステイをお楽しみください",
     "next": "続ける",
     "newCountry": "新しい国のスタンプ！",
     "chooseNext": "次の目的地を選ぶ",
@@ -195,7 +197,7 @@
     "minutesShort": "{minutes}分",
     "subtitle": "書いたはがきと届いたはがき、パスポートのスタンプ、集中の記録が集まっています。",
     "viewAll": "すべて",
-    "viewPostcards": "はがき {n}",
+    "viewPostcards": "はがき",
     "viewPassport": "パスポート・バッジ",
     "viewLog": "記録・搭乗券",
     "showMorePasses": "過去の搭乗券をあと{n}枚見る",
@@ -266,7 +268,7 @@
     "unsupported": "このブラウザでは利用できません。",
     "iosInstallFirst": "iPhone・iPadでは、ホーム画面にインストールすると通知を使えます。",
     "title": "{city}行き 飛行中",
-    "lands": "{time} 着陸予定",
+    "lands": "{time} 着陸",
     "pausedBody": "一時停止 · 残り{time}",
     "breakTitle": "休憩中",
     "endsAt": "{time} 終了",
@@ -299,7 +301,7 @@
     "resetZoom": "リセット"
   },
   "welcome": {
-    "lead": "25分集中すると、遠い街からはがきが一枚。終えたことを書いて、しまっておくことも送ることもできます。",
+    "lead": "集中すると、遠い街からはがきが一枚。最初のフライトは7分で着きます。終えたことを書いて、しまっておくことも送ることもできます。",
     "sampleAlt": "ポストカードの例：東京",
     "how1Title": "時間を選んで集中",
     "how1": "集中している間、飛行機が実在の街へ飛びます。いつでも一時停止できます。",
@@ -429,7 +431,22 @@
     "title": "パスポート",
     "empty": "最初のフライトで出国スタンプが押されます。",
     "left": "スタンプを待つ国があと{n}か国",
-    "newStamp": "パスポートに新しいスタンプ"
+    "newStamp": "パスポートに新しいスタンプ",
+    "holderDefault": "旅行者",
+    "notDocument": "記念用 · 渡航文書ではありません",
+    "type": "型",
+    "issuer": "発行",
+    "number": "旅券番号",
+    "holder": "所持人",
+    "home": "出発都市",
+    "issued": "発行年月日",
+    "expires": "有効期間満了日",
+    "countries": "訪問国",
+    "focus": "集中時間",
+    "status": "区分",
+    "mrz": "機械読取行 (装飾)",
+    "page": "査証 {n}ページ",
+    "stampsCount": "スタンプ {n}個 / {total}か国"
   },
   "flight": {
     "nonstop": "ノンストップ飛行",
@@ -566,5 +583,17 @@
     "emptyLogBody": "集中を終えると、搭乗券と終えたことがここにたまります。",
     "emptyInboxTitle": "届いたはがきはありません",
     "emptyInboxBody": "まず友だちに送ってみましょう。返事はここに保管できます。"
+  },
+  "crew": {
+    "rest": "クルーレスト",
+    "descent": "Cabin crew, prepare for landing · 着陸10分前です",
+    "descentChip": "TOP OF DESCENT · 着陸準備",
+    "doorsArmed": "DOORS TO AUTOMATIC · CROSS-CHECK",
+    "logTitle": "乗務記録",
+    "monthBlock": "今月のブロックタイム",
+    "monthSectors": "今月のセクター",
+    "totalBlock": "累計ブロックタイム",
+    "longest": "最長セクター",
+    "logEmpty": "最初のセクターを終えると、UTCでここに記録されます。"
   }
 }
