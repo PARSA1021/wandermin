@@ -87,7 +87,7 @@ describe("journey", () => {
 
   it("suggests nearest unvisited neighbours in guided mode", () => {
     const sug = suggestNext("seoul", new Set(["seoul"]), 3);
-    expect(sug.map((x) => x.cityId)).toEqual(["busan", "jeju", "osaka"]);
+    expect(sug.map((x) => x.cityId)).toEqual(["busan", "jeju", "fukuoka"]);
     expect(sug[0]!.km).toBeLessThan(sug[1]!.km);
   });
 });

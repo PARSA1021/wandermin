@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { CITIES, getCity } from "@/data";
+import { MAIL_TEXT_MAX, cleanLine, mailId, mailPath, readMail, type Mail } from "@/features/mail/mail";
+import { optionsForMinutes } from "@/features/travel/next";
+import { backupDue, initialState, readState, reduce, type AppState } from "@/store/state";
+
+const mail: Mail = { cityId: "tokyo", fromId: "seoul", arrivedAt: Date.UTC(2026, 11, 21, 5, 49), focusMinutes: 23, name: "민수", message: "야경이 예뻐 🗼 <b>힘내</b>" };
+const open = (path: string) => { const [p, h] = path.split("#"); return readMail(p!.replace("/card/", ""), `#${h}`); };
+const code = (body: unknown) => Buffer.from(JSON.stringify(body)).toString("base64url");
+
+describe("a postcard sent as a link", () => {
+  it("arrives as it was written, in any language", () => expect(open(mailPath(mail))).toEqual(mail));
+  it("keeps the words out of everything a server sees", () => {
+    const [seenByServer] = mailPath(mail).split("#");
+    expect(seenByServer).toBe("/card/tokyo");
+  });
+  it("stays short enough for chat apps at full length", () => {
+    expect(mailPath({ ...mail, name: "가".repeat(20), message: "가".repeat(80) }).length).toBeLessThan(600);
+  });
+  it("cuts long text without breaking an emoji, and drops control and direction characters", () => {
+    expect([...cleanLine("🗼".repeat(200), MAIL_TEXT_MAX)]).toHaveLength(MAIL_TEXT_MAX);
+    expect(cleanLine("a\u202Eb\n\nc", 20)).toBe("a b c");
+  });
+  it.each([
+    ["empty", ""], ["not base64", "%%%"], ["not json", Buffer.from("hello").toString("base64url")], ["too long", "A".repeat(5000)],
+    ["unknown version", code([9, "seoul", 29_000_000, 1, "", ""])], ["unknown city", code([1, "atlantis", 29_000_000, 1, "", ""])],
+    ["impossible date", code([1, "seoul", 1e300, 1, "", ""])], ["no minutes", code([1, "seoul", 29_000_000, null, "", ""])], ["object", code({ a: 1 })],
+  ])("refuses a damaged link: %s", (_, hash) => expect(readMail("tokyo", hash)).toBeNull());
+});
+
+describe("box of received postcards", () => {
+  it("keeps one copy however often the link is opened, and can remove it", () => {
+    let s = reduce(initialState(), { type: "keep-mail", mail, now: 1 });
+    s = reduce(s, { type: "keep-mail", mail, now: 2 });
+    expect(s.inbox).toHaveLength(1);
+    expect(reduce(s, { type: "drop-mail", id: mailId(mail) }).inbox).toEqual([]);
+  });
+  it("survives a reload and drops entries that aren't postcards", () => {
+    const s = reduce(initialState(), { type: "keep-mail", mail, now: 1 });
+    const { state } = readState(JSON.stringify({ ...s, inbox: [...s.inbox, null, { cityId: "atlantis" }, 3] }));
+    expect(state.inbox).toEqual(s.inbox);
+  });
+  it("opens saves made before postcards could be sent", () => {
+    const old: Partial<AppState> = initialState();
+    delete old.inbox; delete old.replyTo; delete old.backup;
+    const { state, lost } = readState(JSON.stringify(old));
+    expect(lost).toBe(false);
+    expect([state.inbox, state.replyTo, state.backup.sessions, state.settings.penName]).toEqual([[], null, 0, ""]);
+  });
+});
+
+describe("log line and backup reminder", () => {
+  const ledger = Array.from({ length: 15 }, (_, i) => ({ id: `s${i}`, completedAt: i + 1, focusedMs: 60_000, kmPerMinute: 50 }));
+  const now = Date.UTC(2026, 11, 21);
+  it("keeps what the user finished with its session", () => {
+    const s = reduce({ ...initialState(), ledger }, { type: "log", sessionId: "s3", text: "버그 고침" });
+    expect(s.ledger.map((x) => x.log).filter(Boolean)).toEqual(["버그 고침"]);
+  });
+  it("reminds after enough flights, not again until more are flown or the snooze ends", () => {
+    const s: AppState = { ...initialState(), ledger };
+    expect(backupDue({ ...s, ledger: ledger.slice(1) }, now)).toBe(false);
+    expect(backupDue(s, now)).toBe(true);
+    expect(backupDue(reduce(s, { type: "backup-saved", now }), now)).toBe(false);
+    const later = reduce(s, { type: "backup-snooze", now });
+    expect(backupDue(later, now + 13 * 86_400_000)).toBe(false);
+    expect(backupDue(later, now + 14 * 86_400_000)).toBe(true);
+  });
+});
+
+describe("cities for the time you have", () => {
+  it("fits the chosen minutes from any city when the network has such a flight", () => {
+    const list = optionsForMinutes("seoul", new Set(["seoul"]), new Set(["KR"]), 25, 50);
+    expect(list).toHaveLength(4);
+    expect(list[0]!.fits).toBe(true);
+    for (const o of list.filter((x) => x.fits)) { expect(o.minutes).toBeGreaterThanOrEqual(22); expect(o.minutes).toBeLessThanOrEqual(35); }
+  });
+  it("prefers a longer flight over one that would cut the session short", () => {
+    for (const c of CITIES) for (const m of [15, 25, 45, 60, 90]) {
+      const list = optionsForMinutes(c.id, new Set([c.id]), new Set([getCity(c.id).countryCode]), m, 50, 2);
+      expect(list.length, c.id).toBe(2);
+      expect(list[0]!.minutes, `${c.id} ${m}`).toBeGreaterThanOrEqual(m * 0.85);
+    }
+  });
+  it("offers visited cities again only when nothing new is left", () => {
+    const all = new Set(CITIES.map((c) => c.id));
+    expect(optionsForMinutes("seoul", all, new Set(), 25, 50)).toHaveLength(4);
+    const last = CITIES.at(-1)!.id;
+    all.delete(last);
+    expect(optionsForMinutes("seoul", all, new Set(), 25, 50)[0]!.cityId).toBe(last);
+  });
+});

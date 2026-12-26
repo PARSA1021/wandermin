@@ -6,9 +6,14 @@ import { rateOf, type SpeedMode } from "@/config/travel";
 import { CITIES } from "@/data";
 import { MIN_RECORD_MS, complete, pause, resume, startSession, type ActiveSession, type ActivityId, type SessionKind } from "@/features/focus/timer";
 import { addSession, computeJourney, extendRouteTo, rerouteTo, routeRemainingKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
+import { checkMail, cleanLine, mailId, MAIL_NAME_MAX, type Mail, type ReceivedMail } from "@/features/mail/mail";
 import type { Locale } from "@/i18n/config";
 
 export const STATE_VERSION = 1;
+
+/** Longest line a user can leave about a session. */
+export const LOG_MAX = 80;
+const INBOX_MAX = 200;
 
 export type CabinMode = "jet" | "night" | "rain";
 
@@ -42,6 +47,8 @@ export interface Settings {
   autoBreak: boolean;
   /** Boarding pass seat style: "window" (A/F window seat) or "crew" (CREW jumpseat). */
   seatPref: "window" | "crew";
+  /** How the user signs the postcards they send. */
+  penName: string;
 }
 
 export interface CancelledSession { id: string; cancelledAt: number; focusedMs: number }
@@ -69,11 +76,17 @@ export interface AppState {
   draftNote: string;
   /** Session whose to-do the user hasn't answered yet ("did you get it done?"). */
   noteReview: string | null;
+  /** Postcards other people sent, newest first. */
+  inbox: ReceivedMail[];
+  /** Someone the user is flying a reply to: offered as the recipient at the next arrival. */
+  replyTo: { name: string } | null;
+  /** The last backup file saved, and when its reminder was last put off. */
+  backup: { savedAt: number; sessions: number; snoozedAt: number };
 }
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false, seatPref: "window" },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false, seatPref: "window", penName: "" },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -83,7 +96,18 @@ export const initialState = (): AppState => ({
   undo: null,
   draftNote: "",
   noteReview: null,
+  inbox: [],
+  replyTo: null,
+  backup: { savedAt: 0, sessions: 0, snoozedAt: 0 },
 });
+
+const BACKUP_EVERY = 15;
+const BACKUP_SNOOZE_MS = 14 * 86_400_000;
+
+/** Records live on this device only, so remind the user once there is a real amount to lose. */
+export function backupDue(s: AppState, now: number): boolean {
+  return !s.active && s.ledger.length - Math.min(s.backup.sessions, s.ledger.length) >= BACKUP_EVERY && now - s.backup.snoozedAt >= BACKUP_SNOOZE_MS;
+}
 
 /** How long "Undo" stays available after cancelling a session. */
 export const UNDO_MS = 8_000;
@@ -94,6 +118,12 @@ export type Action =
   | { type: "extend-destination"; cityId: string; now?: number }
   | { type: "start"; id: string; minutes: number; activity: ActivityId; kind?: SessionKind; customActivity?: string; note?: string; now: number }
   | { type: "note-result"; sessionId: string; done: boolean }
+  | { type: "log"; sessionId: string; text: string }
+  | { type: "keep-mail"; mail: Mail; now: number }
+  | { type: "drop-mail"; id: string }
+  | { type: "reply-to"; name: string | null }
+  | { type: "backup-saved"; now: number }
+  | { type: "backup-snooze"; now: number }
   | { type: "pause"; now: number }
   | { type: "resume"; now: number }
   | { type: "finish"; now: number }
@@ -244,6 +274,23 @@ export function reduce(state: AppState, action: Action): AppState {
         draftNote: !action.done && s?.note ? s.note : state.draftNote,
       };
     }
+    case "log":
+      return { ...state, ledger: state.ledger.map((x) => (x.id === action.sessionId ? { ...x, log: [...action.text].slice(0, LOG_MAX).join("") } : x)) };
+    case "keep-mail": {
+      const id = mailId(action.mail);
+      if (state.inbox.some((m) => m.id === id)) return state;
+      // sorted, so a removal that is undone puts the card back where it was
+      const inbox = [{ ...action.mail, id, receivedAt: action.now }, ...state.inbox].sort((a, b) => b.receivedAt - a.receivedAt).slice(0, INBOX_MAX);
+      return { ...state, inbox };
+    }
+    case "drop-mail":
+      return { ...state, inbox: state.inbox.filter((m) => m.id !== action.id) };
+    case "reply-to":
+      return { ...state, replyTo: action.name === null ? null : { name: cleanLine(action.name, MAIL_NAME_MAX) } };
+    case "backup-saved":
+      return { ...state, backup: { savedAt: action.now, sessions: state.ledger.length, snoozedAt: state.backup.snoozedAt } };
+    case "backup-snooze":
+      return { ...state, backup: { ...state.backup, snoozedAt: action.now } };
     case "reset":
       return { ...initialState(), settings: state.settings };
     case "import":
@@ -254,7 +301,7 @@ export function reduce(state: AppState, action: Action): AppState {
   }
 }
 
-/** Read a backup file the user picked. Returns null unless it is a well-formed WANDERMIN backup. */
+/** Read a backup file the user picked. Returns null unless it is a well-formed POSTMIN (or older WANDERMIN / AIRMIND) backup. */
 export function parseBackup(raw: string): AppState | null {
   try {
     const data = JSON.parse(raw) as Partial<AppState>;
@@ -290,8 +337,17 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
       plan = { ...plan, stops: plan.stops.slice(0, cut), ...(Array.isArray(plan.addedAt) ? { addedAt: plan.addedAt.slice(0, cut) } : {}) };
     }
   }
-  const ledger = s.ledger.filter((e) => e && typeof e.id === "string" && finite(e.completedAt) && finite(e.focusedMs) && finite(e.kmPerMinute));
+  const ledger = s.ledger.filter((e) => e && typeof e.id === "string" && finite(e.completedAt) && finite(e.focusedMs) && finite(e.kmPerMinute))
+    .map((e) => (e.log === undefined || typeof e.log === "string" ? e : { ...e, log: undefined }));
   if (ledger.length !== s.ledger.length) lost = true;
+  const inbox = (Array.isArray(s.inbox) ? s.inbox : []).flatMap((m) => {
+    const mail = checkMail(m);
+    return mail ? [{ ...mail, id: mailId(mail), receivedAt: finite(m.receivedAt) ? m.receivedAt : mail.arrivedAt }] : [];
+  }).slice(0, INBOX_MAX);
+  const replyTo = s.replyTo && typeof s.replyTo.name === "string" ? { name: cleanLine(s.replyTo.name, MAIL_NAME_MAX) } : null;
+  const num = (n: unknown) => (finite(n) && n > 0 ? n : 0);
+  const backup = { savedAt: num(s.backup?.savedAt), sessions: num(s.backup?.sessions), snoozedAt: num(s.backup?.snoozedAt) };
+  const penName = cleanLine(s.settings?.penName, MAIL_NAME_MAX);
   const a = s.active;
   const active = a && finite(a.startedAt) && finite(a.plannedMs) && finite(a.pausedTotalMs) && finite(a.kmPerMinute) ? a : null;
   if (a && !active) lost = true;
@@ -303,7 +359,7 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const customActivity = typeof s.settings?.customActivity === "string" ? s.settings.customActivity.trim().slice(0, 30) : "";
   const autoBreak = Boolean(s.settings?.autoBreak);
   const seatPref = s.settings?.seatPref === "crew" ? "crew" : "window";
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName }, plan, ledger, active, pendingArrivals, inbox, replyTo, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

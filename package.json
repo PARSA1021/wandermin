@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "WANDERMIN — Every Minute Takes You Somewhere.",
+  "description": "AIRMIND — Focus, and a postcard writes itself.",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -13,6 +13,7 @@
     "splash": "tsx scripts/render-splash.ts",
     "samples": "tsx scripts/render-samples.ts",
     "og": "tsx scripts/render-og.ts",
+    "og:cards": "tsx scripts/render-og-cards.ts",
     "bake-land": "tsx scripts/bake-land.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
     "dev": "next dev",

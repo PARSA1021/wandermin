@@ -11,7 +11,10 @@ import { ArtImage } from "./ArtImage";
 import { ceilMinutes } from "@/features/focus/timer";
 import { buzz, startSession } from "./session";
 import { cabin } from "./cabin";
+import { secretTap } from "./PaperPlanes";
+import { SlidingIndicator } from "./SlidingIndicator";
 import { Notice } from "./Notice";
+import { ReplyBanner } from "./ReplyBanner";
 
 /** Best guess at the nearest departure city from the device time zone. */
 export function guessDeparture(timeZone: string): string {
@@ -85,21 +88,20 @@ export function Onboarding() {
     <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-xl flex-col justify-between gap-5 py-2 wideland:max-w-4xl">
       {/* Brand header + instant language pills */}
       <header className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-ink text-paper shadow-sm" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" /></svg>
-          </span>
+        <div className="flex select-none items-center gap-2" onClick={secretTap}>
+          <img src="/icons/icon-192.png" alt="" width={32} height={32} className="pixelated h-8 w-8 rounded-lg" />
           <span className="text-sm font-black tracking-[0.22em] text-ink">AIRMIND</span>
         </div>
-        <div role="group" aria-label={t("onboarding.language")} className="flex overflow-hidden rounded-full border border-line bg-card text-xs font-semibold">
+        <div role="group" aria-label={t("onboarding.language")} className="relative flex overflow-hidden rounded-full border border-line bg-card text-xs font-semibold">
+          <SlidingIndicator className="bg-ink" />
           {SUPPORTED_LOCALES.map((l) => (
             <button key={l} lang={l} aria-pressed={locale === l} onClick={() => dispatch({ type: "settings", patch: { locale: l } })}
-              className={`min-h-9 whitespace-nowrap px-2.5 ${locale === l ? "bg-ink text-paper" : "text-ink-soft"}`}>{LOCALE_LABELS[l]}</button>
+              className={`relative min-h-9 whitespace-nowrap px-2.5 ${locale === l ? "text-paper" : "text-ink-soft"}`}>{LOCALE_LABELS[l]}</button>
           ))}
         </div>
       </header>
 
-      <div className="mb-1 empty:hidden"><Notice /></div>
+      <div className="mb-1 empty:hidden"><Notice /><ReplyBanner /></div>
 
       {/* Hero headline + Boarding ticket preview */}
       <div className="flex flex-col gap-5 wideland:grid wideland:grid-cols-[1.05fr_1fr] wideland:items-center wideland:gap-7">
@@ -109,8 +111,8 @@ export function Onboarding() {
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("welcome.lead")}</p>
           </div>
           {leg && (
-            <ArtImage eager className="rise w-full" alt={`${name(getCity(from).name)} → ${name(getCity(to).name)}`}
-              job={{ kind: "pass", input: { fromId: from, toId: to, boardedAt: Date.now(), minutesFlown: 0, kmPerMinute: rate, sessions: 0, timeZone, seatPref: state.settings.seatPref } }} />
+            <div data-tilt="" data-parallax="0.08"><ArtImage eager className="rise w-full" alt={`${name(getCity(from).name)} → ${name(getCity(to).name)}`}
+              job={{ kind: "pass", input: { fromId: from, toId: to, boardedAt: Date.now(), minutesFlown: 0, kmPerMinute: rate, sessions: 0, timeZone, seatPref: state.settings.seatPref } }} /></div>
           )}
         </div>
 
@@ -176,7 +178,7 @@ export function Onboarding() {
             customActivity: state.settings.activity === "custom" ? state.settings.customActivity || undefined : undefined,
           });
           router.push("/focus");
-        }} className="tap flex min-h-14 w-full items-center justify-center rounded-2xl bg-accent px-5 text-lg font-bold text-paper shadow-lg">
+        }} data-magnetic="" className="tap cta flex min-h-14 w-full items-center justify-center rounded-2xl bg-accent px-5 text-lg font-bold text-paper shadow-lg">
           {t("welcome.boardTime", { time: firstLabelTime })}
         </button>
         <div className="mt-2 flex items-center justify-between gap-2 text-xs text-ink-soft">

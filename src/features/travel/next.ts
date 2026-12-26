@@ -33,6 +33,37 @@ export function nextOptions(from: string, visitedCities: ReadonlySet<string>, st
   return { nearby, countries };
 }
 
+/** How far a flight may run past the chosen time and still be flown in one session. */
+export const FIT_OVER_MIN = 10;
+
+export interface TimedOption extends NextOption { minutes: number; /** Lands within one session of the chosen length. */ fits: boolean }
+
+/**
+ * Cities for the time the user has, instead of a time dictated by the nearest city: first the flights
+ * that take about `minutes`, then longer ones flown over several sessions, and shorter hops only when
+ * nothing else is left. Cities already visited come back only when there are too few new ones.
+ */
+export function optionsForMinutes(from: string, visited: ReadonlySet<string>, stamped: ReadonlySet<string>, minutes: number, rate: number, count = 4): TimedOption[] {
+  if (!from || rate <= 0 || minutes <= 0) return [];
+  const all: TimedOption[] = [];
+  for (const c of CITIES) {
+    if (c.id === from) continue;
+    const r = route(from, c.id);
+    if (!r) continue;
+    const time = Math.ceil(r.km / rate);
+    all.push({ cityId: c.id, km: r.km, via: r.via, newCountry: !stamped.has(c.countryCode), minutes: time, fits: time >= minutes * 0.85 && time <= Math.min(180, minutes + FIT_OVER_MIN) });
+  }
+  // a new country is worth a few minutes' difference; a detour through other cities costs some
+  const off = (o: TimedOption) => Math.abs(o.minutes - minutes) - (o.newCountry ? 3 : 0) + o.via.length * 2;
+  const rank = (list: TimedOption[]) => [
+    ...list.filter((o) => o.fits).sort((a, b) => off(a) - off(b)),
+    ...list.filter((o) => !o.fits && o.minutes > minutes).sort((a, b) => a.minutes - b.minutes),
+    ...list.filter((o) => !o.fits && o.minutes <= minutes).sort((a, b) => b.minutes - a.minutes),
+  ];
+  const fresh = rank(all.filter((o) => !visited.has(o.cityId)));
+  return [...fresh, ...(fresh.length < count ? rank(all.filter((o) => visited.has(o.cityId))) : [])].slice(0, count);
+}
+
 /**
  * Session length that fits the flight: when the whole flight is only a little longer than the usual
  * session (up to 10 minutes more, within the 180-minute limit), take it in one go instead of leaving a
@@ -41,7 +72,7 @@ export function nextOptions(from: string, visitedCities: ReadonlySet<string>, st
 export function fitSessionMinutes(usualMinutes: number, flightMs: number | undefined): number {
   if (flightMs === undefined || !Number.isFinite(flightMs) || flightMs <= 0) return usualMinutes;
   const flight = Math.ceil(flightMs / 60000);
-  return flight > usualMinutes && flight <= usualMinutes + 10 && flight <= 180 ? flight : usualMinutes;
+  return flight > usualMinutes && flight <= usualMinutes + FIT_OVER_MIN && flight <= 180 ? flight : usualMinutes;
 }
 
 /** Find the shortest connected extension destination so total route time reaches `targetMinutes`. */

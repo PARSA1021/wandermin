@@ -18,6 +18,8 @@ Set `WM_CHROME=/path/to/google-chrome` to use Google Chrome (needed for the AAC 
 | `e2e_ux.py` | Sheets and confirmations, cancel + undo, dark mode, back button, no native dialogs |
 | `e2e_pwa.py` | Service worker, offline shell, lock-screen options, install metadata |
 | `e2e_app.py` | Notes/to-dos, backups, collection, passport stamps, lock-screen card, shortest hop |
+| `e2e_mail.py` | The line written after landing, sending a postcard link, opening it as someone else, replying, time-first destinations, backup reminder |
+| `e2e_polish.py` | Sliding highlight, stagger, cursor word, magnetic button, toasts and undo, empty / error / offline states, reduced motion |
 | `reset_bug.py` | Erasing the travel record never leaves the user stuck |
 | `sim.py` | Personas (student, keyboard user, tablet, edge cases, settings) and a random "monkey" |
 | `resp.py` | Every screen at phone, tablet and desktop sizes: overflow, clipped text, tap targets |

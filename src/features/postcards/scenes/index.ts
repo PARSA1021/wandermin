@@ -49,6 +49,20 @@ import { havanaScene } from "./havana";
 import { cuscoScene } from "./cusco";
 import { buenosAiresScene } from "./buenos-aires";
 import { aucklandScene } from "./auckland";
+import { helsinkiScene } from "./helsinki";
+import { budapestScene } from "./budapest";
+import { copenhagenScene } from "./copenhagen";
+import { stockholmScene } from "./stockholm";
+import { edinburghScene } from "./edinburgh";
+import { krakowScene } from "./krakow";
+import { dubrovnikScene } from "./dubrovnik";
+import { santoriniScene } from "./santorini";
+import { fukuokaScene } from "./fukuoka";
+import { sapporoScene } from "./sapporo";
+import { nhaTrangScene } from "./nha-trang";
+import { cebuScene } from "./cebu";
+import { ulaanbaatarScene } from "./ulaanbaatar";
+import { beijingScene } from "./beijing";
 
 /**
  * Illustrated scenes by city id. A city without a scene has no postcard yet — the arrival
@@ -105,6 +119,20 @@ const SCENES: Record<string, PostcardScene> = {
   [cuscoScene.cityId]: cuscoScene,
   [buenosAiresScene.cityId]: buenosAiresScene,
   [aucklandScene.cityId]: aucklandScene,
+  [helsinkiScene.cityId]: helsinkiScene,
+  [budapestScene.cityId]: budapestScene,
+  [copenhagenScene.cityId]: copenhagenScene,
+  [stockholmScene.cityId]: stockholmScene,
+  [edinburghScene.cityId]: edinburghScene,
+  [krakowScene.cityId]: krakowScene,
+  [dubrovnikScene.cityId]: dubrovnikScene,
+  [santoriniScene.cityId]: santoriniScene,
+  [fukuokaScene.cityId]: fukuokaScene,
+  [sapporoScene.cityId]: sapporoScene,
+  [nhaTrangScene.cityId]: nhaTrangScene,
+  [cebuScene.cityId]: cebuScene,
+  [ulaanbaatarScene.cityId]: ulaanbaatarScene,
+  [beijingScene.cityId]: beijingScene,
 };
 
 export const getScene = (cityId: string): PostcardScene | undefined => SCENES[cityId];

@@ -1,15 +1,17 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { formatClock, remainingMs } from "@/features/focus/timer";
-import { computeFlightStats, getPilotRank } from "@/features/travel/rewards";
+import { computeFlightStats, getRank } from "@/features/travel/rewards";
 import type { MessageKey } from "@/i18n";
 import { secondPhase, useNow } from "./hooks";
 import { UndoToast } from "./UndoToast";
 import { buzz } from "./session";
+import { secretTap } from "./PaperPlanes";
+import { SlidingIndicator } from "./SlidingIndicator";
 import { getCity } from "@/data";
 
 const NAV: { href: string; key: MessageKey; icon: ReactNode }[] = [
@@ -18,6 +20,8 @@ const NAV: { href: string; key: MessageKey; icon: ReactNode }[] = [
   { href: "/journal", key: "nav.journal", icon: <><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h11" /></> },
   { href: "/profile", key: "nav.profile", icon: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></> },
 ];
+
+const tabOf = (path: string) => NAV.findIndex((n) => (n.href === "/" ? path === "/" || path.startsWith("/focus") : path.startsWith(n.href)));
 
 const Icon = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -39,14 +43,14 @@ function SessionChip() {
   );
 }
 
-/** Compact pilot progress card in the desktop sidebar so momentum stays visible. */
-function SidebarPilotCard() {
+/** Compact progress card in the desktop sidebar so momentum stays visible. */
+function SidebarProgress() {
   const { state, journey, timeZone } = useApp();
   const { t } = useI18n();
   const now = useNow(60_000, !!state.plan);
   if (!state.plan || !journey) return null;
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
-  const rank = getPilotRank(journey.totalKm);
+  const rank = getRank(journey.arrivals.length);
   return (
     <Link href="/journal" className="hidden rounded-2xl border border-line bg-paper/70 p-3 text-xs transition-colors hover:border-ink lg:block">
       <div className="flex items-center justify-between gap-2">
@@ -87,6 +91,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { state } = useApp();
   const { t } = useI18n();
+  const lastTab = useRef<{ tab: number; dir?: "left" | "right" }>({ tab: tabOf(pathname) });
   const immersive = (pathname === "/focus" && !!state.active) || (!state.plan && !pathname.startsWith("/profile"));
 
   useEffect(() => {
@@ -104,7 +109,20 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener("change", apply);
   }, [state.settings.theme]);
 
+  // a postcard link opens on its own: just the card, no app chrome around it
+  if (pathname.startsWith("/card/")) return (
+    <div className="mx-auto min-h-dvh w-full max-w-3xl pb-[max(2rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))]">
+      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-black tracking-[0.22em]">AIRMIND</Link>
+      <main>{children}</main>
+    </div>
+  );
+
+  const tab = tabOf(pathname);
   const isActive = (href: string) => (href === "/" ? pathname === "/" || pathname.startsWith("/focus") : pathname.startsWith(href));
+
+  // move in the direction of the tab that was pressed
+  const dir = lastTab.current.tab === tab ? lastTab.current.dir : tab > lastTab.current.tab ? "right" : "left";
+  if (lastTab.current.tab !== tab) lastTab.current = { tab, dir };
 
   return (
     <div className="min-h-dvh sm:flex">
@@ -113,15 +131,16 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* tablet rail / desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-line bg-card/60 pl-[env(safe-area-inset-left)] sm:flex sm:w-[calc(5rem+env(safe-area-inset-left))] lg:w-64">
         <div className="px-3 pb-6 pt-6 lg:px-6">
-          <div className="text-center text-sm font-black tracking-[0.18em] text-ink lg:text-left lg:text-lg">
+          <div onClick={secretTap} className="select-none text-center text-sm font-black tracking-[0.18em] text-ink lg:text-left lg:text-lg">
             <span className="lg:hidden">AM</span><span className="hidden lg:inline">AIRMIND</span>
           </div>
           <p className="mt-1 hidden text-xs text-ink-soft lg:block">{t("app.slogan")}</p>
         </div>
-        <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-2 lg:px-3">
+        <nav aria-label="Main" className="relative flex flex-1 flex-col gap-1 px-2 lg:px-3">
+          <SlidingIndicator className="rounded-xl bg-ink" />
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined}
-              className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-medium transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${isActive(n.href) ? "bg-ink text-paper" : "text-ink-soft hover:bg-paper-deep hover:text-ink"}`}>
+              className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-medium transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${isActive(n.href) ? "text-paper" : "text-ink-soft hover:bg-paper-deep hover:text-ink"}`}>
               <Icon>{n.icon}</Icon>
               <span className="leading-tight">{t(n.key)}</span>
               {n.href === "/" && state.active && !pathname.startsWith("/focus") && (
@@ -132,26 +151,27 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="hidden flex-col gap-3 p-4 lg:flex">
           <SessionChip />
-          <SidebarPilotCard />
+          <SidebarProgress />
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 overflow-x-clip">
         {!immersive && pathname !== "/focus" && state.active && (
           <div className="sticky top-0 z-20 flex justify-end px-4 pt-3 lg:hidden"><SessionChip /></div>
         )}
-        <main key={pathname} className={`page-in mx-auto w-full max-w-5xl xl:max-w-6xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 sm:pt-8 sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:px-10 short:pt-3 ${immersive ? "pb-8" : "pb-28 sm:pb-10"}`}>{children}</main>
+        <main key={pathname} data-dir={dir} className={`page-in mx-auto w-full max-w-5xl xl:max-w-6xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 sm:pt-8 sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:px-10 short:pt-3 ${immersive ? "pb-[max(2rem,env(safe-area-inset-bottom))]" : "pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pb-[max(2.5rem,env(safe-area-inset-bottom))]"}`}>{children}</main>
       </div>
 
       {/* phone bottom tabs (clean 4-tab layout) */}
       {!immersive && (
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden">
-          <ul className="grid grid-cols-4">
+          <ul className="relative grid grid-cols-4">
+            <SlidingIndicator className="rounded-full bg-accent/15" />
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} aria-current={isActive(n.href) ? "page" : undefined} onClick={() => { if (!isActive(n.href)) buzz(8); }}
                   className={`tap relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${isActive(n.href) ? "text-accent" : "text-ink-soft"}`}>
-                  <span className={`relative grid h-8 w-14 place-items-center rounded-full transition-colors ${isActive(n.href) ? "bg-accent/15" : ""}`}>
+                  <span data-slide="" className={`relative grid h-8 w-14 place-items-center rounded-full transition-transform duration-300 ${isActive(n.href) ? "scale-105" : ""}`}>
                     <Icon>{n.icon}</Icon>
                     {n.href === "/" && state.active && (
                       <span className="absolute right-2.5 top-1 h-2 w-2 rounded-full bg-ok ring-2 ring-card" aria-hidden="true" />

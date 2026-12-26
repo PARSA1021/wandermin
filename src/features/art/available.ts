@@ -10,5 +10,6 @@ export const ILLUSTRATED = new Set([
   "busan", "jeju", "shanghai", "da-nang", "kuala-lumpur", "agra", "dubai",
   "lisbon", "athens", "reykjavik", "berlin", "marrakech", "nairobi", "zanzibar",
   "honolulu", "havana", "cusco", "rio-de-janeiro", "buenos-aires", "auckland",
+  "helsinki", "budapest", "copenhagen", "stockholm", "edinburgh", "krakow", "dubrovnik", "santorini", "fukuoka", "sapporo", "nha-trang", "cebu", "ulaanbaatar", "beijing",
 ]);
 export const getSceneAvailable = (cityId: string) => ILLUSTRATED.has(cityId);

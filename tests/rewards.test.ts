@@ -1,18 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { computeBadges, computeFlightStats, getPilotRank, localDayKey } from "@/features/travel/rewards";
+import { computeBadges, computeFlightStats, getRank, localDayKey } from "@/features/travel/rewards";
 import { computeJourney, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
 
 const DAY = 86_400_000;
 const BASE = Date.UTC(2026, 10, 10, 12, 0); // 2026-11-10T12:00Z = 21:00 KST
 
-describe("pilot rank", () => {
-  it("starts as cadet and progresses through tiers", () => {
-    expect(getPilotRank(0).current.id).toBe("cadet");
-    expect(getPilotRank(1500).current.id).toBe("officer");
-    expect(getPilotRank(5000).current.id).toBe("captain");
-    expect(getPilotRank(15000).current.id).toBe("senior");
-    expect(getPilotRank(40075).current.id).toBe("globe");
-    expect(getPilotRank(120000)).toMatchObject({ current: { id: "legend" }, next: null, progress: 1, kmToNext: 0 });
+describe("traveller rank", () => {
+  it("grows with postcards", () => {
+    expect([0, 1, 3, 4, 10, 25, 60, 500].map((n) => getRank(n).current.id)).toEqual(["newcomer", "first", "first", "writer", "regular", "postbox", "postmaster", "postmaster"]);
+    expect(getRank(7)).toMatchObject({ next: { id: "regular" }, progress: 0.5, cardsToNext: 3 });
+    expect(getRank(60)).toMatchObject({ next: null, progress: 1, cardsToNext: 0 });
   });
 });
 

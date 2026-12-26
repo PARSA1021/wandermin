@@ -1,6 +1,6 @@
 "use client";
 /**
- * Renders a crisp 1080×1080 shareable Flight Log card (Pilot Rank, km, cities, countries, streak)
+ * Renders a crisp 1080×1080 shareable Flight Log card (rank, km, cities, countries, streak)
  * using the paper-and-ink visual language so travellers can share their progress cleanly.
  */
 import { PLANE_BITS } from "./Takeoff";
@@ -49,7 +49,7 @@ export async function shareFlightSummary(input: FlightSummaryCardInput, shareTex
 
   g.fillStyle = "#f4ecd8";
   g.font = `900 32px ${mono}`;
-  g.fillText("AIRMIND AIR · FLIGHT LOG", 96, 114);
+  g.fillText("AIRMIND · TRAVEL LOG", 96, 114);
   g.fillStyle = "#f2d9a0";
   g.font = `600 26px ${sans}`;
   g.fillText(input.slogan, 96, 164);
@@ -58,7 +58,7 @@ export async function shareFlightSummary(input: FlightSummaryCardInput, shareTex
   g.fillStyle = "#f2d9a0";
   PLANE_BITS.forEach((row, j) => [...row].forEach((b, i) => { if (b === "#") g.fillRect(S - 196 + i * 11, 88 + j * 11, 11, 11); }));
 
-  // Pilot Rank Hero Box
+  // rank Hero Box
   g.fillStyle = "#b83a2b";
   g.fillRect(96, 248, 128, 60);
   g.fillStyle = "#fbf6ea";
@@ -112,7 +112,7 @@ export async function shareFlightSummary(input: FlightSummaryCardInput, shareTex
   g.fillText("wandermin.vercel.app", 96, S - 88);
 
   const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/png"));
-  const file = new File([blob], "airmind-flight-log.png", { type: "image/png" });
+  const file = new File([blob], "airmind-travel-log.png", { type: "image/png" });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try { await nav.share({ files: [file], title: "AIRMIND", text: shareText }); return "shared"; }

@@ -425,6 +425,222 @@
     {
       "from": "rio-de-janeiro",
       "to": "cape-town"
+    },
+    {
+      "from": "helsinki",
+      "to": "stockholm"
+    },
+    {
+      "from": "helsinki",
+      "to": "copenhagen"
+    },
+    {
+      "from": "helsinki",
+      "to": "berlin"
+    },
+    {
+      "from": "helsinki",
+      "to": "seoul"
+    },
+    {
+      "from": "helsinki",
+      "to": "tokyo"
+    },
+    {
+      "from": "stockholm",
+      "to": "copenhagen"
+    },
+    {
+      "from": "stockholm",
+      "to": "berlin"
+    },
+    {
+      "from": "stockholm",
+      "to": "london"
+    },
+    {
+      "from": "copenhagen",
+      "to": "berlin"
+    },
+    {
+      "from": "copenhagen",
+      "to": "amsterdam"
+    },
+    {
+      "from": "copenhagen",
+      "to": "london"
+    },
+    {
+      "from": "copenhagen",
+      "to": "reykjavik"
+    },
+    {
+      "from": "edinburgh",
+      "to": "london"
+    },
+    {
+      "from": "edinburgh",
+      "to": "amsterdam"
+    },
+    {
+      "from": "edinburgh",
+      "to": "copenhagen"
+    },
+    {
+      "from": "edinburgh",
+      "to": "reykjavik"
+    },
+    {
+      "from": "budapest",
+      "to": "vienna"
+    },
+    {
+      "from": "budapest",
+      "to": "krakow"
+    },
+    {
+      "from": "budapest",
+      "to": "dubrovnik"
+    },
+    {
+      "from": "budapest",
+      "to": "istanbul"
+    },
+    {
+      "from": "budapest",
+      "to": "seoul"
+    },
+    {
+      "from": "krakow",
+      "to": "prague"
+    },
+    {
+      "from": "krakow",
+      "to": "berlin"
+    },
+    {
+      "from": "krakow",
+      "to": "vienna"
+    },
+    {
+      "from": "dubrovnik",
+      "to": "rome"
+    },
+    {
+      "from": "dubrovnik",
+      "to": "venice"
+    },
+    {
+      "from": "dubrovnik",
+      "to": "athens"
+    },
+    {
+      "from": "santorini",
+      "to": "athens"
+    },
+    {
+      "from": "santorini",
+      "to": "rome"
+    },
+    {
+      "from": "fukuoka",
+      "to": "busan"
+    },
+    {
+      "from": "fukuoka",
+      "to": "seoul"
+    },
+    {
+      "from": "fukuoka",
+      "to": "osaka"
+    },
+    {
+      "from": "fukuoka",
+      "to": "tokyo"
+    },
+    {
+      "from": "fukuoka",
+      "to": "shanghai"
+    },
+    {
+      "from": "sapporo",
+      "to": "tokyo"
+    },
+    {
+      "from": "sapporo",
+      "to": "osaka"
+    },
+    {
+      "from": "sapporo",
+      "to": "seoul"
+    },
+    {
+      "from": "nha-trang",
+      "to": "da-nang"
+    },
+    {
+      "from": "nha-trang",
+      "to": "hanoi"
+    },
+    {
+      "from": "nha-trang",
+      "to": "bangkok"
+    },
+    {
+      "from": "nha-trang",
+      "to": "seoul"
+    },
+    {
+      "from": "cebu",
+      "to": "seoul"
+    },
+    {
+      "from": "cebu",
+      "to": "taipei"
+    },
+    {
+      "from": "cebu",
+      "to": "hong-kong"
+    },
+    {
+      "from": "cebu",
+      "to": "singapore"
+    },
+    {
+      "from": "ulaanbaatar",
+      "to": "seoul"
+    },
+    {
+      "from": "ulaanbaatar",
+      "to": "beijing"
+    },
+    {
+      "from": "ulaanbaatar",
+      "to": "tokyo"
+    },
+    {
+      "from": "ulaanbaatar",
+      "to": "istanbul"
+    },
+    {
+      "from": "beijing",
+      "to": "seoul"
+    },
+    {
+      "from": "beijing",
+      "to": "tokyo"
+    },
+    {
+      "from": "beijing",
+      "to": "shanghai"
+    },
+    {
+      "from": "beijing",
+      "to": "hong-kong"
+    },
+    {
+      "from": "fukuoka",
+      "to": "sapporo"
     }
   ]
 }

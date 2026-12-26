@@ -25,9 +25,9 @@ describe("i18n runtime", () => {
   it("shows the agreed name and slogans", () => {
     const i = createI18n({ initial: "ko" });
     expect(i.t("app.name")).toBe("AIRMIND");
-    expect(i.t("app.slogan")).toBe("매 순간, 새로운 세상으로.");
+    expect(i.t("app.slogan")).toBe("집중하면 써지는 엽서.");
     i.setLocale("en");
-    expect(i.t("app.slogan")).toBe("Every Minute Takes You Somewhere.");
+    expect(i.t("app.slogan")).toBe("Focus, and a postcard writes itself.");
   });
 
   it("switches language in place: notifies subscribers, updates <html lang>, persists", () => {

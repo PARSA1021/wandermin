@@ -49,7 +49,7 @@ export async function drawLockArt(o: LockArtInput): Promise<string | null> {
     g.textAlign = "center";
     g.font = `800 92px ${sans}`; g.fillText(o.bigLine, S / 2, 868);
     g.fillStyle = "#5f5b66"; g.font = `600 40px ${sans}`; g.fillText(o.smallLine, S / 2, 936);
-    g.font = `800 26px ${mono}`; g.fillText("W A N D E R M I N", S / 2, 994);
+    g.font = `800 26px ${mono}`; g.fillText("P O S T M I N", S / 2, 994);
     return c.toDataURL("image/png");
   } catch {
     return null;

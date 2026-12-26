@@ -1,19 +1,24 @@
 "use client";
-import { getCity } from "@/data";
+import Link from "next/link";
+import { CITIES, getCity } from "@/data";
 import { legPasses } from "@/features/tickets/passes";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { Onboarding } from "@/components/Onboarding";
 import { useState } from "react";
 import { PostcardViewer } from "@/components/PostcardViewer";
+import { Inbox } from "@/components/Inbox";
 import { CollectionBoard } from "@/components/CollectionBoard";
 import { HowItWorksSheet } from "@/components/HowItWorks";
+import { StateCard } from "@/components/PixelArt";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
+import { Postmarks } from "@/components/Postmarks";
 import { Passport } from "@/components/Passport";
 import { ArtImage } from "@/components/ArtImage";
 import { shareFlightSummary } from "@/components/FlightCardShare";
 import { buzz } from "@/components/session";
 import { useNow } from "@/components/hooks";
-import { computeBadges, computeFlightStats, getPilotRank } from "@/features/travel/rewards";
+import { computeBadges, computeFlightStats, getRank } from "@/features/travel/rewards";
 import type { Arrival } from "@/features/travel/journey";
 import type { MessageKey } from "@/i18n";
 
@@ -39,7 +44,7 @@ export default function JournalPage() {
   const visiblePasses = showAllPasses ? passes : passes.slice(0, 4);
 
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
-  const rank = getPilotRank(journey.totalKm);
+  const rank = getRank(journey.arrivals.length);
   const badges = computeBadges(stats, journey);
   const earnedCount = badges.filter((b) => b.earned).length;
 
@@ -70,7 +75,7 @@ export default function JournalPage() {
         badgesLabel: t("rewards.badgesTitle"),
         badgesValue: `${earnedCount}/${badges.length}`,
         slogan: t("app.slogan"),
-      }, t("rewards.shareSummaryText", { rank: t(`rewards.rank.${rank.current.id}` as MessageKey), km: fmt(Math.round(journey.totalKm)), cities: firstByCity.size }));
+      }, t("rewards.shareSummaryText", { rank: t(`rewards.rank.${rank.current.id}` as MessageKey), n: journey.arrivals.length, cities: firstByCity.size }));
     } finally {
       setSharingSummary(false);
     }
@@ -87,7 +92,8 @@ export default function JournalPage() {
           <h1 className="text-2xl font-bold sm:text-3xl">{t("nav.journal")}</h1>
           <p className="mt-1 text-sm text-ink-soft">{t("journal.subtitle")}</p>
         </div>
-        <div role="tablist" aria-label={t("nav.journal")} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div role="tablist" aria-label={t("nav.journal")} className="no-scrollbar relative -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <SlidingIndicator className="rounded-full bg-ink" />
           {([
             ["all", "journal.viewAll"],
             ["postcards", "journal.viewPostcards"],
@@ -95,13 +101,14 @@ export default function JournalPage() {
             ["log", "journal.viewLog"],
           ] as const).map(([id, key]) => (
             <button key={id} role="tab" aria-selected={view === id} onClick={() => { buzz(6); setView(id); }}
-              className={`tap min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold ${view === id ? "border-ink bg-ink text-paper" : "border-line bg-card text-ink-soft"}`}>
-              {t(key)}
+              className={`tap min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 relative text-xs font-semibold ${view === id ? "border-transparent text-paper" : "border-line text-ink-soft"}`}>
+              {t(key, { n: CITIES.length })}
             </button>
           ))}
         </div>
       </header>
 
+      {showPostcards && <Inbox showEmpty={view === "postcards"} />}
       {showPostcards && <CollectionBoard onOpen={setViewing} />}
 
       {showPassport && (
@@ -111,11 +118,11 @@ export default function JournalPage() {
           <section id="pilot-log" aria-labelledby="pilot-log-title" className="pilot-card overflow-hidden rounded-3xl border border-line p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-black tracking-[0.22em] text-[#f2d9a0]">AIRMIND PILOT LOG</p>
+                <p className="text-xs font-black tracking-[0.22em] text-[#f2d9a0]">AIRMIND TRAVEL LOG</p>
                 <h2 id="pilot-log-title" className="mt-1.5 text-xl font-bold sm:text-2xl">{t(`rewards.rank.${rank.current.id}` as MessageKey)}</h2>
                 {rank.next ? (
                   <p className="mt-1 text-xs text-[#f4ecd8]/80 tabular">
-                    {t("rewards.nextRank", { rank: t(`rewards.rank.${rank.next.id}` as MessageKey), km: fmt(rank.kmToNext) })}
+                    {t("rewards.nextRank", { rank: t(`rewards.rank.${rank.next.id}` as MessageKey), n: rank.cardsToNext })}
                   </p>
                 ) : (
                   <p className="mt-1 text-xs text-[#f2d9a0]">{t("rewards.maxRank")}</p>
@@ -153,7 +160,7 @@ export default function JournalPage() {
               </div>
               <div>
                 <span className="block text-[#f4ecd8]/70">{t("rewards.nightFlights")}</span>
-                <b className="mt-0.5 block text-base tabular">{fmt(stats.nightFlights)} · {rank.earthLaps.toFixed(2)}×</b>
+                <b className="mt-0.5 block text-base tabular">{fmt(stats.nightFlights)}</b>
               </div>
             </div>
           </section>
@@ -164,7 +171,7 @@ export default function JournalPage() {
             </div>
             <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {badges.map((b) => (
-                <li key={b.id} className={`flex items-center gap-3 rounded-2xl border p-3.5 ${b.earned ? "badge-earned" : "border-line bg-paper/50 opacity-80"}`}>
+                <li key={b.id} className={`flex items-center gap-3 rounded-2xl border p-3.5 ${b.earned ? "badge-earned" : "border-line bg-paper/50"}`}>
                   <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-mono text-xs font-black ${b.earned ? "bg-accent text-paper" : "bg-paper-deep text-ink-soft"}`}>
                     {b.earned ? "★" : b.code}
                   </span>
@@ -196,15 +203,7 @@ export default function JournalPage() {
                 <h2 className="text-lg font-bold">{t("rewards.rhythmTitle")}</h2>
                 <span className="text-xs text-ink-soft tabular">{t("rewards.dailyGoalShort", { min: stats.dailyGoalMinutes })}</span>
               </div>
-              <div className="mt-4 grid grid-cols-7 gap-2" role="img" aria-label={t("rewards.rhythmTitle")}>
-                {stats.last28Days.map((cell) => {
-                  const cls = cell.level === 0 ? "bg-paper-deep" : cell.level === 1 ? "bg-accent/25" : cell.level === 2 ? "bg-accent/55" : cell.level === 3 ? "bg-accent/80" : "bg-ok";
-                  return (
-                    <div key={cell.dayKey} title={`${cell.dayKey}: ${Math.round(cell.minutes)} min`}
-                      className={`aspect-square rounded-lg ${cls} transition-colors`} />
-                  );
-                })}
-              </div>
+              <Postmarks days={stats.last28Days} label={t("rewards.rhythmTitle")} className="mx-auto mt-4 max-w-sm" />
               <p className="mt-3 text-xs text-ink-soft">{t("rewards.rhythmHint")}</p>
             </section>
 
@@ -243,7 +242,7 @@ export default function JournalPage() {
 
           <section>
             <h2 className="mb-3 text-lg font-bold">{t("journal.passes")} <span className="font-normal text-ink-soft tabular">{passes.length || ""}</span></h2>
-            {passes.length === 0 ? <p className="rounded-2xl border border-dashed border-line p-5 text-ink-soft">{t("journal.empty")}</p> : (
+            {passes.length === 0 ? <StateCard art="mailbox" title={t("ui.emptyLogTitle")} body={t("ui.emptyLogBody")}><Link href="/focus" className="tap cta flex min-h-12 items-center rounded-xl bg-accent px-6 font-bold text-paper">{t("home.startCta")}</Link></StateCard> : (
               <>
                 <ul className="grid gap-4 lg:grid-cols-2">
                   {visiblePasses.map((p) => <li key={p.legIndex} className="offscreen-lazy"><ArtImage job={{ kind: "pass", input: p }} alt={`${name(getCity(p.fromId).name)} → ${name(getCity(p.toId).name)}`} /></li>)}
@@ -262,7 +261,7 @@ export default function JournalPage() {
             <h2 className="mb-3 text-lg font-bold">{t("journal.sessions")} <span className="font-normal text-ink-soft tabular">{state.ledger.length || ""}</span></h2>
             <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
               {[...state.ledger].reverse().slice(0, showAllSessions ? state.ledger.length : 12).map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-2 px-4 py-3 text-sm">
+                <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3 text-sm">
                   <span className="shrink-0">{date(s.completedAt, undefined, { dateStyle: "medium", timeStyle: "short" })}</span>
                   <span className="min-w-0 flex-1 truncate px-2 text-ink-soft">
                     {s.activity ? (["studying", "working", "reading", "programming", "writing", "personal", "custom"].includes(s.activity) ? t(`timer.activity.${s.activity}` as MessageKey) : s.activity) : ""}
@@ -275,6 +274,7 @@ export default function JournalPage() {
                     )}
                   </span>
                   <span className="shrink-0 font-semibold tabular">{t("journal.minutesShort", { minutes: Math.round(s.focusedMs / 60000) })}</span>
+                  {s.log?.trim() && <p className="w-full break-words font-semibold">{s.log.trim()}</p>}
                 </li>
               ))}
               {state.ledger.length === 0 && <li className="px-4 py-3 text-sm text-ink-soft">{t("journal.empty")}</li>}
@@ -289,7 +289,7 @@ export default function JournalPage() {
         </>
       )}
 
-      <PostcardViewer arrival={viewing} timeZone={timeZone} onClose={() => setViewing(null)} />
+      <PostcardViewer arrival={viewing} onClose={() => setViewing(null)} />
       <HowItWorksSheet open={showManual} onClose={() => setShowManual(false)} initialTab="manual" />
     </div>
   );

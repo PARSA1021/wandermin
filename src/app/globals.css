@@ -190,5 +190,60 @@ html[data-calm-fx], html[data-calm-fx] body { transition: background-color .35s 
 html[data-calm], html[data-calm] body { background-color: #0b0e1a; transition: background-color 2.4s ease; }
 html[data-calm] aside { opacity: 0; pointer-events: none; transition: opacity 1.8s ease; }
 .is-calm { --color-paper-deep: #1f2537; }
-.is-calm [role="timer"], .is-calm .calm-hint { color: #e8e1d2; transition: color 2.4s ease; }
+.is-calm [role="timer"], .is-calm .calm-hint, .is-calm .calm-note { color: #e8e1d2; transition: color 2.4s ease; }
 .is-calm .window-view { box-shadow: 0 0 0 6px #1b2133, 0 0 0 7px #2a3146; }
+
+/* ---------- interaction polish ---------- */
+/* sliding highlight behind the chosen tab or chip */
+.slide-indicator { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; transition: transform .34s cubic-bezier(.3,1.25,.4,1), width .34s cubic-bezier(.3,1.1,.4,1), height .34s ease, opacity .2s ease; }
+
+/* press: sinks quickly, springs back slowly; nothing disabled ever pretends to react */
+.tap, button { transition: transform .28s cubic-bezier(.3,1.7,.5,1), translate .3s cubic-bezier(.2,.8,.2,1), opacity .16s ease, background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .2s ease, filter .16s ease; }
+.tap:active:not(:disabled), button:active:not(:disabled) { transform: scale(.965); filter: brightness(.96); transition-duration: .07s; }
+button:disabled { cursor: not-allowed; filter: saturate(.35); box-shadow: none !important; }
+
+/* the one main action on a screen: a warm glow, brightest where the mouse is */
+.cta { position: relative; isolation: isolate; overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 8px 22px -8px color-mix(in srgb, var(--color-accent) 70%, transparent); }
+html[data-theme="dark"] .cta { box-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 28px -6px color-mix(in srgb, var(--color-accent) 60%, transparent); }
+.cta::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .25s ease; background: radial-gradient(9rem circle at var(--gx, 50%) var(--gy, 0), rgb(255 196 130 / .24), transparent 70%); }
+@media (hover: hover) { .cta:hover:not(:disabled) { box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 12px 30px -8px color-mix(in srgb, var(--color-accent) 90%, transparent); } .cta:hover:not(:disabled)::before { opacity: 1; } }
+[data-tilt] { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+
+/* the word beside the mouse */
+.cursor-word { position: fixed; left: 0; top: 0; z-index: 75; pointer-events: none; white-space: nowrap; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); padding: .3rem .7rem; font-size: .75rem; font-weight: 700; opacity: 0; transition: opacity .15s ease; }
+.cursor-word[data-show="1"] { opacity: 1; }
+
+/* pause bars ⇄ play triangle */
+.play-morph { display: inline-flex; }
+.play-morph i { flex: 1; background: currentColor; transition: clip-path .28s cubic-bezier(.4,0,.2,1); clip-path: polygon(16% 6%, 72% 6%, 72% 94%, 16% 94%); }
+.play-morph i + i { clip-path: polygon(28% 6%, 84% 6%, 84% 94%, 28% 94%); }
+.play-morph[data-paused] i { clip-path: polygon(24% 0, 101% 25%, 101% 75%, 24% 100%); }
+.play-morph[data-paused] i + i { clip-path: polygon(0 25%, 90% 50%, 90% 50%, 0 75%); }
+.swap-icon { display: inline-grid; }
+.swap-icon > span { grid-area: 1 / 1; display: grid; place-items: center; transition: transform .3s cubic-bezier(.3,1.5,.5,1), opacity .18s ease; }
+.swap-icon > span + span, .swap-icon[data-done] > span:first-child { opacity: 0; transform: rotate(-70deg) scale(.4); }
+.swap-icon[data-done] > span + span { opacity: 1; transform: none; }
+
+/* an icon button that opens to show its name on hover or keyboard focus */
+.label-reveal { display: inline-grid; grid-template-columns: 0fr; opacity: 0; transition: grid-template-columns .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .28s ease; }
+.label-reveal > span { overflow: hidden; white-space: nowrap; }
+:is(a, button):is(:hover, :focus-visible) > .label-reveal { grid-template-columns: 1fr; opacity: 1; margin-left: .375rem; }
+@media (hover: none) { button:hover:not(:focus-visible) > .label-reveal { grid-template-columns: 0fr; opacity: 0; margin-left: 0; } }
+
+/* pages come from the side their tab is on */
+@keyframes page-from-right { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@keyframes page-from-left { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+.page-in[data-dir="right"] { animation-name: page-from-right; }
+.page-in[data-dir="left"] { animation-name: page-from-left; }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(-14px) scale(.96); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in .32s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes float-soft { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
+.float-soft { animation: float-soft 3.6s ease-in-out 3; }
+.paper-plane { position: absolute; left: -12%; animation: paper-plane 2.5s cubic-bezier(.35,.1,.5,1) both; }
+@keyframes paper-plane { 0% { transform: translate(0, 0) rotate(6deg); } 45% { transform: translate(55vw, 5vh) rotate(14deg); } 100% { transform: translate(130vw, -46vh) rotate(-14deg); } }
+
+@media (prefers-reduced-motion: reduce) { .slide-indicator, .tap, button, .play-morph i, .swap-icon > span, .label-reveal, [data-tilt], .cta::before { transition-duration: .01s !important; } .toast-in, .float-soft { animation: none; } .tap:active:not(:disabled), button:active:not(:disabled) { transform: none; } }
+html[data-motion="reduce"] :is(.slide-indicator, .tap, button, .play-morph i, .swap-icon > span, .label-reveal, [data-tilt]) { transition-duration: .01s !important; }
+html[data-motion="reduce"] :is(.toast-in, .float-soft) { animation: none; }
+html[data-motion="reduce"] :is(.tap, button):active:not(:disabled) { transform: none; }

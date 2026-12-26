@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CITIES, getCity, getCountry, type Region } from "@/data";
 import { rateOf } from "@/config/travel";
@@ -10,6 +11,9 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
 import { ArtImage } from "./ArtImage";
+import { StateCard } from "./PixelArt";
+import { SlidingIndicator } from "./SlidingIndicator";
+import { Stagger } from "./Stagger";
 import { BottomSheet } from "./BottomSheet";
 import { postcardJob } from "./PostcardViewer";
 import { afterLayersClosed } from "./backStack";
@@ -73,19 +77,21 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
       <div className="mb-4 h-2 overflow-hidden rounded-full bg-paper-deep" role="progressbar" aria-valuemin={0} aria-valuemax={CITIES.length} aria-valuenow={collected.size} aria-label={t("collection.title")}>
         <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${Math.max(1.5, (collected.size / CITIES.length) * 100)}%` }} />
       </div>
-      <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={t("collection.title")}>
+      <div className="no-scrollbar relative -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={t("collection.title")}>
+        <SlidingIndicator className="rounded-full bg-ink" />
         {(["all", ...REGIONS] as const).map((r) => (
           <button key={r} role="tab" aria-selected={region === r} onClick={() => { buzz(6); setRegion(r); }}
-            className={`tap min-h-10 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-semibold ${region === r ? "border-ink bg-ink text-paper" : "border-line bg-card text-ink-soft"}`}>
+            className={`tap relative min-h-10 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-semibold ${region === r ? "border-transparent text-paper" : "border-line text-ink-soft"}`}>
             {t(r === "all" ? "collection.all" : (`region.${r}` as MessageKey))} <span className="tabular">{count(r)}</span>
           </button>
         ))}
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {collected.size === 0 && <div className="mb-4"><StateCard art="mailbox" title={t("ui.emptyCardsTitle")} body={t("ui.emptyCardsBody")}><Link href="/focus" className="tap cta flex min-h-12 items-center rounded-xl bg-accent px-6 font-bold text-paper">{t("home.startCta")}</Link></StateCard></div>}
+      <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {got.map((a) => (
           <li key={a.cityId} className="offscreen-lazy">
-            <button onClick={() => onOpen(a)} className="tap block w-full text-left" aria-haspopup="dialog" data-collected="">
+            <button onClick={() => onOpen(a)} className="tap block w-full text-left" aria-haspopup="dialog" data-collected="" data-cursor={t("ui.cursorOpen")}>
               <ArtImage className="rounded-md shadow transition-transform hover:-translate-y-0.5" job={postcardJob(a, timeZone)} alt={name(getCity(a.cityId).name)} />
             </button>
           </li>
@@ -96,7 +102,7 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
           const isHome = c.id === state.plan?.departureId;
           return (
             <li key={c.id} className="offscreen-lazy">
-              <button onClick={() => { buzz(6); setLocked(c.id); }} aria-haspopup="dialog"
+              <button onClick={() => { buzz(6); setLocked(c.id); }} aria-haspopup="dialog" data-cursor={t("ui.cursorRoute")}
                 className="tap ghost-card relative block w-full overflow-hidden rounded-md text-left"
                 aria-label={`${name(c.name)} · ${t("collection.locked")}`}>
                 <ArtImage job={ghostJob(c.id)} alt="" />
@@ -114,7 +120,7 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
             </li>
           );
         })}
-      </ul>
+      </Stagger>
       {rest.length > GHOSTS && (
         <button onClick={() => { buzz(6); setShowAll((v) => !v); }} aria-expanded={showAll}
           className="tap mt-3 min-h-12 w-full rounded-xl border border-line bg-card font-semibold text-ink-soft">

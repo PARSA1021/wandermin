@@ -347,3 +347,50 @@ export function windows(c: PixelCanvas, seed: number, x: number, y: number, w: n
   const r = rng(seed);
   for (let yy = y; yy < y + h; yy += stepY) for (let xx = x; xx < x + w; xx += stepX) c.set(xx, yy, r() < on ? lit : dark);
 }
+
+/* ------------------------------------------------------------------ */
+/* Domes, spires, boats and snow used by the Dec 2026 scenes           */
+/* ------------------------------------------------------------------ */
+
+/** Half-ellipse dome standing on `base`: lit on the left, dithered shade on the right. */
+export function dome(c: PixelCanvas, cx: number, base: number, rx: number, ry: number, body: Color, light: Color, dark: Color) {
+  for (let y = base - ry; y <= base; y++) {
+    const hw = Math.sqrt(Math.max(0, 1 - ((base - y) / (ry + 0.5)) ** 2)) * rx;
+    for (let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++) {
+      const t = (x - cx) / Math.max(1, hw);
+      c.set(x, y, t < -0.45 ? light : t > 0.35 && bayer(x, y) < t ? dark : body);
+    }
+  }
+}
+
+/** Pointed roof or spire from `base` up `h` px, `half` px wide on each side at the bottom. */
+export function spire(c: PixelCanvas, cx: number, base: number, h: number, half: number, body: Color, dark: Color, tip?: Color) {
+  for (let k = 0; k < h; k++) {
+    const hw = Math.round(half * (1 - k / h));
+    c.hline(cx - hw, cx + hw, base - k, body);
+    if (hw > 0) c.set(cx + hw, base - k, dark);
+  }
+  if (tip) { c.set(cx, base - h, tip); c.set(cx, base - h - 1, tip); }
+}
+
+/** Sailing boat: hull `len` px long on `y`, bare mast or sails. */
+export function sailboat(c: PixelCanvas, x: number, y: number, len: number, mast: number, hull: Color, trim: Color, sail?: Color) {
+  c.hline(x, x + len, y, trim);
+  c.hline(x + 1, x + len - 1, y + 1, hull);
+  c.hline(x + 2, x + len - 2, y + 2, hull);
+  const mx = x + Math.floor(len * 0.45);
+  c.rect(mx, y - mast, 1, mast, "#5a4030");
+  if (sail) {
+    for (let k = 2; k < mast - 1; k++) c.hline(mx + 1, mx + 1 + Math.floor(((k - 1) / mast) * len * 0.5), y - mast + k, sail);
+    for (let k = 4; k < mast - 1; k++) c.hline(mx - 1 - Math.floor(((k - 3) / mast) * len * 0.35), mx - 1, y - mast + k, sail);
+  } else {
+    c.line(mx, y - mast, x, y - 1, "#8a7660"); c.line(mx, y - mast, x + len, y - 1, "#8a7660");
+    c.hline(mx - 3, mx + 3, y - mast + 4, "#5a4030");
+  }
+}
+
+/** Falling snowflakes over the whole picture. */
+export function snowfall(c: PixelCanvas, seed: number, n: number, color: Color, y1 = H) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) c.set(Math.floor(r() * W), Math.floor(r() * y1), color);
+}

@@ -1,6 +1,13 @@
-# WANDERMIN
+# POSTMIN
 
-**Every Minute Takes You Somewhere.** · 매 순간, 새로운 세상으로. · 一分ごとに、新しい世界へ。
+**집중하면 써지는 엽서.** · Focus, and a postcard writes itself. · 集中が、一枚のはがきになる。
+
+Pick a time, focus while a plane flies you to a real city, and write one line about what you finished on
+its postcard. Keep it, or send it as a link. The user is a traveller who writes postcards, not a pilot:
+ranks count postcards, streaks are daily postmarks, and distance stays in the background.
+
+Formerly WANDERMIN, then AIRMIND. The storage keys (`wandermin.v1`, `wm-*`), the app id
+(`app.wandermin.focus`) and the site address keep the old name on purpose, so nobody loses their record.
 
 Focus timer that turns completed focus minutes into real-world travel distance (default 1 min = 50 km).
 
@@ -28,7 +35,7 @@ npm run splash          # iOS launch screens (public/splash, sizes in src/config
 src/
   config/travel.ts              game balance (kmPerMinute, guided suggestions)
   data/
-    cities.json                 50 cities: id, names (en/ko/ja), ISO country, lat/lng, postmark code, departure flag, landmark
+    cities.json                 64 cities: id, names (en/ko/ja), ISO country, lat/lng, postmark code, departure flag, landmark
     countries.json              23 countries: names, capital, postcard label
     routes.json                 curated flight legs (distances computed, never stored)
     index.ts                    typed accessors
@@ -40,7 +47,7 @@ src/
     pixel/canvas.ts             indexed pixel canvas → crisp SVG paths
     pixel/font.ts               original 5×7 and 3×5 bitmap fonts
     template.ts                 card layout, stamp, postmark, auto-fit captions
-    scenes/<city>.ts            one illustration per city (all 50)
+    scenes/<city>.ts            one illustration per city (all 64)
     scenes/common.ts            shared drawing helpers: sky, ridges, roofs, townhouses, people, boats, lanterns
     scenes/index.ts             scene registry
   features/tickets/
@@ -182,6 +189,13 @@ Onboarding shows the three nearest first flights plus "More direct flights" for 
 Shared scene helpers added: `leaf` (mottled canopy texture), `palm`, `windows`.
 The baked coastline now unwraps rings that cross the antimeridian (no more lines across the map).
 
+## World expansion (Dec 2026): 50 → 64 cities
+
+Helsinki, Budapest, Copenhagen, Stockholm, Edinburgh, Kraków, Dubrovnik, Santorini · Fukuoka, Sapporo,
+Nha Trang, Cebu, Ulaanbaatar, Beijing (8 new countries: Finland, Hungary, Denmark, Sweden, Poland,
+Croatia, the Philippines, Mongolia) and 54 new flight legs. The number of cities shown in the app is
+always counted from the data. After adding a city, run `npm run og:cards` for its link preview.
+
 ## Flight accounting fix (Nov 2026)
 
 - **No banked distance.** Each planned stop records when it was added (`plan.addedAt`); a session can
@@ -223,7 +237,7 @@ flight, and subtitles on the map and journal.
 
 ## Collection board and takeoff/landing moments (Nov 2026)
 
-- **Postcard collection** (`components/CollectionBoard.tsx`): all 50 cities on the journal, with
+- **Postcard collection** (`components/CollectionBoard.tsx`): all 64 cities on the journal, with
   region tabs (Asia 1/17 …) and a progress bar. Visited cities show their postcard; the rest are faded
   sepia ghosts with how much focus they are from where you are. Tapping one explains the route
   (time, distance, stops) and "Fly here" plans it and opens Focus.

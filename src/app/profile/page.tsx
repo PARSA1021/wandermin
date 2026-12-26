@@ -12,6 +12,10 @@ import { InstallCard } from "@/components/InstallCard";
 import { LockScreenOptions } from "@/components/LockScreenOptions";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { HowItWorksSheet } from "@/components/HowItWorks";
+import { downloadText, fileDay, saveBackup } from "@/components/backup";
+import { buzz } from "@/components/session";
+import { SlidingIndicator } from "@/components/SlidingIndicator";
+import { toast } from "@/components/toast";
 import { AboutApp } from "@/components/AboutApp";
 import { parseBackup, type AppState } from "@/store/state";
 
@@ -21,7 +25,7 @@ function Row({ title, children }: { title: string; children: React.ReactNode }) 
 
 export default function ProfilePage() {
   const { state, dispatch } = useApp();
-  const { t, name, fmt } = useI18n();
+  const { t, name, fmt, date } = useI18n();
   const s = state.settings;
   const rate = rateOf(s.speedMode);
   const sessionKm = s.defaultMinutes * rate;
@@ -42,25 +46,14 @@ export default function ProfilePage() {
     if (!file) return;
     const parsed = parseBackup(await file.text());
     if (fileRef.current) fileRef.current.value = "";
-    if (!parsed) { setImportMsg(t("profile.importInvalid")); return; }
+    if (!parsed) { setImportMsg(t("profile.importInvalid")); buzz([30, 60, 30]); return; }
     setImportMsg(null); setPending(parsed);
   };
-  const download = (text: string, name: string) => {
-    const blob = new Blob([text], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-  };
-  const today = () => new Date().toISOString().slice(0, 10);
-  const exportData = () => download(JSON.stringify(state, null, 2), `airmind-backup-${today()}.json`);
+  const exportData = () => { saveBackup(state); dispatch({ type: "backup-saved", now: Date.now() }); toast(t("ui.backupSaved")); };
   // saved data the app could not read is kept aside (never silently lost); offer it as a file
   const [unreadable, setUnreadable] = useState<string | null>(null);
   useEffect(() => { try { setUnreadable(localStorage.getItem(RECOVERED_KEY)); } catch { /* storage blocked */ } }, []);
-  const saveUnreadable = () => { if (unreadable) download(unreadable, `airmind-unreadable-${today()}.json`); };
+  const saveUnreadable = () => { if (unreadable) downloadText(unreadable, `airmind-unreadable-${fileDay()}.json`); };
   const forgetUnreadable = () => { try { localStorage.removeItem(RECOVERED_KEY); } catch { /* ignore */ } setUnreadable(null); };
 
   return (
@@ -75,10 +68,11 @@ export default function ProfilePage() {
           </select>
         </Row>
         <Row title={t("settings.theme")}>
-          <div role="radiogroup" aria-label={t("settings.theme")} className="flex overflow-hidden rounded-xl border border-line text-sm font-semibold">
+          <div role="radiogroup" aria-label={t("settings.theme")} className="relative flex overflow-hidden rounded-xl border border-line text-sm font-semibold">
+            <SlidingIndicator className="bg-ink" />
             {(["system", "light", "dark"] as const).map((v) => (
               <button key={v} role="radio" aria-checked={s.theme === v} onClick={() => dispatch({ type: "settings", patch: { theme: v } })}
-                className={`min-h-11 flex-1 whitespace-nowrap px-4 max-[359px]:px-2 max-[359px]:text-sm ${s.theme === v ? "bg-ink text-paper" : "text-ink-soft"}`}>{t(`theme.${v}`)}</button>
+                className={`relative min-h-11 flex-1 whitespace-nowrap px-4 max-[359px]:px-2 max-[359px]:text-sm ${s.theme === v ? "text-paper" : "text-ink-soft"}`}>{t(`theme.${v}`)}</button>
             ))}
           </div>
         </Row>
@@ -161,18 +155,19 @@ export default function ProfilePage() {
           </div>
         )}
         <p className="mt-1 text-sm text-ink-soft">{t("profile.dataBody")}</p>
+        <p className="mt-2 text-sm font-semibold">{state.backup.savedAt ? t("backup.last", { date: date(state.backup.savedAt, undefined, { dateStyle: "medium" }) }) : t("backup.never")}</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <button onClick={exportData} className="tap min-h-11 rounded-xl border border-line bg-paper px-4 text-sm font-semibold">{t("profile.export")}</button>
           <button onClick={() => fileRef.current?.click()} className="tap min-h-11 rounded-xl border border-line bg-paper px-4 text-sm font-semibold">{t("profile.import")}</button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true" data-testid="backup-file" onChange={(e) => pickBackup(e.target.files?.[0])} />
           <button onClick={() => setConfirmReset(true)} className="tap min-h-11 rounded-xl border border-accent px-4 text-sm font-semibold text-accent sm:ml-auto">{t("profile.reset")}</button>
         </div>
-        {importMsg && <p role="status" className="mt-3 text-sm font-semibold">{importMsg}</p>}
+        {importMsg && <p role="alert" className="mt-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold">{importMsg} <span className="font-normal text-ink-soft">{t("ui.importHint")}</span></p>}
       </section>
       <AboutApp />
       <ConfirmSheet open={!!pending} title={t("profile.import")} body={t("profile.importConfirm")}
         confirmLabel={t("profile.importAction")} cancelLabel={t("common.cancel")} onCancel={() => setPending(null)}
-        onConfirm={() => { if (pending) dispatch({ type: "import", state: pending }); setPending(null); setImportMsg(t("profile.importDone")); }} />
+        onConfirm={() => { if (pending) dispatch({ type: "import", state: pending }); setPending(null); setImportMsg(null); toast(t("profile.importDone")); }} />
       <ConfirmSheet open={confirmReset} title={t("profile.reset")} body={t("profile.resetConfirm")} destructive
         confirmLabel={t("profile.reset")} cancelLabel={t("common.cancel")} onCancel={() => setConfirmReset(false)}
         onConfirm={() => { setConfirmReset(false); startOver(); }} />

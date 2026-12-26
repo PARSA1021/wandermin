@@ -16,6 +16,8 @@ export interface CompletedSession {
   /** The flight's to-do, and whether the user said they got it done. */
   note?: string;
   noteDone?: boolean;
+  /** What came out of this session, in the user's words — written after landing, kept on the postcard. */
+  log?: string;
   /** Flown start to finish: never paused, not ended early. */
   nonstop?: boolean;
 }

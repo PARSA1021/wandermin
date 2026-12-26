@@ -1,12 +1,12 @@
 "use client";
-import { useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { getCity, getCountry } from "@/data";
 import { getSceneAvailable } from "@/features/art/available";
 import { BREAK_MINUTES } from "@/features/focus/timer";
 import { legPasses } from "@/features/tickets/passes";
 import { computeJourney } from "@/features/travel/journey";
-import { computeBadges, computeFlightStats, getPilotRank } from "@/features/travel/rewards";
+import { computeBadges, computeFlightStats, getRank } from "@/features/travel/rewards";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
@@ -14,7 +14,10 @@ import { ArtImage } from "./ArtImage";
 import { BottomSheet } from "./BottomSheet";
 import { Stamp, fmtDate } from "./Passport";
 import { afterLayersClosed } from "./backStack";
-import { ShareButton, postcardJob } from "./PostcardViewer";
+import { LandingLog } from "./LandingLog";
+import { NoteReview } from "./NoteReview";
+import { postcardJob } from "./PostcardViewer";
+import { SendCard, SendIcon } from "./SendCard";
 import { NextFlights } from "./Pickers";
 import { buzz, startSession } from "./session";
 import { hoursAhead, localClock } from "@/features/travel/localTime";
@@ -30,12 +33,14 @@ const CONFETTI = Array.from({ length: 14 }, (_, i) => {
 export function ArrivalSheet() {
   const { state, journey, dispatch, timeZone } = useApp();
   const { t, name, fmt } = useI18n();
-  const closeRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
+  const [sending, setSending] = useState<string | null>(null);
   const cityId = state.pendingArrivals[0];
 
   const arrival = cityId && journey ? [...journey.arrivals].reverse().find((a) => a.cityId === cityId) : undefined;
-  if (!cityId || !journey || !state.plan || !arrival) return null;
+  // someone reading a postcard they were sent isn't interrupted by their own arrival
+  if (!cityId || !journey || !state.plan || !arrival || pathname.startsWith("/card/")) return null;
 
   const city = getCity(cityId);
   const country = getCountry(city.countryCode);
@@ -50,8 +55,8 @@ export function ArrivalSheet() {
   // Compare rewards before and after the arriving session to highlight newly unlocked milestones
   const prevLedger = state.ledger.filter((s) => s.id !== arrival.sessionId);
   const prevJourney = computeJourney(state.plan, prevLedger);
-  const prevRank = getPilotRank(prevJourney.totalKm);
-  const currRank = getPilotRank(journey.totalKm);
+  const prevRank = getRank(prevJourney.arrivals.length);
+  const currRank = getRank(journey.arrivals.length);
   const rankedUp = currRank.current.id !== prevRank.current.id;
   const prevStats = computeFlightStats(prevLedger, prevJourney, state.plan.departureId, state.settings.dailyGoalMinutes, arrival.arrivedAt, timeZone);
   const currStats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, arrival.arrivedAt, timeZone);
@@ -61,8 +66,14 @@ export function ArrivalSheet() {
   const flownMin = sessionInfo ? Math.round(sessionInfo.focusedMs / 60_000) : 0;
   const leftoverMin = state.settings.defaultMinutes - flownMin;
 
+  if (sending === arrival.sessionId + cityId) return (
+    <BottomSheet open onClose={ack} labelledBy="send-title" wide>
+      <SendCard card={{ cityId, fromId: arrival.fromId, arrivedAt: arrival.arrivedAt, focusMinutes: arrival.focusMinutesAtArrival }} log={sessionInfo?.log} onBack={() => setSending(null)} />
+    </BottomSheet>
+  );
+
   return (
-    <BottomSheet open onClose={ack} labelledBy="arrival-title" initialFocus={closeRef} wide>
+    <BottomSheet open onClose={ack} labelledBy="arrival-title" wide>
       <div className="px-5 pb-6 pt-2 sm:p-7 wideland:grid wideland:grid-cols-2 wideland:items-start wideland:gap-x-6 short:p-4">
         <div className="wideland:col-start-1">
           <p className="text-xs font-black tracking-[0.25em] text-accent">{t("journey.arrived").toUpperCase()}</p>
@@ -90,19 +101,29 @@ export function ArrivalSheet() {
           </div>
         )}
 
-        <dl className="rise-late mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-paper p-4 text-sm sm:grid-cols-3 wideland:col-start-1 short:mt-3 short:p-3">
+        <div className="mt-5 flex flex-col gap-3 wideland:col-start-1">
+          <NoteReview />
+          <LandingLog key={arrival.sessionId} sessionId={arrival.sessionId} />
+          {hasCard && (
+            <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(arrival.sessionId + cityId); }} data-magnetic="" className="tap cta flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper">
+              <SendIcon />{!state.replyTo ? t("mail.send") : state.replyTo.name ? t("mail.replySend", { name: state.replyTo.name }) : t("mail.replySendAnon")}
+            </button>
+          )}
+        </div>
+
+        <div className="rise-late mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-paper p-4 text-sm sm:grid-cols-3 wideland:col-start-1 short:mt-3 short:p-3">
           <div className="flex items-center gap-2">
             {firstInCountry && <span className="stamp-in shrink-0" style={{ animationDelay: "900ms" }}><Stamp size={56} info={{ code: country.code, label: country.postcardLabel, date: fmtDate(arrival.arrivedAt, city.tz), kind: "arrival" }} /></span>}
-            <div><dt className="text-ink-soft">{name(country.name)}</dt><dd className="font-semibold">{firstInCountry ? t("passport.newStamp") : "✓"}</dd></div>
+            <div><p className="text-ink-soft">{name(country.name)}</p><p className="font-semibold">{firstInCountry ? t("passport.newStamp") : "✓"}</p></div>
           </div>
-          <div><dt className="text-ink-soft">{t("arrival.capital")}</dt><dd className="font-semibold">{country.capital ? name(country.capital) : "—"}</dd></div>
-          <div><dt className="text-ink-soft">{t("arrival.landmark")}</dt><dd className="font-semibold">{name(city.landmark.name)}</dd></div>
-          <div data-local-time=""><dt className="text-ink-soft">{t("arrival.localTime")}</dt>
-            <dd className="font-semibold tabular">{localClock(arrival.arrivedAt, city.tz)}
+          <div><p className="text-ink-soft">{t("arrival.capital")}</p><p className="font-semibold">{country.capital ? name(country.capital) : "—"}</p></div>
+          <div><p className="text-ink-soft">{t("arrival.landmark")}</p><p className="font-semibold">{name(city.landmark.name)}</p></div>
+          <div data-local-time=""><p className="text-ink-soft">{t("arrival.localTime")}</p>
+            <p className="font-semibold tabular">{localClock(arrival.arrivedAt, city.tz)}
               <span className="block text-xs font-normal text-ink-soft">{(() => { const h = hoursAhead(city.tz, timeZone, arrival.arrivedAt); const n = fmtHours(Math.abs(h)); return h === 0 ? t("arrival.sameTime") : h > 0 ? t("arrival.ahead", { hours: n }) : t("arrival.behind", { hours: n }); })()}</span>
-            </dd>
+            </p>
           </div>
-        </dl>
+        </div>
 
         {/* Reward unlock summary (rank up, new badges, daily progress) */}
         <div className="rise-late mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-paper/70 px-4 py-3 text-xs wideland:col-start-1">
@@ -140,10 +161,9 @@ export function ArrivalSheet() {
         )}
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse wideland:col-start-1 short:mt-3 tiny:flex-col">
-          <button ref={closeRef} data-arrival-close="" onClick={() => { ack(); if (routeDone) setTimeout(() => afterLayersClosed(() => router.push("/")), 0); }} className={`tap min-h-12 flex-1 whitespace-nowrap rounded-xl px-4 font-semibold ${routeDone ? "border border-ink text-ink" : "bg-ink text-paper"}`}>
+          <button data-arrival-close="" onClick={() => { ack(); if (routeDone) setTimeout(() => afterLayersClosed(() => router.push("/")), 0); }} className={`tap min-h-12 flex-1 whitespace-nowrap rounded-xl px-4 font-semibold ${routeDone ? "border border-ink text-ink" : "bg-ink text-paper"}`}>
             {routeDone ? t("arrival.otherPlaces") : t("arrival.next")}
           </button>
-          {hasCard && <ShareButton job={job} className="flex-1" />}
         </div>
       </div>
     </BottomSheet>

@@ -9,9 +9,12 @@ import { useI18n } from "@/i18n/react";
 import { DestinationPicker } from "@/components/Pickers";
 import { Onboarding } from "@/components/Onboarding";
 import { Notice } from "@/components/Notice";
+import { BackupReminder } from "@/components/BackupReminder";
+import { ReplyBanner } from "@/components/ReplyBanner";
 import { NoteReview } from "@/components/NoteReview";
 import { HowItWorksButton } from "@/components/HowItWorks";
 import { InstallCard } from "@/components/InstallCard";
+import { Postmarks } from "@/components/Postmarks";
 import { ArtImage } from "@/components/ArtImage";
 import { postcardJob } from "@/components/PostcardViewer";
 import { getSceneAvailable } from "@/features/art/available";
@@ -20,7 +23,7 @@ import { ceilMinutes, elapsedMs } from "@/features/focus/timer";
 import { flightLeftMs, plannedSessionMs } from "@/store/state";
 import { fitSessionMinutes } from "@/features/travel/next";
 import { livePass } from "@/features/tickets/passes";
-import { computeFlightStats, getPilotRank } from "@/features/travel/rewards";
+import { computeFlightStats, getRank } from "@/features/travel/rewards";
 import type { MessageKey } from "@/i18n";
 
 export default function HomePage() {
@@ -38,7 +41,7 @@ export default function HomePage() {
   const liveRemaining = leg ? leg.legKm - liveKm : 0;
 
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
-  const rank = getPilotRank(journey.totalKm);
+  const rank = getRank(journey.arrivals.length);
   const recent = [...journey.arrivals].reverse().slice(0, 6);
   const here = getCity(journey.lastCityId);
   const quickMinutes = fitSessionMinutes(state.settings.defaultMinutes, flightLeftMs(state));
@@ -72,11 +75,12 @@ export default function HomePage() {
         </h1>
       </header>
       <Notice />
+      <ReplyBanner />
       <NoteReview />
 
       {leg ? (
         <section className="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
-          {heroPass && <ArtImage eager className="w-full" job={{ kind: "pass", input: heroPass }} alt={`${name(getCity(heroPass.fromId).name)} → ${name(getCity(heroPass.toId).name)}`} />}
+          {heroPass && <div data-tilt="" data-parallax="0.06"><ArtImage eager className="w-full" job={{ kind: "pass", input: heroPass }} alt={`${name(getCity(heroPass.fromId).name)} → ${name(getCity(heroPass.toId).name)}`} /></div>}
           <div className="flex flex-col gap-4">
             <div>
               <p className="text-sm font-semibold text-ink-soft">{t("home.nextDestination", { city: name(getCity(leg.toId).name) })} · {name(getCountry(getCity(leg.toId).countryCode).name)}</p>
@@ -84,7 +88,7 @@ export default function HomePage() {
                 <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(2, liveProgress * 100)}%` }} />
               </div>
               <p className="mt-2 text-sm tabular text-ink-soft">
-                {t("travel.remaining", { km: fmt(Math.round(liveRemaining)), city: name(getCity(leg.toId).name) })} · {t("home.remainingFocus", { minutes: Math.ceil(liveRemaining / (state.active?.kind === "focus" ? state.active.kmPerMinute : rate)) })}
+                <b className="text-ink">{t("home.remainingFocus", { minutes: Math.ceil(liveRemaining / (state.active?.kind === "focus" ? state.active.kmPerMinute : rate)) })}</b> <span className="text-xs">· {fmt(Math.round(liveRemaining))} km</span>
               </p>
             </div>
             {state.active ? (
@@ -99,13 +103,13 @@ export default function HomePage() {
                     customActivity: state.settings.activity === "custom" ? state.settings.customActivity || undefined : undefined,
                   });
                   router.push("/focus");
-                }} className="min-h-14 rounded-2xl bg-accent px-6 text-lg font-bold text-paper shadow">
+                }} data-magnetic="" className="cta min-h-14 rounded-2xl bg-accent px-6 text-lg font-bold text-paper">
                   {quick.capped && finalStop
                     ? t("home.quickStartLand", { city: name(getCity(finalStop).name), time: t("timer.duration", { count: ceilMinutes(quick.ms) }) })
                     : t("home.quickStart", { minutes: state.settings.defaultMinutes })}
                 </button>
                 <div className="flex flex-wrap items-center justify-center gap-x-4">
-                  <Link href="/focus" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.customize")}</Link>
+                  <Link href="/focus#setup" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.customize")}</Link>
                   <Link href="/map#change" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.changeDest")}</Link>
                 </div>
               </div>
@@ -135,11 +139,11 @@ export default function HomePage() {
               <div className={`h-full rounded-full transition-[width] ${stats.dailyGoalMet ? "bg-ok" : "bg-accent"}`} style={{ width: `${Math.max(stats.todayMinutes > 0 ? 4 : 0, stats.dailyProgress * 100)}%` }} />
             </div>
           </div>
+          <div className="flex-1" data-postmarks="">
+            <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-bold">{t("rewards.streakLabel")}</span><span className="text-xs font-semibold text-ink-soft tabular">{t("rewards.streakDays", { days: stats.currentStreak })}</span></div>
+            <Postmarks days={stats.last28Days.slice(-7)} label={t("rewards.streakLabel")} className="mt-1.5 max-w-72" />
+          </div>
           <div className="flex items-center justify-between gap-4 border-t border-line pt-2 text-xs sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <div>
-              <span className="block text-ink-soft">{t("rewards.streakLabel")}</span>
-              <b className="text-sm tabular">{t("rewards.streakDays", { days: stats.currentStreak })}</b>
-            </div>
             <div>
               <span className="block text-ink-soft">{t("collection.title")}</span>
               <b className="text-sm tabular">{collectedCities}/{CITIES.length}</b>
@@ -151,6 +155,7 @@ export default function HomePage() {
         </section>
       )}
 
+      <BackupReminder now={now} />
       <InstallCard dismissible />
 
       <section>
@@ -177,7 +182,7 @@ export default function HomePage() {
             {recent.map((a) => {
               return getSceneAvailable(a.cityId) && (
                 <li key={`${a.cityId}-${a.arrivedAt}`} className="w-[78%] shrink-0 snap-start sm:w-auto">
-                  <Link href="/journal" className="tap block"><ArtImage className="rounded-lg shadow" job={postcardJob(a, timeZone)} alt={name(getCity(a.cityId).name)} /></Link>
+                  <Link href="/journal" data-cursor={t("ui.cursorOpen")} className="tap block"><ArtImage className="rounded-lg shadow" job={postcardJob(a, timeZone)} alt={name(getCity(a.cityId).name)} /></Link>
                 </li>
               );
             })}

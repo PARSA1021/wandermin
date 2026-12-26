@@ -218,8 +218,9 @@ export function FlightCompanion() {
       shouldNotify = true;
     } catch { /* private mode */ }
     if (shouldNotify) {
-      cabin.ding();
-      buzz([40, 80, 40]);
+      // a postcard gets its postmark; a session that ends in mid-air gets the quiet chime
+      if (state.pendingArrivals.length > before.arrivals) { cabin.stamp(); buzz([20, 240, 70]); }
+      else { cabin.ding(); buzz([40, 80, 40]); }
     }
     if (!state.settings.lockNotice || !shouldNotify || isCapacitorNative()) return;
     const arrived = state.pendingArrivals.length > before.arrivals ? state.pendingArrivals.at(-1) : undefined;

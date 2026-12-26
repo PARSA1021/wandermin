@@ -5,7 +5,8 @@
  */
 import { artKey, type ArtJob, type ArtResult } from "@/features/art/jobs";
 
-const CACHE = "wm-art-v1";
+const CACHE = "wm-art-v3"; // v3: postcards carry the AIRMIND name
+if (typeof caches !== "undefined") { void caches.delete("wm-art-v1").catch(() => {}); void caches.delete("wm-art-v2").catch(() => {}); }
 const memory = new Map<string, Promise<string>>();
 let worker: Worker | null | undefined;
 let seq = 0;
