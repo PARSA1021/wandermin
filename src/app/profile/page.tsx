@@ -123,6 +123,11 @@ export default function ProfilePage() {
             ))}
           </div>
         </Row>
+        {s.seatPref === "crew" && (
+          <ul className="grid gap-1.5 border-b border-line py-3 text-sm text-ink-soft sm:grid-cols-2" data-crew-list="">
+            {(["home", "flight", "arrival", "log"] as const).map((k) => <li key={k}><b className="text-ink">{t(`crew.what.${k}.title`)}</b> {t(`crew.what.${k}.body`)}</li>)}
+          </ul>
+        )}
         <Row title={t("settings.autoBreak")}>
           <button role="switch" aria-checked={s.autoBreak} onClick={() => dispatch({ type: "settings", patch: { autoBreak: !s.autoBreak } })}
             className={`min-h-11 rounded-full px-5 font-semibold ${s.autoBreak ? "bg-ink text-paper" : "border border-line"}`}>{s.autoBreak ? t("common.on") : t("common.off")}</button>

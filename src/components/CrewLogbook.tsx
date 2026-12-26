@@ -17,7 +17,7 @@ export function CrewLogbook({ now }: { now: number }) {
     [t("crew.longest"), log.longest ? `${log.longest.from}–${log.longest.to}` : "—"],
   ];
   return (
-    <section aria-labelledby="crew-log-title" className="overflow-hidden rounded-3xl border border-line bg-card" data-crew-log="">
+    <section id="crew-log" aria-labelledby="crew-log-title" className="scroll-mt-4 overflow-hidden rounded-3xl border border-line bg-card" data-crew-log="">
       <div className="flex items-baseline justify-between gap-3 bg-[#283152] px-5 py-3 text-[#f2d9a0]">
         <h2 id="crew-log-title" className="text-sm font-black tracking-[0.22em]">CREW LOGBOOK · {t("crew.logTitle")}</h2>
         <span className="text-[11px] font-bold tracking-widest">ALL TIMES UTC</span>

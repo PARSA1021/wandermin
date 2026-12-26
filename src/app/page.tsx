@@ -6,6 +6,7 @@ import { CITIES, getCity, getCountry } from "@/data";
 import { rateOf } from "@/config/travel";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
+import { CrewDuty } from "@/components/CrewDuty";
 import { DestinationPicker } from "@/components/Pickers";
 import { Onboarding } from "@/components/Onboarding";
 import { Notice } from "@/components/Notice";
@@ -33,6 +34,7 @@ export default function HomePage() {
   const now = useNow(state.active ? 5_000 : 60_000);
   if (!state.plan || !journey) return <Onboarding />;
 
+  const crew = state.settings.seatPref === "crew";
   const hour = new Date(now).getHours();
   const greeting = hour < 12 ? t("home.greeting.morning") : hour < 18 ? t("home.greeting.afternoon") : t("home.greeting.evening");
   const leg = journey.currentLeg;
@@ -59,6 +61,7 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm text-ink-soft">{greeting}</p>
+            {crew && <span className="rounded-md bg-[#16233f] px-2 py-0.5 text-[11px] font-black tracking-[0.16em] text-[#e3c27a]" data-crew-badge="">CREW</span>}
             {state.ledger.length > 0 && (
               <Link href="/journal" className="tap inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-0.5 text-xs font-bold text-ink">
                 <span>{t(`rewards.rank.${rank.current.id}` as MessageKey)}</span>
@@ -71,12 +74,13 @@ export default function HomePage() {
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
           {leg && liveKm > 0
             ? t("home.inFlight", { city: name(getCity(leg.toId).name), percent: Math.floor(liveProgress * 100) })
-            : t("home.currentLocation", { place: name(here.name) })}
+            : t(!crew ? "home.currentLocation" : journey.lastCityId === state.plan.departureId ? "crew.atBase" : "crew.onLayover", { place: name(here.name) })}
         </h1>
       </header>
       <Notice />
       <ReplyBanner />
       <NoteReview />
+      {crew && <CrewDuty now={now} />}
 
       {leg ? (
         <section className="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">

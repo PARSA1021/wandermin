@@ -94,7 +94,7 @@
     },
     "on": "On",
     "off": "Off",
-    "seatPrefHint": "Fly like cabin crew: CREW seat on your pass, UTC (Z) time, a top-of-descent call 10 minutes before landing and a crew logbook."
+    "seatPrefHint": "Fly it like a working day: colours, home, the in-flight screen, the landing report and the boarding pass all change."
   },
   "onboarding": {
     "language": "Language"
@@ -611,14 +611,64 @@
   "crew": {
     "rest": "Crew rest",
     "descent": "Cabin crew, prepare for landing · 10 minutes to go",
-    "descentChip": "TOP OF DESCENT · PREPARE FOR LANDING",
     "doorsArmed": "DOORS TO AUTOMATIC · CROSS-CHECK",
     "logTitle": "Flight log",
     "monthBlock": "Block this month",
     "monthSectors": "Sectors this month",
     "totalBlock": "Total block",
     "longest": "Longest sector",
-    "logEmpty": "Your first sector lands here, logged in UTC."
+    "logEmpty": "Your first sector lands here, logged in UTC.",
+    "base": "Base",
+    "dest": "Destination",
+    "layoverAt": "Layover",
+    "dutyTitle": "Flight duty",
+    "openLog": "Open logbook",
+    "today": "Block today",
+    "atBase": "On standby at {place} base",
+    "onLayover": "On layover in {place}",
+    "briefing": "Cabin briefing",
+    "check": {
+      "phone": "Phone is on silent",
+      "galley": "Water and desk are ready",
+      "task": "Task for this flight is written down"
+    },
+    "phase": {
+      "takeoff": "Take-off",
+      "climb": "Climb",
+      "cruise": "Cruise",
+      "descent": "Descent",
+      "landing": "Landing"
+    },
+    "call": {
+      "takeoff": "Cabin crew, seats for take-off",
+      "climb": "Climbing. Settle into the task.",
+      "cruise": "Service time: the stretch for your deepest focus.",
+      "descent": "Cabin crew, prepare for landing",
+      "landing": "Cabin crew, seats for landing"
+    },
+    "beltOn": "Seat belts on",
+    "beltOff": "Seat belts off",
+    "report": "Sector report",
+    "layoverLine": "It was {time} in {city} on arrival. A short crew rest is fine now.",
+    "startAsCrew": "I'm cabin crew (crew mode)",
+    "what": {
+      "home": {
+        "title": "Home",
+        "body": "base, UTC and destination clocks, and a roster with STD and STA"
+      },
+      "flight": {
+        "title": "In flight",
+        "body": "phases from take-off to landing with their calls and the seat-belt sign"
+      },
+      "arrival": {
+        "title": "After landing",
+        "body": "a sector report with off, on and block, and layover local time"
+      },
+      "log": {
+        "title": "Records",
+        "body": "a crew logbook of sectors and block time"
+      }
+    }
   },
   "card": {
     "style": "Card style",

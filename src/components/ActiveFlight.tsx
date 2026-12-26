@@ -8,6 +8,7 @@ import type { PostcardJob } from "@/features/art/jobs";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
+import { PhasePanel } from "./CrewFlight";
 import { ConfirmSheet } from "./ConfirmSheet";
 import { PlayPauseIcon, SwapIcon } from "./MorphIcon";
 import { PixelText } from "./PixelText";
@@ -166,7 +167,6 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
               {t("focus.localTime", { city: name(getCity(pass.toId).name), time: localClock(now, getCity(pass.toId).tz) })}
               {crew && <> · <span data-zulu="">{localClock(now, "UTC")}Z</span></>}
             </p>
-            {descending && <p className="mt-1 rounded-full bg-accent/15 px-3 py-0.5 text-[11px] font-bold tracking-wide text-ink" data-descent="">{t("crew.descentChip")}</p>}
           </>
         )}
       </div>
@@ -181,7 +181,8 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
       <p className={`tabular -mt-1 font-bold tracking-tight ${remaining >= 3_600_000 ? "text-5xl sm:text-6xl" : "text-6xl sm:text-7xl"} ${paused ? "opacity-60" : ""}`} role="timer" aria-live="off" aria-label={t("timer.remaining", { time: formatClock(remaining) })}>
         <PixelText text={formatClock(remaining)} height="0.86em" /><span className="sr-only">{formatClock(remaining)}</span>
       </p>
-      <p className="calm-hint -mt-3 text-xs text-ink-soft" aria-hidden="true">{t("focus.calmHint")}</p>
+      {crewMode && active.kind === "focus" && <PhasePanel elapsedMs={elapsedMs(active, now)} plannedMs={active.plannedMs} now={now} landsAt={expectedEndAt(active, now)} />}
+      <p className={crewMode ? "calm-hint text-xs text-ink-soft" : "calm-hint -mt-3 text-xs text-ink-soft"} aria-hidden="true">{t("focus.calmHint")}</p>
 
       <div className="calm-fade flex w-full flex-col items-center gap-3.5">
         <div className="grid w-full grid-cols-2 gap-2">

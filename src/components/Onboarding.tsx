@@ -111,6 +111,10 @@ export function Onboarding() {
             <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{t("app.slogan")}</h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("welcome.lead")} <Link href="/why" className="whitespace-nowrap font-semibold text-ink underline underline-offset-4">{t("why.link")}</Link></p>
           </div>
+          <button type="button" role="switch" aria-checked={state.settings.seatPref === "crew"} data-crew-start="" onClick={() => { buzz(8); dispatch({ type: "settings", patch: { seatPref: state.settings.seatPref === "crew" ? "window" : "crew" } }); }}
+            className="tap inline-flex min-h-10 items-center gap-2 self-start text-sm font-semibold text-ink-soft">
+            <span aria-hidden="true" className={`flex h-6 w-10 items-center rounded-full p-0.5 transition-colors ${state.settings.seatPref === "crew" ? "justify-end bg-accent" : "justify-start bg-line"}`}><span className="h-5 w-5 rounded-full bg-card shadow" /></span>{t("crew.startAsCrew")}
+          </button>
           {leg && (
             <div data-tilt="" data-parallax="0.08"><ArtImage eager className="rise w-full" alt={`${name(getCity(from).name)} → ${name(getCity(to).name)}`}
               job={{ kind: "pass", input: { fromId: from, toId: to, boardedAt: Date.now(), minutesFlown: 0, kmPerMinute: rate, sessions: 0, timeZone, seatPref: state.settings.seatPref } }} /></div>

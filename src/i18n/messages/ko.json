@@ -94,7 +94,7 @@
     },
     "on": "켜짐",
     "off": "꺼짐",
-    "seatPrefHint": "승무원처럼 비행해요. 탑승권 좌석이 CREW로 바뀌고, UTC(Z) 시각·착륙 10분 전 하강 안내·크루 로그북이 켜져요."
+    "seatPrefHint": "승무원의 하루처럼 비행해요. 화면 색, 홈, 비행 중 화면, 착륙 보고, 탑승권이 모두 바뀌어요."
   },
   "onboarding": {
     "language": "언어"
@@ -611,14 +611,64 @@
   "crew": {
     "rest": "크루 레스트",
     "descent": "Cabin crew, prepare for landing · 착륙 10분 전이에요",
-    "descentChip": "TOP OF DESCENT · 착륙 준비",
     "doorsArmed": "DOORS TO AUTOMATIC · CROSS-CHECK",
     "logTitle": "비행 기록",
     "monthBlock": "이번 달 블록타임",
     "monthSectors": "이번 달 섹터",
     "totalBlock": "누적 블록타임",
     "longest": "최장 섹터",
-    "logEmpty": "첫 섹터를 마치면 UTC 기준으로 여기에 기록돼요."
+    "logEmpty": "첫 섹터를 마치면 UTC 기준으로 여기에 기록돼요.",
+    "base": "베이스",
+    "dest": "도착지",
+    "layoverAt": "레이오버",
+    "dutyTitle": "비행 스케줄",
+    "openLog": "로그북 보기",
+    "today": "오늘 블록타임",
+    "atBase": "{place} 베이스에서 대기 중",
+    "onLayover": "{place} 레이오버 중",
+    "briefing": "객실 브리핑",
+    "check": {
+      "phone": "휴대폰을 무음으로 했어요",
+      "galley": "물과 자리를 준비했어요",
+      "task": "이번에 할 일을 적었어요"
+    },
+    "phase": {
+      "takeoff": "이륙",
+      "climb": "상승",
+      "cruise": "순항",
+      "descent": "하강",
+      "landing": "착륙"
+    },
+    "call": {
+      "takeoff": "Cabin crew, seats for take-off",
+      "climb": "고도를 올리는 중이에요. 할 일에 자리 잡아 보세요.",
+      "cruise": "서비스 시간이에요. 가장 깊이 집중할 구간이에요.",
+      "descent": "Cabin crew, prepare for landing",
+      "landing": "Cabin crew, seats for landing"
+    },
+    "beltOn": "벨트 사인 켜짐",
+    "beltOff": "벨트 사인 꺼짐",
+    "report": "비행 보고",
+    "layoverLine": "{city} 현지 {time}에 도착했어요. 잠깐 크루 레스트를 가져도 좋아요.",
+    "startAsCrew": "승무원이에요 (크루 모드)",
+    "what": {
+      "home": {
+        "title": "홈",
+        "body": "베이스·UTC·도착지 시계와 STD·STA가 있는 비행 스케줄"
+      },
+      "flight": {
+        "title": "비행 중",
+        "body": "이륙부터 착륙까지 단계와 콜, 벨트 사인"
+      },
+      "arrival": {
+        "title": "착륙 후",
+        "body": "OFF·ON·블록타임 비행 보고와 레이오버 현지 시각"
+      },
+      "log": {
+        "title": "기록",
+        "body": "섹터와 블록타임이 쌓이는 크루 로그북"
+      }
+    }
   },
   "card": {
     "style": "엽서 스타일",
@@ -636,7 +686,7 @@
     "tryTitle": "지금 출발하면, 어떤 엽서를 받을까요?",
     "sample": "미뤄 둔 보고서 초안을 끝냈다.",
     "flight": "집중 {minutes}분 · {km} km",
-    "landing": "도착하면 {city}는 {time}, {light}이에요.",
+    "landing": "{city} 현지 시각 {time}에 도착해요. {light}이에요.",
     "landingHint": "엽서 속 빛은 도착한 순간의 현지 시각을 따라가요. 같은 도시라도 언제 집중했는지에 따라 다른 엽서가 돼요. 엽서를 누르면 뒷면이 보여요.",
     "light": {
       "dawn": "이른 아침",

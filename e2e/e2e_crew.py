@@ -50,11 +50,11 @@ with sync_playwright() as p:
     ok("landing time in 24h, no 오전/오후", "착륙" in hdr and "오후" not in hdr and "오전" not in hdr, hdr[:160])
     ok("destination local time labelled", "현지" in g3.locator("[data-local-time]").inner_text())
     ok("Zulu time in crew mode", g3.locator("[data-zulu]").inner_text().endswith("Z"))
-    ok("top of descent chip", g3.locator("[data-descent]").is_visible())
+    ok("top of descent chip", g3.locator("[data-phase=descent] [data-belt=on]").is_visible())
     ok("descent call toast", g3.get_by_text("Cabin crew, prepare for landing").first.is_visible())
     g3.screenshot(path=O + "descent.png")
     g3.reload(); g3.wait_for_timeout(1500)
-    ok("descent call not repeated after reload", g3.get_by_text("Cabin crew, prepare for landing").count() == 0)
+    ok("descent call not repeated after reload", g3.locator("[data-toast]").count() == 0)
 
     # crew rest on a break
     brk = dict(act, id="b1", kind="break", plannedMs=5 * M, startedAt=now - M)
@@ -72,13 +72,25 @@ with sync_playwright() as p:
 
     # settings explain crew mode
     g6 = page(); load(g6, st(), "/profile")
-    ok("crew mode explained", g6.get_by_text("크루 모드").first.is_visible() and g6.get_by_text("하강 안내").first.is_visible())
+    ok("crew mode explained", g6.get_by_text("크루 모드").first.is_visible() and g6.locator("[data-crew-list] li").count() == 4)
 
     # desktop English passport
     g7 = page(1280, 900, "en-US"); load(g7, dict(st(), settings=dict(seatPref="crew", penName="Parsa", locale="en")), "/journal")
     g7.get_by_role("tab", name="Passport").click(); g7.wait_for_timeout(500)
     g7.locator("[data-passport]").screenshot(path=O + "passport_desktop.png")
     ok("English data page labels", g7.get_by_text("Date of issue").first.is_visible())
+
+    # crew mode is a different app at a glance
+    one = dict(ledger=led[:1])
+    p1 = page(); load(p1, st(settings=dict(seatPref="window"), **one)); p1.screenshot(path=O + "home_passenger.png"); acc = "getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim()"
+    c1 = page(); load(c1, st(**one)); c1.screenshot(path=O + "home_crew.png")
+    ok("home: duty roster and three clocks for crew only", c1.locator("[data-crew-duty] tbody tr").count() >= 2 and c1.locator("[data-crew-clocks] dd").count() == 3 and p1.locator("[data-crew-duty]").count() == 0)
+    ok("colours change", p1.evaluate(acc) != c1.evaluate(acc)); ok("CREW badge", c1.locator("[data-crew-badge]").is_visible()); ok("no sideways scroll", c1.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    c1.goto(U + "/focus"); c1.wait_for_timeout(900); br = c1.locator("[data-briefing]"); br.get_by_text("휴대폰을").click(); br.get_by_text("물과").click(); c1.get_by_placeholder("예: 영어 단어 2장").fill("보고서"); ok("briefing ends in CABIN READY", br.get_by_text("CABIN READY").is_visible())
+    fl = page(); load(fl, st(active=dict(act, startedAt=int(time.time()*1000) - 8 * M), **one), "/focus"); fl.wait_for_timeout(12000); pn = fl.locator("[data-phase]"); ok("cruise with belts off, still lit when the screen calms", pn.get_attribute("data-phase") == "cruise" and pn.locator("[data-belt=off]").count() == 1 and float(pn.evaluate("e=>getComputedStyle(e).opacity")) == 1); fl.screenshot(path=O + "flight_crew.png")
+    ar = page(); load(ar, st(plan=dict(departureId="seoul", stops=["busan"]), ledger=first, pendingArrivals=["busan"])); ar.wait_for_timeout(700); ok("sector report on landing", ar.locator("[data-sector-report]").is_visible()); ar.screenshot(path=O + "arrival_crew.png")
+    nw = page(); nw.goto(U); nw.wait_for_timeout(1200); nw.locator("[data-crew-start]").click(); nw.wait_for_timeout(500); ok("newcomer can start as crew", nw.evaluate("document.documentElement.hasAttribute('data-crew')")); nw.screenshot(path=O + "onboarding_crew.png")
+    dk = page(); load(dk, st(settings=dict(seatPref="crew", theme="dark"), **one)); dk.screenshot(path=O + "home_crew_dark.png")
 
     ok("no page errors", not errs, errs[:3])
     b.close()

@@ -70,6 +70,9 @@ function clock(ms: number, timeZone: string) {
   return { date: `${p("month")}.${p("day")}`, year: p("year"), time: `${p("hour")}:${p("minute")}` };
 }
 
+/** A route keeps its flight number, whenever it is shown. */
+export const flightNumber = (fromId: string, toId: string) => `AM ${100 + (hash(getCity(fromId).code + getCity(toId).code) % 900)}`;
+
 export function buildBoardingPass(input: BoardingPassInput): BoardingPassContent {
   const from = getCity(input.fromId), to = getCity(input.toId);
   const km = legDistanceKm(from.id, to.id);
@@ -93,7 +96,7 @@ export function buildBoardingPass(input: BoardingPassInput): BoardingPassContent
     day: `${b.date.slice(3)} ${month}`,
     light: input.arrivedAt !== undefined ? lightAt(input.arrivedAt, to.tz ?? input.timeZone) : "day",
     toId: to.id,
-    flight: `AM ${100 + (hash(from.code + to.code) % 900)}`,
+    flight: flightNumber(from.id, to.id),
     seat,
     from: { code: from.code, name: from.name.en },
     to: { code: to.code, name: to.name.en },

@@ -94,7 +94,7 @@
     },
     "on": "オン",
     "off": "オフ",
-    "seatPrefHint": "客室乗務員のように飛びます。搭乗券の座席がCREWになり、UTC(Z)時刻・着陸10分前の降下アナウンス・クルーログブックが使えます。"
+    "seatPrefHint": "乗務の一日のように飛びます。画面の色、ホーム、飛行中の画面、着陸レポート、搭乗券がすべて変わります。"
   },
   "onboarding": {
     "language": "言語"
@@ -611,14 +611,64 @@
   "crew": {
     "rest": "クルーレスト",
     "descent": "Cabin crew, prepare for landing · 着陸10分前です",
-    "descentChip": "TOP OF DESCENT · 着陸準備",
     "doorsArmed": "DOORS TO AUTOMATIC · CROSS-CHECK",
     "logTitle": "乗務記録",
     "monthBlock": "今月のブロックタイム",
     "monthSectors": "今月のセクター",
     "totalBlock": "累計ブロックタイム",
     "longest": "最長セクター",
-    "logEmpty": "最初のセクターを終えると、UTCでここに記録されます。"
+    "logEmpty": "最初のセクターを終えると、UTCでここに記録されます。",
+    "base": "ベース",
+    "dest": "到着地",
+    "layoverAt": "ステイ",
+    "dutyTitle": "フライトスケジュール",
+    "openLog": "ログブックを見る",
+    "today": "今日のブロックタイム",
+    "atBase": "{place}ベースで待機中",
+    "onLayover": "{place}でステイ中",
+    "briefing": "客室ブリーフィング",
+    "check": {
+      "phone": "スマホをマナーモードにした",
+      "galley": "水と机の準備ができた",
+      "task": "今回やることを書いた"
+    },
+    "phase": {
+      "takeoff": "離陸",
+      "climb": "上昇",
+      "cruise": "巡航",
+      "descent": "降下",
+      "landing": "着陸"
+    },
+    "call": {
+      "takeoff": "Cabin crew, seats for take-off",
+      "climb": "上昇中です。作業に入っていきましょう。",
+      "cruise": "サービスの時間です。いちばん深く集中できる区間です。",
+      "descent": "Cabin crew, prepare for landing",
+      "landing": "Cabin crew, seats for landing"
+    },
+    "beltOn": "ベルトサイン点灯",
+    "beltOff": "ベルトサイン消灯",
+    "report": "フライトレポート",
+    "layoverLine": "到着時の{city}は現地{time}でした。少しクルーレストを取っても大丈夫です。",
+    "startAsCrew": "客室乗務員です (クルーモード)",
+    "what": {
+      "home": {
+        "title": "ホーム",
+        "body": "ベース・UTC・到着地の時計と、STD・STAのスケジュール"
+      },
+      "flight": {
+        "title": "飛行中",
+        "body": "離陸から着陸までの段階とコール、ベルトサイン"
+      },
+      "arrival": {
+        "title": "着陸後",
+        "body": "OFF・ON・ブロックタイムのレポートとステイ先の現地時刻"
+      },
+      "log": {
+        "title": "記録",
+        "body": "セクターとブロックタイムがたまるログブック"
+      }
+    }
   },
   "card": {
     "style": "はがきのスタイル",

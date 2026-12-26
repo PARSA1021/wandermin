@@ -15,6 +15,7 @@ import { BottomSheet } from "./BottomSheet";
 import { Stamp, fmtDate } from "./Passport";
 import { afterLayersClosed } from "./backStack";
 import { CardStylePicker } from "./CardStylePicker";
+import { SectorReport } from "./CrewFlight";
 import { KeepPictures } from "./KeepPictures";
 import { LandingLog } from "./LandingLog";
 import { NoteReview } from "./NoteReview";
@@ -97,6 +98,7 @@ export function ArrivalSheet() {
             </div>
           )}
         </div>
+        {pass && state.settings.seatPref === "crew" && <SectorReport pass={pass} baseId={state.plan.departureId} now={arrival.arrivedAt} />}
         {hasCard && (
           <div className={`deal-in mt-4 wideland:col-start-2 wideland:row-span-3 wideland:row-start-1 wideland:mt-0 ${!sessionInfo?.nonstop && sessionInfo && sessionInfo.kmPerMinute <= 20 ? "airmail-frame shadow-xl" : ""}`}>
             <ArtImage eager className="rounded-lg shadow-lg" job={job} alt={`${name(city.name)} postcard`} />

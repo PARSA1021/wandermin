@@ -10,6 +10,7 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
 import { ArtImage } from "./ArtImage";
+import { Briefing } from "./CrewFlight";
 import { LandingLog } from "./LandingLog";
 import { passJob } from "./PostcardViewer";
 import { LockScreenOptions } from "./LockScreenOptions";
@@ -198,6 +199,8 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
                 ))}
               </div>
             )}
+
+            {state.settings.seatPref === "crew" && <Briefing hasTask={note.trim() !== ""} />}
 
             {/* Primary thumb-reachable Start CTA */}
             <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 bg-gradient-to-t from-paper via-paper to-transparent px-4 pb-2 pt-4 sm:bottom-[env(safe-area-inset-bottom)] sm:not-short:static sm:not-short:mx-0 sm:not-short:bg-none sm:not-short:p-0 short:pt-2">
