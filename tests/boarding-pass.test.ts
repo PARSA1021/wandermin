@@ -12,7 +12,8 @@ describe("boarding pass content", () => {
     const p = buildBoardingPass(base);
     expect(p).toMatchObject({ state: "boarding", from: { code: "SEL" }, to: { code: "TYO" }, date: "11.04", boarding: "22:05", km: 1149, focusMinutes: 23, progress: 0 });
     expect(p.flight).toMatch(/^AM \d{3}$/);
-    expect(p.seat).toMatch(/^\d{1,2}[A-F]$/);
+    expect(p.seat).toMatch(/^\d{1,2}[AF]$/);
+    expect(buildBoardingPass({ ...base, seatPref: "crew" }).seat).toBe("CREW");
   });
 
   it("keeps the same flight number and seat for the same route, whenever it is shown", () => {

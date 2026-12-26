@@ -57,7 +57,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const landing = plannedRun?.capped && finalStop ? { ms: plannedRun.ms, city: name(getCity(finalStop).name) } : null;
 
   const leg = journey?.currentLeg;
-  const preview = leg && state.plan ? livePass(state.plan, state.ledger, timeZone, { startedAt: now, elapsedMinutes: 0, kmPerMinute: rate }) : null;
+  const preview = leg && state.plan ? livePass(state.plan, state.ledger, timeZone, { startedAt: now, elapsedMinutes: 0, kmPerMinute: rate, seatPref: state.settings.seatPref }) : null;
   const estKm = plannedRun ? Math.round((plannedRun.ms / 60_000) * rate) : 0;
   const legAfterPct = leg && estKm > 0 ? Math.min(100, Math.round(((leg.travelledKm + estKm) / leg.legKm) * 100)) : 0;
   const showFinishChip = leftMin !== undefined && leftMin >= CUSTOM_RANGE.min && leftMin <= CUSTOM_RANGE.max && !PRESET_MINUTES.includes(leftMin as (typeof PRESET_MINUTES)[number]);

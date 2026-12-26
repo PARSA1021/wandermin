@@ -89,7 +89,7 @@ export function PostcardViewer({ arrival, timeZone, onClose }: { arrival: Arriva
           </div>
           <div className="flex items-center justify-between text-[9px] font-mono text-[#6f6b74]">
             <span>AIRMIND AIR</span>
-            <span>{session?.nonstop ? "NONSTOP" : ""}{session && session.kmPerMinute <= 20 ? " · JETLINER" : ""}</span>
+            <span>{state.settings.seatPref === "crew" ? "CREW" : ""}{session?.nonstop ? " · NONSTOP" : ""}{session && session.kmPerMinute <= 20 ? " · JETLINER" : ""}</span>
           </div>
         </div>
       </div>

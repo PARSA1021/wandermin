@@ -28,6 +28,8 @@ export interface BoardingPassInput {
   /** Set once the leg is complete. */
   arrivedAt?: number;
   timeZone: string;
+  /** "window" = authentic A/F window seat matching the cabin window; "crew" = cabin crew CREW pass. */
+  seatPref?: "window" | "crew";
 }
 
 export interface BoardingPassContent {
@@ -64,13 +66,14 @@ export function buildBoardingPass(input: BoardingPassInput): BoardingPassContent
   const state: PassState = input.arrivedAt !== undefined ? "arrived" : input.sessions > 0 || input.minutesFlown > 0 ? "in-flight" : "boarding";
   // the seat belongs to the flight, so it never changes between the live, preview and stored pass
   const h = hash(`seat|${from.code}|${to.code}`);
+  const seat = input.seatPref === "crew" ? "CREW" : `${1 + (h % 38)}${"AF"[(h >>> 8) % 2]}`;
   // like a real pass: boarding in the departure city's local time, arrival in the destination's
   const b = clock(input.boardedAt, from.tz ?? input.timeZone);
   return {
     state,
     toId: to.id,
     flight: `AM ${100 + (hash(from.code + to.code) % 900)}`,
-    seat: `${1 + (h % 38)}${"ABCDEF"[(h >>> 8) % 6]}`,
+    seat,
     from: { code: from.code, name: from.name.en },
     to: { code: to.code, name: to.name.en },
     date: b.date,

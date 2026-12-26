@@ -87,6 +87,11 @@
     "theme": "テーマ",
     "windowView": "集中中に窓の外の景色を見る",
     "autoBreak": "着陸後に5分休憩を自動開始",
+    "seatPref": "搭乗券の座席スタイル",
+    "seat": {
+      "window": "窓側席 (A/F)",
+      "crew": "乗務員 (CREW)"
+    },
     "on": "オン",
     "off": "オフ"
   },
@@ -166,6 +171,7 @@
     "capital": "首都",
     "landmark": "ランドマーク",
     "reached": "集中{minutes}分で到着",
+    "crewLayover": "Doors to arrival · {city}でのステイをお楽しみください",
     "next": "続ける",
     "newCountry": "新しい国のスタンプ！",
     "chooseNext": "次の目的地を選ぶ",

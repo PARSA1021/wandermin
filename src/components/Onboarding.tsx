@@ -110,7 +110,7 @@ export function Onboarding() {
           </div>
           {leg && (
             <ArtImage eager className="rise w-full" alt={`${name(getCity(from).name)} → ${name(getCity(to).name)}`}
-              job={{ kind: "pass", input: { fromId: from, toId: to, boardedAt: Date.now(), minutesFlown: 0, kmPerMinute: rate, sessions: 0, timeZone } }} />
+              job={{ kind: "pass", input: { fromId: from, toId: to, boardedAt: Date.now(), minutesFlown: 0, kmPerMinute: rate, sessions: 0, timeZone, seatPref: state.settings.seatPref } }} />
           )}
         </div>
 

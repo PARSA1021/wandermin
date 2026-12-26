@@ -393,4 +393,24 @@ export const cabin = {
     const ac = getAudioContext();
     if (ac) playSynthChime(ac);
   },
+  /** Single crisp aircraft cabin high-chime (880 Hz) for departure / seatbelt-off feel. */
+  boardingChime() {
+    const ac = getAudioContext();
+    if (!ac) return;
+    try {
+      if (ac.state === "suspended") void ac.resume();
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(Math.min(0.16, mappedGain(targetVolume) * 0.45), now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    } catch { /* unsupported */ }
+  },
 };

@@ -87,6 +87,11 @@
     "theme": "화면 테마",
     "windowView": "집중 중 창밖 풍경 보기",
     "autoBreak": "착륙 후 5분 휴식 자동 시작",
+    "seatPref": "탑승권 좌석 스타일",
+    "seat": {
+      "window": "창가 좌석 (A/F)",
+      "crew": "승무원 (CREW)"
+    },
     "on": "켜짐",
     "off": "꺼짐"
   },
@@ -166,6 +171,7 @@
     "capital": "수도",
     "landmark": "랜드마크",
     "reached": "집중 {minutes}분 만에 도착",
+    "crewLayover": "Doors to arrival · {city} 레이오버를 즐겨보세요",
     "next": "계속하기",
     "newCountry": "새 나라 스탬프!",
     "chooseNext": "다음 목적지 고르기",

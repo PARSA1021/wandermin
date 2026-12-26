@@ -40,6 +40,8 @@ export interface Settings {
   speedMode: SpeedMode;
   /** Automatically start a 5-minute break when a focus session lands/finishes naturally. */
   autoBreak: boolean;
+  /** Boarding pass seat style: "window" (A/F window seat) or "crew" (CREW jumpseat). */
+  seatPref: "window" | "crew";
 }
 
 export interface CancelledSession { id: string; cancelledAt: number; focusedMs: number }
@@ -71,7 +73,7 @@ export interface AppState {
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false, seatPref: "window" },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -300,7 +302,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const speedMode: SpeedMode = s.settings?.speedMode === "real" ? "real" : "express";
   const customActivity = typeof s.settings?.customActivity === "string" ? s.settings.customActivity.trim().slice(0, 30) : "";
   const autoBreak = Boolean(s.settings?.autoBreak);
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  const seatPref = s.settings?.seatPref === "crew" ? "crew" : "window";
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref }, plan, ledger, active, pendingArrivals, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

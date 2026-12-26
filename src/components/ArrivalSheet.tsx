@@ -39,7 +39,7 @@ export function ArrivalSheet() {
 
   const city = getCity(cityId);
   const country = getCountry(city.countryCode);
-  const pass = legPasses(state.plan, state.ledger, timeZone).find((p) => p.legIndex === arrival.legIndex);
+  const pass = legPasses(state.plan, state.ledger, timeZone, state.settings.seatPref).find((p) => p.legIndex === arrival.legIndex);
   const firstInCountry = journey.arrivals.findIndex((a) => getCity(a.cityId).countryCode === city.countryCode) === journey.arrivals.indexOf(arrival)
     && city.countryCode !== getCity(state.plan.departureId).countryCode;
   const ack = () => dispatch({ type: "ack-arrival", cityId });
@@ -67,7 +67,9 @@ export function ArrivalSheet() {
         <div className="wideland:col-start-1">
           <p className="text-xs font-black tracking-[0.25em] text-accent">{t("journey.arrived").toUpperCase()}</p>
           <h2 id="arrival-title" className="mt-1 text-2xl font-bold sm:text-3xl">{t("arrival.title", { city: name(city.name) })}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t("arrival.reached", { minutes: Math.round(arrival.focusMinutesAtArrival) })}</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            {state.settings.seatPref === "crew" ? t("arrival.crewLayover", { city: name(city.name) }) : t("arrival.reached", { minutes: Math.round(arrival.focusMinutesAtArrival) })}
+          </p>
           {journey.arrivals.length === 1 && <p className="mt-2 text-sm font-semibold text-ink" data-where-cards="">📮 {t("arrival.whereCards")}</p>}
           {state.ledger.find((s) => s.id === arrival.sessionId)?.nonstop && (
             <p className="nonstop-badge mt-2 inline-flex items-center gap-2 rounded-full border border-[#c9a13b]/60 bg-[#f6e7b8] px-3 py-1 text-xs font-bold text-[#6b5210]" data-nonstop="">

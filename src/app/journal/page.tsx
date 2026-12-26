@@ -35,7 +35,7 @@ export default function JournalPage() {
   const firstByCity = new Map<string, (typeof journey.arrivals)[number]>();
   for (const a of journey.arrivals) if (!firstByCity.has(a.cityId)) firstByCity.set(a.cityId, a);
   const countries = new Set([...firstByCity.keys()].map((id) => getCity(id).countryCode));
-  const passes = legPasses(state.plan, state.ledger, timeZone).reverse();
+  const passes = legPasses(state.plan, state.ledger, timeZone, state.settings.seatPref).reverse();
   const visiblePasses = showAllPasses ? passes : passes.slice(0, 4);
 
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);

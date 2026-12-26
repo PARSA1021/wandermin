@@ -10,7 +10,7 @@ export interface LegPass extends BoardingPassInput {
   legIndex: number;
 }
 
-export function legPasses(plan: TravelPlan, ledger: readonly CompletedSession[], timeZone: string): LegPass[] {
+export function legPasses(plan: TravelPlan, ledger: readonly CompletedSession[], timeZone: string, seatPref?: "window" | "crew"): LegPass[] {
   const seen = new Set<string>();
   const sessions = [...ledger]
     .sort((a, b) => a.completedAt - b.completedAt || a.id.localeCompare(b.id))
@@ -32,7 +32,7 @@ export function legPasses(plan: TravelPlan, ledger: readonly CompletedSession[],
       const used = Math.min(add, room);
       let pass = passes[leg];
       if (!pass) {
-        pass = { legIndex: leg, fromId: L.fromId, toId: L.toId, boardedAt: sessionStart, minutesFlown: 0, kmPerMinute: s.kmPerMinute, sessions: 0, timeZone };
+        pass = { legIndex: leg, fromId: L.fromId, toId: L.toId, boardedAt: sessionStart, minutesFlown: 0, kmPerMinute: s.kmPerMinute, sessions: 0, timeZone, seatPref };
         passes[leg] = pass;
       }
       pass.minutesFlown += used / s.kmPerMinute;
@@ -54,16 +54,16 @@ export function legPasses(plan: TravelPlan, ledger: readonly CompletedSession[],
 /** The pass to show while a session runs: the current leg's pass with the live minutes added. */
 export function livePass(
   plan: TravelPlan, ledger: readonly CompletedSession[], timeZone: string,
-  active: { startedAt: number; elapsedMinutes: number; kmPerMinute: number },
+  active: { startedAt: number; elapsedMinutes: number; kmPerMinute: number; seatPref?: "window" | "crew" },
 ): LegPass | null {
-  const passes = legPasses(plan, ledger, timeZone);
+  const passes = legPasses(plan, ledger, timeZone, active.seatPref);
   const legIndex = passes.findIndex((p) => p.arrivedAt === undefined);
   const index = legIndex >= 0 ? legIndex : passes.length;
   if (index >= plan.stops.length) return null;
   const cities = [plan.departureId, ...plan.stops];
   const base: LegPass = passes[index] ?? {
     legIndex: index, fromId: cities[index]!, toId: plan.stops[index]!, boardedAt: active.startedAt,
-    minutesFlown: 0, kmPerMinute: active.kmPerMinute, sessions: 0, timeZone,
+    minutesFlown: 0, kmPerMinute: active.kmPerMinute, sessions: 0, timeZone, seatPref: active.seatPref,
   };
   return { ...base, minutesFlown: base.minutesFlown + active.elapsedMinutes };
 }

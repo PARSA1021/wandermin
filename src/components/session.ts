@@ -15,7 +15,10 @@ export function startSession(
   settings: Settings,
   opts: { minutes: number; activity: ActivityId; customActivity?: string; kind?: SessionKind; remember?: boolean; rememberActivity?: boolean; note?: string },
 ) {
-  if (settings.cabinSound) cabin.start(settings.cabinVolume, settings.cabinMode);
+  if (settings.cabinSound) {
+    cabin.start(settings.cabinVolume, settings.cabinMode);
+    if ((opts.kind ?? "focus") === "focus") cabin.boardingChime();
+  }
   const patch: Partial<Settings> = {};
   if (opts.remember) patch.defaultMinutes = Math.max(5, Math.min(180, Math.round(opts.minutes)));
   if (opts.remember || opts.rememberActivity) {

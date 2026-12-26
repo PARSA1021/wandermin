@@ -114,6 +114,16 @@ export default function ProfilePage() {
         <div className="mb-3 rounded-2xl border border-line bg-paper px-4 py-3 text-xs text-ink-soft tabular">
           {t("profile.flightPreview", { minutes: s.defaultMinutes, km: fmt(sessionKm), goal: s.dailyGoalMinutes, sessions: dailySessions })}
         </div>
+        <Row title={t("settings.seatPref")}>
+          <div role="radiogroup" aria-label={t("settings.seatPref")} className="flex flex-wrap gap-1.5">
+            {(["window", "crew"] as const).map((pref) => (
+              <button key={pref} role="radio" aria-checked={s.seatPref === pref} onClick={() => dispatch({ type: "settings", patch: { seatPref: pref } })}
+                className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold ${s.seatPref === pref ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft"}`}>
+                {t(`settings.seat.${pref}`)}
+              </button>
+            ))}
+          </div>
+        </Row>
         <Row title={t("settings.autoBreak")}>
           <button role="switch" aria-checked={s.autoBreak} onClick={() => dispatch({ type: "settings", patch: { autoBreak: !s.autoBreak } })}
             className={`min-h-11 rounded-full px-5 font-semibold ${s.autoBreak ? "bg-ink text-paper" : "border border-line"}`}>{s.autoBreak ? t("common.on") : t("common.off")}</button>

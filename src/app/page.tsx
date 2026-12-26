@@ -47,8 +47,8 @@ export default function HomePage() {
   const collectedCities = new Set(journey.arrivals.map((a) => a.cityId)).size;
   const rate = rateOf(state.settings.speedMode);
   const heroPass = leg ? livePass(state.plan, state.ledger, timeZone, state.active?.kind === "focus"
-    ? { startedAt: state.active.startedAt, elapsedMinutes: elapsedMs(state.active, now) / 60000, kmPerMinute: state.active.kmPerMinute }
-    : { startedAt: Math.floor(now / 300_000) * 300_000, elapsedMinutes: 0, kmPerMinute: rate }) : null;
+    ? { startedAt: state.active.startedAt, elapsedMinutes: elapsedMs(state.active, now) / 60000, kmPerMinute: state.active.kmPerMinute, seatPref: state.settings.seatPref }
+    : { startedAt: Math.floor(now / 300_000) * 300_000, elapsedMinutes: 0, kmPerMinute: rate, seatPref: state.settings.seatPref }) : null;
 
   return (
     <div className="flex flex-col gap-5">

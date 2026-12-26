@@ -87,6 +87,11 @@
     "theme": "Theme",
     "windowView": "View from the window while focusing",
     "autoBreak": "Auto-start 5-min break after flight",
+    "seatPref": "Boarding pass seat",
+    "seat": {
+      "window": "Window seat (A/F)",
+      "crew": "Cabin crew (CREW)"
+    },
     "on": "On",
     "off": "Off"
   },
@@ -166,6 +171,7 @@
     "capital": "Capital",
     "landmark": "Landmark",
     "reached": "Reached after {minutes} focus minutes",
+    "crewLayover": "Doors to arrival · enjoy your {city} layover",
     "next": "Continue",
     "newCountry": "New country stamp!",
     "chooseNext": "Choose next destination",

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getCity } from "@/data";
 import { ceilMinutes, elapsedMs, expectedEndAt, formatClock, isPaused, remainingMs, type ActiveSession } from "@/features/focus/timer";
 import { livePass } from "@/features/tickets/passes";
+import { localClock } from "@/features/travel/localTime";
 import type { PostcardJob } from "@/features/art/jobs";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
@@ -91,7 +92,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
   const remaining = remainingMs(active, now);
   const elapsedMin = elapsedMs(active, now) / 60000;
   const pass = active.kind === "focus" && state.plan
-    ? livePass(state.plan, state.ledger, timeZone, { startedAt: active.startedAt, elapsedMinutes: elapsedMin, kmPerMinute: active.kmPerMinute })
+    ? livePass(state.plan, state.ledger, timeZone, { startedAt: active.startedAt, elapsedMinutes: elapsedMin, kmPerMinute: active.kmPerMinute, seatPref: state.settings.seatPref })
     : null;
   const label = active.kind === "break"
     ? t("focus.onBreak")
@@ -134,7 +135,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
         <p className="text-sm font-semibold text-ink-soft">{paused ? t("focus.paused") : label}</p>
         {pass && (
           <p className="text-xs text-ink-soft tabular">
-            {name(getCity(pass.fromId).name)} → {name(getCity(pass.toId).name)} · {t("companion.lands", { time: landsClock })}
+            {name(getCity(pass.fromId).name)} → {name(getCity(pass.toId).name)} ({localClock(now, getCity(pass.toId).tz)}) · {t("companion.lands", { time: landsClock })}
             {leg && <> · {fmt(Math.round(legFlownKm))}/{fmt(Math.round(leg.legKm))} km</>}
           </p>
         )}
