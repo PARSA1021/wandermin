@@ -32,6 +32,11 @@ npm run icons           # app icons from the pixel engine
 npm run splash          # iOS launch screens (public/splash, sizes in src/config/splash.ts)
 ```
 
+## KakaoTalk button
+
+"Send with KakaoTalk" appears once `NEXT_PUBLIC_KAKAO_JS_KEY` (the app's JavaScript key) is set at build time.
+In Kakao Developers register the site's address both as a JavaScript SDK domain and under product links.
+
 ## Layout
 
 ```

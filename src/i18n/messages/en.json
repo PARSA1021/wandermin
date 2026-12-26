@@ -420,7 +420,12 @@
     "replyBannerAnon": "You're on your way to a postcard to reply with.",
     "replyCancel": "Stop replying",
     "passAlt": "The boarding pass that came with it",
-    "withPass": "Send the boarding pass too"
+    "withPass": "Send the boarding pass too",
+    "kakao": "Send with KakaoTalk",
+    "kakaoBody": "Open it and turn the card over.",
+    "kakaoOpen": "Open the postcard",
+    "kakaoFail": "Couldn't open KakaoTalk. Please send it as a link.",
+    "kakaoPrivacy": "If you use KakaoTalk, the link is delivered through Kakao."
   },
   "backup": {
     "remind": "{n} flights are saved only on this device. They are lost if you switch devices or clear browser data.",

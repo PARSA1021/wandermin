@@ -12,7 +12,9 @@ import { useOnline } from "./StatusStack";
 import { ArtImage } from "./ArtImage";
 import { KeepPictures } from "./KeepPictures";
 import type { LegPass } from "@/features/tickets/passes";
+import { kakaoEnabled, loadKakao, sendToKakao } from "./kakao";
 import { buzz } from "./session";
+import { toast } from "./toast";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wandermin.vercel.app").replace(/\/$/, "");
 /** Inside the phone app the page's own address only exists on that phone, so links use the public site. */
@@ -24,8 +26,8 @@ export const SendIcon = () => (
 
 /** Write on a postcard and send it as a link. Shown in place of the sheet it was opened from. */
 export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPass; log?: string; onBack: () => void }) {
-  const { state, dispatch } = useApp();
-  const { t, name: tr } = useI18n();
+  const { state, dispatch, timeZone } = useApp();
+  const { t, name: tr, locale } = useI18n();
   const id = useId();
   const top = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState("");
@@ -41,12 +43,37 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
 
   useEffect(() => { top.current?.closest(".sheet-panel")?.scrollTo({ top: 0 }); }, []);
 
+  // offered where KakaoTalk is what people chat in
+  const kakao = kakaoEnabled() && (locale === "ko" || timeZone === "Asia/Seoul");
+  const [kakaoReady, setKakaoReady] = useState(false);
+  useEffect(() => {
+    if (!kakao || !online) return;
+    let live = true;
+    loadKakao().then(() => { if (live) setKakaoReady(true); }).catch(() => { if (live) setKakaoReady(false); });
+    return () => { live = false; };
+  }, [kakao, online]);
+
+  const cardUrl = () => siteOrigin() + mailPath({ ...card, name: penName, message, ...(ticket && withPass ? { pass: { boardedAt: ticket.input.boardedAt, kmPerMinute: ticket.input.kmPerMinute, seq: ticket.input.seq ?? 1, crew: ticket.input.seatPref === "crew" } } : {}) });
+  const sent = () => {
+    dispatch({ type: "settings", patch: { penName: penName.trim() } });
+    if (state.replyTo) dispatch({ type: "reply-to", name: null });
+  };
+  const sendKakao = () => {
+    buzz([12, 40, 20]);
+    try {
+      sendToKakao({
+        url: cardUrl(), imageUrl: `${siteOrigin()}/og/cards/${card.cityId}.png`,
+        title: penName.trim() ? t("mail.arrivedFrom", { name: penName.trim(), city }) : t("mail.arrivedAnon", { city }),
+        description: t("mail.kakaoBody"), button: t("mail.kakaoOpen"),
+      });
+      sent();
+    } catch { toast(t("mail.kakaoFail"), { tone: "error" }); }
+  };
   const send = async () => {
     buzz([12, 40, 20]);
-    const url = siteOrigin() + mailPath({ ...card, name: penName, message, ...(ticket && withPass ? { pass: { boardedAt: ticket.input.boardedAt, kmPerMinute: ticket.input.kmPerMinute, seq: ticket.input.seq ?? 1, crew: ticket.input.seatPref === "crew" } } : {}) });
+    const url = cardUrl();
     setLink(url);
     dispatch({ type: "settings", patch: { penName: penName.trim() } });
-    const sent = () => { if (state.replyTo) dispatch({ type: "reply-to", name: null }); };
     if (navigator.share) {
       try { await navigator.share({ title: "AIRMIND", text: t("mail.shareText", { city }), url }); sent(); return; }
       catch (e) { if ((e as Error).name === "AbortError") return; }
@@ -93,13 +120,18 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
         )}
         <button type="button" data-send="" data-magnetic="" disabled={!message.trim()} aria-describedby={message.trim() ? undefined : `${id}-why`} onClick={send}
           className="tap cta flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-lg font-bold text-paper disabled:opacity-40"><SwapIcon done={!!result} off={<SendIcon />} on={<CheckIcon />} />{t("mail.share")}</button>
+        {kakao && (
+          <button type="button" data-send-kakao="" disabled={!message.trim() || !online || !kakaoReady} aria-describedby={message.trim() ? undefined : `${id}-why`} onClick={sendKakao}
+            className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#fee500] px-4 font-bold text-black/85 disabled:opacity-40">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4C6.8 4 2.8 7.2 2.8 11.2c0 2.6 1.7 4.8 4.3 6.1l-.8 3.1c-.1.4.3.6.6.4l3.7-2.5c.5.1.9.1 1.4.1 5.2 0 9.2-3.2 9.2-7.2S17.2 4 12 4z" /></svg>{t("mail.kakao")}</button>
+        )}
         {!message.trim() && <p id={`${id}-why`} className="-mt-1 text-center text-xs font-semibold text-ink-soft">{t("ui.whyMessage")}</p>}
         {!online && <p className="rounded-xl border border-line bg-paper px-4 py-3 text-xs">{t("ui.offlineSend")}</p>}
         <div role="status" className="empty:hidden">
           {result && <p className="rounded-xl bg-ok/15 px-4 py-3 text-sm font-semibold">{result === "copied" ? `✓ ${t("mail.copied")}` : t("mail.copyFail")}</p>}
         </div>
         {result === "manual" && <input readOnly aria-label={t("mail.linkLabel")} value={link} onFocus={(e) => e.target.select()} className="min-h-11 w-full rounded-xl border border-line bg-paper px-3 text-xs" />}
-        <p className="text-xs text-ink-soft">{t("mail.privacy")}</p>
+        <p className="text-xs text-ink-soft">{t("mail.privacy")}{kakao && ` ${t("mail.kakaoPrivacy")}`}</p>
         <KeepPictures card={mailJob(card)} pass={ticket} className="border-t border-line pt-3" />
       </div>
     </div>

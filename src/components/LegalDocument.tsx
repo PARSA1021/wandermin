@@ -12,7 +12,7 @@ const COPY = {
         { h: "1. 수집 및 저장되는 데이터", b: "AIRMIND는 현재 별도 회원 가입이나 서버 전송 없이 사용자의 브라우저 또는 기기 내부(localStorage)에만 비행 기록, 출발/목적지 설정, 활동 메모, 환경 설정을 저장합니다." },
         { h: "2. 기기 권한 사용", b: "알림(착륙 안내) 및 화면 켜두기, 기내 백색소음 재생 기능은 사용자가 직접 켠 경우에만 동작하며, 위치 정보(GPS)·카메라·마이크 권한은 요청하거나 수집하지 않습니다." },
         { h: "3. 데이터 보관 및 삭제", b: "사용자는 [설정 → 데이터 관리]에서 언제든 여행 기록 파일을 백업 파일(.json)로 내보내거나 기기 내 모든 기록을 영구 삭제할 수 있습니다. 엽서를 링크로 보내면 이름과 글은 링크 안(# 뒤)에만 담기며 서버로 전송되거나 저장되지 않습니다. 다만 링크를 가진 사람은 누구나 내용을 볼 수 있고, 한번 보낸 링크는 회수할 수 없습니다." },
-        { h: "4. 외부 서비스 및 문의", b: "웹 폰트나 광고 추적기, 제3자 분석 SDK를 사용하지 않습니다. 문의 사항은 앱 스토어 지원 채널 또는 GitHub 저장소 이슈를 통해 접수할 수 있습니다." },
+        { h: "4. 외부 서비스 및 문의", b: "웹 폰트나 광고 추적기, 제3자 분석 SDK를 사용하지 않습니다. ‘카카오톡으로 보내기’가 제공되는 경우, 엽서 보내기 화면을 열 때 카카오의 공유 기능을 불러오며, 이 버튼으로 보내면 보내는 이름과 글이 담긴 엽서 링크가 카카오를 거쳐 전달됩니다. 문의 사항은 앱 스토어 지원 채널 또는 GitHub 저장소 이슈를 통해 접수할 수 있습니다." },
       ],
     },
     terms: {
@@ -36,7 +36,7 @@ const COPY = {
         { h: "1. Data We Store", b: "AIRMIND operates without mandatory accounts or external tracking servers. Flight logs, routes, session notes, and preferences are stored locally on your device." },
         { h: "2. Device Permissions", b: "Landing notifications, keep-screen-awake, and cabin ambient audio run only when you enable them. AIRMIND never requests GPS location, camera, or microphone access." },
         { h: "3. Data Control & Deletion", b: "You can export your complete travel log as a backup file (.json) or permanently erase all stored records anytime under Settings → Data & storage. When you send a postcard as a link, your name and message exist only inside the link (after the #) and are never sent to or stored on our server. Anyone who has the link can read them, and a link cannot be recalled once sent." },
-        { h: "4. Third-Party Trackers & Contact", b: "AIRMIND contains no ad networks or analytics trackers. Support inquiries can be sent via our store support link or repository issues." },
+        { h: "4. Third-Party Trackers & Contact", b: "AIRMIND contains no ad networks or analytics trackers. Where ‘Send with KakaoTalk’ is offered, Kakao's sharing script is loaded when you open the send screen, and a card sent with that button (its link holds your name and message) is delivered through Kakao. Support inquiries can be sent via our store support link or repository issues." },
       ],
     },
     terms: {
@@ -60,7 +60,7 @@ const COPY = {
         { h: "1. 保存されるデータ", b: "AIRMINDはアカウント登録や外部サーバー送信を行わず、フライト履歴・ルート設定・メモ・環境設定をお使いの端末内（localStorage）にのみ保存します。" },
         { h: "2. 端末権限の利用", b: "着陸通知・画面オン維持・機内音再生はユーザーが有効にした場合のみ動作し、位置情報（GPS）・カメラ・マイクは一切取得しません。" },
         { h: "3. データの管理と削除", b: "「設定 → データ管理」からいつでも旅の記録をバックアップ（.json）として書き出したり、端末内の全記録を完全に削除したりできます。ポストカードをリンクで送る場合、名前と文章はリンクの中（#以降）にのみ含まれ、サーバーには送信・保存されません。ただし、リンクを知っている人は誰でも読むことができ、送信後に取り消すことはできません。" },
-        { h: "4. 外部トラッキングと問い合わせ", b: "広告SDKや行動追跡トラッカーは含まれていません。サポート窓口は各ストアのサポート欄または公式リポジトリからご連絡いただけます。" },
+        { h: "4. 外部トラッキングと問い合わせ", b: "広告SDKや行動追跡トラッカーは含まれていません。「カカオトークで送る」が表示される場合、はがきを送る画面を開くとカカオの共有機能を読み込み、このボタンで送ると名前と文章を含むリンクがカカオを経由して届きます。サポート窓口は各ストアのサポート欄または公式リポジトリからご連絡いただけます。" },
       ],
     },
     terms: {
