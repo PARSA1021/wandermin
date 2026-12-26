@@ -7,6 +7,8 @@ export const H = 108;
 export function sky(c: PixelCanvas, stops: Color[], horizon = 74) {
   c.gradient(0, horizon, stops);
   c.rect(0, horizon + 1, W, H - horizon - 1, stops.at(-1)!);
+  // the flat part below the horizon is still sky wherever nothing is drawn over it
+  c.backdrop = { y1: horizon, stops: [...stops], data: c.data.slice() };
 }
 
 /** Long thin vintage-poster cloud, tapered at both ends. */

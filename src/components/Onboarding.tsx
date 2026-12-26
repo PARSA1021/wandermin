@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DEPARTURE_CITIES, getCity, getCountry } from "@/data";
 import { rateOf } from "@/config/travel";
@@ -108,7 +109,7 @@ export function Onboarding() {
         <div className="flex flex-col gap-3">
           <div>
             <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{t("app.slogan")}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("welcome.lead")}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("welcome.lead")} <Link href="/why" className="whitespace-nowrap font-semibold text-ink underline underline-offset-4">{t("why.link")}</Link></p>
           </div>
           {leg && (
             <div data-tilt="" data-parallax="0.08"><ArtImage eager className="rise w-full" alt={`${name(getCity(from).name)} → ${name(getCity(to).name)}`}

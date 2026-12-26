@@ -2,10 +2,12 @@
 import { useEffect, useState } from "react";
 import { getCity, getCountry } from "@/data";
 import type { PostcardJob } from "@/features/art/jobs";
+import { lightAt } from "@/features/postcards/styles";
 import type { Arrival } from "@/features/travel/journey";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { BottomSheet } from "./BottomSheet";
+import { CardStylePicker } from "./CardStylePicker";
 import { LandingLog } from "./LandingLog";
 import { CardText, FlipCard } from "./MailCard";
 import { SendCard, SendIcon } from "./SendCard";
@@ -16,6 +18,7 @@ import { toast } from "./toast";
 /** The postcard is dated in the city's own local time — the day you'd write on it there. */
 export const postcardJob = (a: Arrival, timeZone: string): PostcardJob => ({
   kind: "postcard", cityId: a.cityId, fromId: a.fromId, arrivedAt: a.arrivedAt, focusMinutesAtArrival: a.focusMinutesAtArrival, timeZone: getCity(a.cityId).tz ?? timeZone,
+  light: lightAt(a.arrivedAt, getCity(a.cityId).tz ?? timeZone), style: a.cardStyle, foil: a.nonstop,
 });
 
 /** Share through the system share sheet (or save) — one button used everywhere a postcard appears. */
@@ -36,7 +39,7 @@ export function ShareButton({ job, className = "", label }: { job: PostcardJob; 
 
 /** Full-size postcard with front/back 3D flip (vintage Air Mail back + flight To-Do memory). */
 export function PostcardViewer({ arrival, onClose }: { arrival: Arrival | null; onClose: () => void }) {
-  const { state } = useApp();
+  const { state, timeZone } = useApp();
   const { t, name, date } = useI18n();
   const [flipped, setFlipped] = useState(false);
   const [sending, setSending] = useState(false);
@@ -46,9 +49,9 @@ export function PostcardViewer({ arrival, onClose }: { arrival: Arrival | null; 
   const city = getCity(arrival.cityId);
   const country = getCountry(city.countryCode);
   const session = state.ledger.find((s) => s.id === arrival.sessionId);
-  const special = !!session?.nonstop || (session ? session.kmPerMinute <= 20 : false);
+  const special = !session?.nonstop && !!session && session.kmPerMinute <= 20;
 
-  const card = { cityId: arrival.cityId, fromId: arrival.fromId, arrivedAt: arrival.arrivedAt, focusMinutes: arrival.focusMinutesAtArrival };
+  const card = { cityId: arrival.cityId, fromId: arrival.fromId, arrivedAt: arrival.arrivedAt, focusMinutes: arrival.focusMinutesAtArrival, style: session?.cardStyle, foil: session?.nonstop };
   const log = session?.log?.trim();
   const footerTags = [
     state.settings.seatPref === "crew" ? "CREW" : "",
@@ -88,6 +91,7 @@ export function PostcardViewer({ arrival, onClose }: { arrival: Arrival | null; 
             {flipped ? t("postcard.showFront") : t("postcard.showBack")}
           </button>
           {session && <LandingLog key={session.id} sessionId={session.id} className="mt-4" />}
+          {session && <CardStylePicker sessionId={session.id} job={postcardJob({ ...arrival, cardStyle: session.cardStyle }, timeZone)} className="mt-4" />}
           <div className="mt-4 flex flex-col gap-2 sm:flex-row-reverse wideland:flex-col">
             <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(true); }} className="tap cta flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper"><SendIcon />{t("mail.send")}</button>
             <button onClick={onClose} className="tap min-h-12 flex-1 rounded-xl bg-ink px-5 font-semibold text-paper">{t("common.close")}</button>

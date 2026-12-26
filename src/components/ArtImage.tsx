@@ -4,7 +4,7 @@ import { artKey, type ArtJob } from "@/features/art/jobs";
 import { useI18n } from "@/i18n/react";
 import { artUrl } from "./artClient";
 
-const RATIO: Record<ArtJob["kind"], string> = { postcard: "240 / 164", pass: "252 / 100" };
+const RATIO: Record<ArtJob["kind"], string> = { postcard: "240 / 164", pass: "252 / 100", stamp: "52 / 38" };
 
 /**
  * A postcard or boarding pass as a crisp pixel-art image. Drawn off the main thread, only when it

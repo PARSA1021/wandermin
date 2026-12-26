@@ -1,4 +1,4 @@
-# POSTMIN
+# AIRMIND
 
 **집중하면 써지는 엽서.** · Focus, and a postcard writes itself. · 集中が、一枚のはがきになる。
 
@@ -6,8 +6,11 @@ Pick a time, focus while a plane flies you to a real city, and write one line ab
 its postcard. Keep it, or send it as a link. The user is a traveller who writes postcards, not a pilot:
 ranks count postcards, streaks are daily postmarks, and distance stays in the background.
 
-Formerly WANDERMIN, then AIRMIND. The storage keys (`wandermin.v1`, `wm-*`), the app id
+Formerly WANDERMIN, and briefly POSTMIN. The storage keys (`wandermin.v1`, `wm-*`), the app id
 (`app.wandermin.focus`) and the site address keep the old name on purpose, so nobody loses their record.
+
+Each card is printed in the light of the local hour you landed (dawn, day, golden hour, night) and in one
+of four styles. `/why` explains the app to newcomers with a live preview.
 
 Focus timer that turns completed focus minutes into real-world travel distance (default 1 min = 50 km).
 
@@ -36,7 +39,7 @@ src/
   config/travel.ts              game balance (kmPerMinute, guided suggestions)
   data/
     cities.json                 64 cities: id, names (en/ko/ja), ISO country, lat/lng, postmark code, departure flag, landmark
-    countries.json              23 countries: names, capital, postcard label
+    countries.json              47 countries: names, capital, postcard label
     routes.json                 curated flight legs (distances computed, never stored)
     index.ts                    typed accessors
   lib/geo.ts                    haversine, great-circle interpolation, antimeridian-safe lines

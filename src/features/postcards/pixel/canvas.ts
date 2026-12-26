@@ -29,6 +29,10 @@ export function rng(seed: number) {
 
 export class PixelCanvas {
   readonly data: Int16Array;
+  /** The first full-width gradient painted — a scene's sky — kept so its light can be changed later. */
+  backdrop: { y1: number; stops: Color[]; data: Int16Array } | null = null;
+  /** Discs painted straight onto the sky: the sun, core and halo. */
+  readonly suns: { cx: number; cy: number; r: number; color: Color }[] = [];
   private readonly palette: Color[] = [];
   private readonly index = new Map<Color, number>();
 
@@ -94,6 +98,10 @@ export class PixelCanvas {
   }
 
   disc(cx: number, cy: number, r: number, c: Color) {
+    if (this.backdrop && r >= 5) {
+      const top = Math.round(cy - r + 1) * this.width + Math.round(cx), last = this.suns.at(-1);
+      if ((last && last.cx === cx && last.cy === cy) || (top >= 0 && this.data[top] === this.backdrop.data[top])) this.suns.push({ cx, cy, r, color: c.toLowerCase() });
+    }
     for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
       for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++)
         if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r + r * 0.6) this.set(x, y, c);
@@ -133,6 +141,7 @@ export class PixelCanvas {
       const f = t - i;
       return bayer(x, y) < f ? stops[i + 1]! : stops[i]!;
     }, x0, y0, x1, y1);
+    if (!this.backdrop && x0 === 0 && y0 === 0 && x1 === this.width - 1) this.backdrop = { y1, stops: [...stops], data: this.data.slice(0, (Math.floor(y1) + 1) * this.width) };
   }
 
   /** Copy another canvas onto this one (transparent pixels skipped). */

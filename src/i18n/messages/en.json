@@ -446,7 +446,24 @@
     "status": "Status",
     "mrz": "Machine-readable lines (decorative)",
     "page": "Visa page {n}",
-    "stampsCount": "{n} stamps of {total} countries"
+    "stampsCount": "{n} stamps of {total} countries",
+    "cover": "Cover colour",
+    "covers": {
+      "burgundy": "Burgundy",
+      "navy": "Navy",
+      "green": "Green",
+      "black": "Black",
+      "red": "Red",
+      "sky": "Sky blue"
+    },
+    "coverNote": {
+      "burgundy": "the colour many EU countries use",
+      "navy": "dark blue, like Korean and US passports",
+      "green": "like Saudi and Moroccan passports",
+      "black": "like a New Zealand passport",
+      "red": "like a Swiss passport",
+      "sky": "like the UN laissez-passer"
+    }
   },
   "flight": {
     "nonstop": "Nonstop flight",
@@ -595,5 +612,80 @@
     "totalBlock": "Total block",
     "longest": "Longest sector",
     "logEmpty": "Your first sector lands here, logged in UTC."
+  },
+  "card": {
+    "style": "Card style",
+    "styles": {
+      "classic": "Classic",
+      "poster": "Poster",
+      "airmail": "Air mail",
+      "midnight": "Midnight"
+    }
+  },
+  "why": {
+    "link": "Why AIRMIND?",
+    "title": "When the timer ends, a postcard stays.",
+    "lead": "While you focus, a plane flies to a real city. You land, get its postcard, and write what you just finished on the back.",
+    "tryTitle": "If you left now, which card would you get?",
+    "sample": "Finished the report I kept putting off.",
+    "flight": "{minutes} min of focus · {km} km",
+    "landing": "You land in {city} at {time} local time: {light}.",
+    "landingHint": "The light on the card follows the local time at the moment you land, so the same city gives a different card depending on when you focused. Tap the card to see its back.",
+    "light": {
+      "dawn": "early morning",
+      "day": "daytime",
+      "golden": "golden hour",
+      "night": "night"
+    },
+    "diffTitle": "How is it different from your phone's timer?",
+    "plain": "Phone timer",
+    "rows": {
+      "after": {
+        "label": "When it ends",
+        "plain": "An alarm rings",
+        "ours": "You get the city's postcard and an entry stamp"
+      },
+      "record": {
+        "label": "What you did",
+        "plain": "Not kept",
+        "ours": "One line in your own words on the back"
+      },
+      "share": {
+        "label": "Sharing",
+        "plain": "None",
+        "ours": "Send the card as a link. Whoever opens it needs no account"
+      },
+      "next": {
+        "label": "Next session",
+        "plain": "Set the time again",
+        "ours": "Pick the next city that fits the time you have"
+      }
+    },
+    "scale": "{cities} pixel-art cities in {countries} countries are waiting.",
+    "promiseTitle": "What this app keeps to",
+    "promises": {
+      "account": {
+        "title": "No sign-up",
+        "body": "Open it and start your first flight."
+      },
+      "ads": {
+        "title": "No ads, no tracking",
+        "body": "There is no ad network or analytics tool inside."
+      },
+      "data": {
+        "title": "Your record stays here",
+        "body": "Nothing is sent to a server. The other side of that: to change devices, you move a backup file yourself."
+      },
+      "offline": {
+        "title": "Works offline",
+        "body": "After the first visit you can focus and collect cards without a connection."
+      },
+      "free": {
+        "title": "Breaks are fine",
+        "body": "Take days off. The cards and stamps you have stay yours."
+      }
+    },
+    "start": "Get my first postcard",
+    "back": "Back to home"
   }
 }

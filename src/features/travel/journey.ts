@@ -1,4 +1,5 @@
 import { getCity } from "@/data";
+import type { CardStyle } from "@/features/postcards/styles";
 import { interpolateGreatCircle, type LatLng } from "@/lib/geo";
 import { GRAPH, hasLeg, legDistanceKm, shortestPath, type Graph } from "./graph";
 
@@ -20,6 +21,8 @@ export interface CompletedSession {
   log?: string;
   /** Flown start to finish: never paused, not ended early. */
   nonstop?: boolean;
+  /** How this session's postcard is printed (classic when unset). */
+  cardStyle?: CardStyle;
 }
 
 /** Where the traveller started and the ordered cities they intend to fly to. */
@@ -43,6 +46,9 @@ export interface Arrival {
   arrivedAt: number;
   /** Total focused minutes accumulated at the exact moment of arrival. */
   focusMinutesAtArrival: number;
+  /** Printing and foil of its postcard, from the session that landed it. */
+  cardStyle?: CardStyle;
+  nonstop?: boolean;
 }
 
 export interface Journey {
@@ -130,6 +136,7 @@ export function computeJourney(plan: TravelPlan, ledger: readonly CompletedSessi
         sessionId: s.id,
         arrivedAt: s.completedAt,
         focusMinutesAtArrival: minutes + (s.kmPerMinute > 0 ? neededKm / s.kmPerMinute : 0),
+        ...(s.cardStyle ? { cardStyle: s.cardStyle } : {}), ...(s.nonstop ? { nonstop: true } : {}),
       });
       next++;
     }

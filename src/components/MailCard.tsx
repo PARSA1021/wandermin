@@ -3,19 +3,22 @@ import type { ReactNode } from "react";
 import { getCity, getCountry } from "@/data";
 import type { PostcardJob } from "@/features/art/jobs";
 import type { Mail } from "@/features/mail/mail";
+import { lightAt } from "@/features/postcards/styles";
 import { legDistanceKm } from "@/features/travel/graph";
 import { useI18n } from "@/i18n/react";
+import { localClock } from "@/features/travel/localTime";
 import { ArtImage } from "./ArtImage";
-import { Stamp, fmtDate } from "./Passport";
 
 /** The picture side of a postcard, dated in the city's own local time. */
-export const mailJob = (m: Pick<Mail, "cityId" | "fromId" | "arrivedAt" | "focusMinutes">): PostcardJob => ({
+export type Card = Pick<Mail, "cityId" | "fromId" | "arrivedAt" | "focusMinutes" | "style"> & { foil?: boolean };
+export const mailJob = (m: Card): PostcardJob => ({
   kind: "postcard", cityId: m.cityId, fromId: m.fromId, arrivedAt: m.arrivedAt, focusMinutesAtArrival: m.focusMinutes, timeZone: getCity(m.cityId).tz,
+  light: lightAt(m.arrivedAt, getCity(m.cityId).tz), style: m.style, foil: m.foil,
 });
 
 /** A postcard that turns over: the city's picture in front, handwriting, stamp and postmark behind. */
 export function FlipCard({ card, flipped, special = false, footer = "", children }: {
-  card: Pick<Mail, "cityId" | "fromId" | "arrivedAt" | "focusMinutes">; flipped: boolean; special?: boolean; footer?: string; children: ReactNode;
+  card: Card; flipped: boolean; special?: boolean; footer?: string; children: ReactNode;
 }) {
   const { t, name, date, fmt } = useI18n();
   const city = getCity(card.cityId), from = getCity(card.fromId), country = getCountry(city.countryCode);
@@ -26,24 +29,25 @@ export function FlipCard({ card, flipped, special = false, footer = "", children
         <div className={`pc-face ${special ? "airmail-frame shadow-xl" : ""}`} aria-hidden={flipped}>
           <ArtImage eager job={mailJob(card)} alt={`${name(city.name)}, ${name(country.name)}`} className="rounded-lg shadow-lg" />
         </div>
-        <div className="pc-face pc-back @container flex flex-col justify-between overflow-hidden rounded-lg border border-[#d6c39b] bg-[#efe3c6] p-3 text-[#283152] shadow-lg sm:p-4" aria-hidden={!flipped}>
-          <div className="flex items-center justify-between border-b border-[#d3c29e] pb-1.5 text-[10px] font-black tracking-[0.22em]">
-            <span>PAR AVION · AIR MAIL</span>
-            <span className="text-[#a83225]">{from.code} → {city.code}</span>
-          </div>
-          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] gap-3 py-2 text-left">
-            <div className="flex min-h-0 flex-col justify-center border-r border-dashed border-[#c9b88e] pr-3">{children}</div>
-            <div className="flex min-w-0 flex-col items-end justify-between">
-              <Stamp size={44} info={{ code: country.code, label: country.postcardLabel, date: fmtDate(card.arrivedAt, city.tz), kind: "arrival" }} />
-              <div className="w-full text-right text-[10px] leading-snug text-[#5f5b66]">
-                <p className="font-bold text-[#283152]">{name(city.name)}</p>
-                <p className="tabular">{date(card.arrivedAt, city.tz, { dateStyle: "medium" })}</p>
-                {km > 0 && <p className="tabular">{fmt(Math.round(km))} km</p>}
-                <p className="tabular">{t("postcard.totalFocus", { minutes: Math.round(card.focusMinutes) })}</p>
-              </div>
+        <div className={`pc-face pc-back @container flex flex-col overflow-hidden rounded-lg shadow-lg ${card.style === "airmail" ? "pc-back-air" : ""}`} aria-hidden={!flipped}>
+          {/* a real card back: message on the left, stamp and address lines on the right, one rule between */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 pt-0.5">
+              <p className="text-[max(9px,2.9cqw)] font-black tracking-[0.3em]">POST CARD</p>
+              <p className="mt-1 inline-block bg-[#2b4a8c] px-1.5 py-px text-[max(8px,2cqw)] font-bold tracking-[0.12em] text-white">PAR AVION · AIR MAIL</p>
             </div>
+            <ArtImage job={{ kind: "stamp", cityId: city.id, arrivedAt: card.arrivedAt, timeZone: city.tz }} alt="" className="w-[27cqw] shrink-0" />
           </div>
-          <div className="flex items-center justify-between text-[9px] font-mono text-[#5f5b66]"><span>AIRMIND AIR</span><span>{footer}</span></div>
+          <div className="mt-[1.5cqw] grid min-h-0 flex-1 grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] text-left">
+            <div className="flex min-h-0 flex-col justify-center border-r border-[#b9a87e] pr-[3cqw]">{children}</div>
+            <dl className="flex min-w-0 flex-col justify-end pl-[3cqw] text-[max(9px,2.3cqw)] leading-tight">
+              <div className="pc-line font-bold">{name(city.name)}, {name(country.name)}</div>
+              <div className="pc-line tabular">{date(card.arrivedAt, city.tz, { dateStyle: "medium" })} {localClock(card.arrivedAt, city.tz)}</div>
+              <div className="pc-line tabular">{km > 0 ? `${from.code} → ${city.code} · ${fmt(Math.round(km))} km` : city.code}</div>
+              <div className="pc-line tabular">{t("postcard.totalFocus", { minutes: Math.round(card.focusMinutes) })}</div>
+            </dl>
+          </div>
+          <div className="mt-[1.5cqw] flex items-center justify-between text-[9px] font-mono text-[#5f5b66]"><span>AIRMIND</span><span>{footer}</span></div>
         </div>
       </div>
     </div>

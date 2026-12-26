@@ -6,6 +6,7 @@
  * Whatever comes in through a link is untrusted: it is checked and cut to size before it is shown.
  */
 import { CITIES } from "@/data";
+import { CARD_STYLES, isCardStyle, type CardStyle } from "@/features/postcards/styles";
 
 export const MAIL_NAME_MAX = 20;
 export const MAIL_TEXT_MAX = 80;
@@ -25,6 +26,8 @@ export interface Mail {
   /** Who it is from; may be empty. */
   name: string;
   message: string;
+  /** How the card is printed; left out for the classic one, so older links keep their id. */
+  style?: CardStyle;
 }
 
 /** A postcard someone sent, kept in this device's box. */
@@ -48,7 +51,7 @@ function fromBase64Url(code: string): string {
 }
 
 export function mailPath(m: Mail): string {
-  const body = [VERSION, m.fromId, Math.floor(m.arrivedAt / MINUTE), Math.max(0, Math.round(m.focusMinutes)), cleanLine(m.name, MAIL_NAME_MAX), cleanLine(m.message, MAIL_TEXT_MAX)];
+  const body = [VERSION, m.fromId, Math.floor(m.arrivedAt / MINUTE), Math.max(0, Math.round(m.focusMinutes)), cleanLine(m.name, MAIL_NAME_MAX), cleanLine(m.message, MAIL_TEXT_MAX), ...(m.style && m.style !== "classic" ? [CARD_STYLES.indexOf(m.style)] : [])];
   return `/card/${m.cityId}#${toBase64Url(JSON.stringify(body))}`;
 }
 
@@ -60,6 +63,7 @@ export function checkMail(m: Partial<Mail> | null | undefined): Mail | null {
   return {
     cityId: m.cityId, fromId: m.fromId, arrivedAt: m.arrivedAt, focusMinutes: Math.round(m.focusMinutes),
     name: cleanLine(m.name, MAIL_NAME_MAX), message: cleanLine(m.message, MAIL_TEXT_MAX),
+    ...(isCardStyle(m.style) && m.style !== "classic" ? { style: m.style } : {}),
   };
 }
 
@@ -69,7 +73,7 @@ export function readMail(cityId: string, hash: string): Mail | null {
   try {
     const body: unknown = JSON.parse(fromBase64Url(code));
     if (!Array.isArray(body) || body[0] !== VERSION || typeof body[2] !== "number") return null;
-    return checkMail({ cityId, fromId: body[1], arrivedAt: body[2] * MINUTE, focusMinutes: body[3], name: body[4], message: body[5] });
+    return checkMail({ cityId, fromId: body[1], arrivedAt: body[2] * MINUTE, focusMinutes: body[3], name: body[4], message: body[5], style: CARD_STYLES[body[6] as number] });
   } catch {
     return null;
   }

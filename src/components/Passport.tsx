@@ -5,6 +5,8 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { PLANE_BITS } from "./Takeoff";
 import { localDate } from "@/features/travel/localTime";
+import { COVERS, COVER_IDS, type CoverId } from "@/features/passport/covers";
+import { buzz } from "./session";
 import { mrzLines, passportNumber } from "@/features/passport/mrz";
 
 const INKS = ["#c8322a", "#2f5fa8", "#2f7a52", "#7a4ab0", "#b8642a", "#283152", "#b03a66"];
@@ -125,6 +127,26 @@ function Field({ ko, en, value, mono = false }: { ko: string; en: string; value:
   );
 }
 
+/** Small closed passports to choose from, each in the colour it will turn the real one. */
+function CoverPicker({ value, onPick }: { value: CoverId; onPick: (id: CoverId) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="mt-1 rounded-2xl bg-black/20 px-3 py-3" data-covers="">
+      <p className="text-xs font-bold" id="cover-label">{t("passport.cover")}</p>
+      <div role="radiogroup" aria-labelledby="cover-label" className="mt-2 grid grid-cols-6 gap-2 sm:max-w-md">
+        {COVER_IDS.map((id) => (
+          <button key={id} type="button" role="radio" aria-checked={value === id} aria-label={t(`passport.covers.${id}`)} data-cover={id} onClick={() => onPick(id)}
+            className={`tap flex aspect-[88/125] min-w-0 flex-col items-center justify-center gap-1 rounded-[5px] border shadow-md ${value === id ? "border-white ring-2 ring-white" : "border-white/25"}`} style={{ background: COVERS[id].cover, color: COVERS[id].foil }}>
+            <Emblem size={24} color={COVERS[id].foil} />
+            <span className="text-[6px] font-black tracking-[0.12em]" aria-hidden="true">PASSPORT</span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs opacity-90" role="status"><b>{t(`passport.covers.${value}`)}</b> · {t(`passport.coverNote.${value}`)}</p>
+    </div>
+  );
+}
+
 const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 /**
@@ -134,7 +156,8 @@ const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
  */
 export function Passport() {
   const { t, name, fmt } = useI18n();
-  const { state } = useApp();
+  const { state, dispatch } = useApp();
+  const cover = COVERS[state.settings.passportCover];
   const stamps = useStamps();
   const gid = `g-${useId().replace(/:/g, "")}`;
   const crew = state.settings.seatPref === "crew";
@@ -151,21 +174,21 @@ export function Passport() {
   const dot = (d: string | null) => (d ? d.replace(/-/g, ".") : "—");
 
   return (
-    <section aria-labelledby="passport-title" className="overflow-hidden rounded-3xl border border-[#4a1420]/40 bg-[#5b1a28] shadow-sm" data-passport="">
+    <section aria-labelledby="passport-title" className="overflow-hidden rounded-3xl border border-black/20 shadow-sm transition-colors duration-300" style={{ background: cover.cover, color: cover.foil }} data-passport={state.settings.passportCover}>
       {/* cover band */}
-      <div className="flex items-center gap-3 px-5 py-4 text-[#e3c27a]">
-        <Emblem />
+      <div className="flex items-center gap-3 px-5 py-4">
+        <Emblem color={cover.foil} />
         <div className="min-w-0 flex-1">
           <h2 id="passport-title" className="text-[15px] font-black tracking-[0.32em]">AIRMIND · {t("passport.title")}</h2>
           <p className="text-[10px] font-bold tracking-[0.28em] opacity-80">PASSPORT · 여권 · 旅券</p>
         </div>
-        <span className="rounded-full border border-[#e3c27a]/50 px-2.5 py-0.5 text-xs font-bold tabular" aria-label={t("passport.stampsCount", { n: stamps.length, total: COUNTRIES.length })}>{stamps.length}/{COUNTRIES.length}</span>
+        <span className="rounded-full border border-current/50 px-2.5 py-0.5 text-xs font-bold tabular" aria-label={t("passport.stampsCount", { n: stamps.length, total: COUNTRIES.length })}>{stamps.length}/{COUNTRIES.length}</span>
       </div>
 
-      <div className="flex flex-col gap-2 bg-[#5b1a28] px-2 pb-2 sm:px-3 sm:pb-3">
+      <div className="flex flex-col gap-2 px-2 pb-2 sm:px-3 sm:pb-3">
         {/* data page */}
         <div className="relative overflow-hidden rounded-2xl bg-[#f3efe2]" data-passport-data="">
-          <Guilloche id={gid} color="#8fa6c6" />
+          <Guilloche id={gid} color={cover.wave} />
           <div className="relative px-4 pt-3 pb-2 sm:px-5">
             <div className="flex items-baseline justify-between gap-2 border-b border-[#283152]/15 pb-1.5">
               <p className="text-[10px] font-black tracking-[0.2em] text-[#283152]">AIRMIND TRAVEL PASSPORT</p>
@@ -226,7 +249,8 @@ export function Passport() {
             ))}
           </ol>
         )}
-        <p className="pb-1 text-center text-xs text-[#e3c27a]/85">{t("passport.left", { n: COUNTRIES.length - stamps.length })}</p>
+        <p className="pb-1 text-center text-xs opacity-85">{t("passport.left", { n: COUNTRIES.length - stamps.length })}</p>
+        <CoverPicker value={state.settings.passportCover} onPick={(passportCover) => { buzz(8); dispatch({ type: "settings", patch: { passportCover } }); }} />
       </div>
     </section>
   );

@@ -2,7 +2,7 @@
  * The timer never runs here: progress is always computed from stored timestamps by the page. */
 // one cache per deployed build (the page registers /sw.js?v=<build>), so a new deployment is a new worker
 const VERSION = "wm-" + (new URL(self.location.href).searchParams.get("v") || "v4");
-const SHELL = ["/", "/focus", "/map", "/journal", "/profile", "/privacy", "/terms", "/manifest.webmanifest",
+const SHELL = ["/", "/focus", "/map", "/journal", "/profile", "/why", "/privacy", "/terms", "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/samples/welcome-tokyo.png", "/audio/chime.m4a", "/audio/chime.mp3"];
 const MEDIA = ["/audio/cabin.m4a", "/audio/cabin.mp3"];
 

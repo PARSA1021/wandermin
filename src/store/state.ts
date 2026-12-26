@@ -2,6 +2,8 @@
  * App state and its pure transitions. Persisted as one JSON document (guest mode, on-device).
  * The storage adapter is separate so account sync can be added later without touching screens.
  */
+import { isCardStyle, type CardStyle } from "@/features/postcards/styles";
+import { isCover, type CoverId } from "@/features/passport/covers";
 import { rateOf, type SpeedMode } from "@/config/travel";
 import { CITIES } from "@/data";
 import { MIN_RECORD_MS, complete, pause, resume, startSession, type ActiveSession, type ActivityId, type SessionKind } from "@/features/focus/timer";
@@ -49,6 +51,8 @@ export interface Settings {
   seatPref: "window" | "crew";
   /** How the user signs the postcards they send. */
   penName: string;
+  /** Colour of the keepsake passport's cover. */
+  passportCover: CoverId;
 }
 
 export interface CancelledSession { id: string; cancelledAt: number; focusedMs: number }
@@ -86,7 +90,7 @@ export interface AppState {
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false, seatPref: "window", penName: "" },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false, seatPref: "window", penName: "", passportCover: "burgundy" },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -119,6 +123,7 @@ export type Action =
   | { type: "start"; id: string; minutes: number; activity: ActivityId; kind?: SessionKind; customActivity?: string; note?: string; now: number }
   | { type: "note-result"; sessionId: string; done: boolean }
   | { type: "log"; sessionId: string; text: string }
+  | { type: "card-style"; sessionId: string; style: CardStyle }
   | { type: "keep-mail"; mail: Mail; now: number }
   | { type: "drop-mail"; id: string }
   | { type: "reply-to"; name: string | null }
@@ -276,6 +281,8 @@ export function reduce(state: AppState, action: Action): AppState {
     }
     case "log":
       return { ...state, ledger: state.ledger.map((x) => (x.id === action.sessionId ? { ...x, log: [...action.text].slice(0, LOG_MAX).join("") } : x)) };
+    case "card-style":
+      return { ...state, ledger: state.ledger.map((x) => (x.id === action.sessionId ? { ...x, cardStyle: action.style } : x)) };
     case "keep-mail": {
       const id = mailId(action.mail);
       if (state.inbox.some((m) => m.id === id)) return state;
@@ -338,7 +345,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
     }
   }
   const ledger = s.ledger.filter((e) => e && typeof e.id === "string" && finite(e.completedAt) && finite(e.focusedMs) && finite(e.kmPerMinute))
-    .map((e) => (e.log === undefined || typeof e.log === "string" ? e : { ...e, log: undefined }));
+    .map((e) => (e.log === undefined || typeof e.log === "string" ? e : { ...e, log: undefined }))
+    .map((e) => (e.cardStyle === undefined || isCardStyle(e.cardStyle) ? e : { ...e, cardStyle: undefined }));
   if (ledger.length !== s.ledger.length) lost = true;
   const inbox = (Array.isArray(s.inbox) ? s.inbox : []).flatMap((m) => {
     const mail = checkMail(m);
@@ -359,7 +367,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const customActivity = typeof s.settings?.customActivity === "string" ? s.settings.customActivity.trim().slice(0, 30) : "";
   const autoBreak = Boolean(s.settings?.autoBreak);
   const seatPref = s.settings?.seatPref === "crew" ? "crew" : "window";
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName }, plan, ledger, active, pendingArrivals, inbox, replyTo, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  const passportCover = isCover(s.settings?.passportCover) ? s.settings.passportCover : "burgundy";
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName, passportCover }, plan, ledger, active, pendingArrivals, inbox, replyTo, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

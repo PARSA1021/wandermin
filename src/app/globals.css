@@ -102,7 +102,9 @@ html[data-theme="dark"] .pilot-card { background: linear-gradient(135deg, #232a4
 .pc-card { position: relative; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.22,.8,.28,1); }
 .pc-card.is-flipped { transform: rotateY(180deg); }
 .pc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.pc-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.pc-back { position: absolute; inset: 0; transform: rotateY(180deg); padding: clamp(.7rem, 3.2%, 1.1rem); color: #283152; border: 1px solid #d6c39b; background: radial-gradient(circle at 20% 30%, #f6eedb 0 1px, transparent 1.5px) 0 0 / 23px 19px, radial-gradient(circle at 70% 60%, #e2d3b0 0 1px, transparent 1.5px) 0 0 / 31px 27px, #f1e6cb; }
+.pc-back-air { border: 7px solid; border-image: repeating-linear-gradient(135deg, #c23b34 0 10px, #f8f5ec 10px 15px, #2b4a8c 15px 25px, #f8f5ec 25px 30px) 7; }
+.pc-line { overflow: hidden; border-bottom: 1px solid #c3b288; padding: .45em 0 .2em; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .pc-card { transition: none; } }
 html[data-motion="reduce"] .pc-card { transition: none; }
 .airmail-frame { padding: 5px; background: repeating-linear-gradient(135deg, #b83a2b 0 8px, #f4ecd8 8px 14px, #283152 14px 22px, #f4ecd8 22px 28px); border-radius: 0.75rem; }

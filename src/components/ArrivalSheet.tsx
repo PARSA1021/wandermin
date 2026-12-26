@@ -14,6 +14,7 @@ import { ArtImage } from "./ArtImage";
 import { BottomSheet } from "./BottomSheet";
 import { Stamp, fmtDate } from "./Passport";
 import { afterLayersClosed } from "./backStack";
+import { CardStylePicker } from "./CardStylePicker";
 import { LandingLog } from "./LandingLog";
 import { NoteReview } from "./NoteReview";
 import { postcardJob } from "./PostcardViewer";
@@ -96,7 +97,7 @@ export function ArrivalSheet() {
           )}
         </div>
         {hasCard && (
-          <div className={`deal-in mt-4 wideland:col-start-2 wideland:row-span-3 wideland:row-start-1 wideland:mt-0 ${sessionInfo?.nonstop || (sessionInfo && sessionInfo.kmPerMinute <= 20) ? "airmail-frame shadow-xl" : ""}`}>
+          <div className={`deal-in mt-4 wideland:col-start-2 wideland:row-span-3 wideland:row-start-1 wideland:mt-0 ${!sessionInfo?.nonstop && sessionInfo && sessionInfo.kmPerMinute <= 20 ? "airmail-frame shadow-xl" : ""}`}>
             <ArtImage eager className="rounded-lg shadow-lg" job={job} alt={`${name(city.name)} postcard`} />
           </div>
         )}
@@ -104,6 +105,7 @@ export function ArrivalSheet() {
         <div className="mt-5 flex flex-col gap-3 wideland:col-start-1">
           <NoteReview />
           <LandingLog key={arrival.sessionId} sessionId={arrival.sessionId} />
+          {hasCard && <CardStylePicker sessionId={arrival.sessionId} job={job} />}
           {hasCard && (
             <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(arrival.sessionId + cityId); }} data-magnetic="" className="tap cta flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper">
               <SendIcon />{!state.replyTo ? t("mail.send") : state.replyTo.name ? t("mail.replySend", { name: state.replyTo.name }) : t("mail.replySendAnon")}

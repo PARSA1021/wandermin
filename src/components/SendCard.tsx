@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { getCity } from "@/data";
-import { MAIL_NAME_MAX, MAIL_TEXT_MAX, mailPath, type Mail } from "@/features/mail/mail";
+import { MAIL_NAME_MAX, MAIL_TEXT_MAX, mailPath } from "@/features/mail/mail";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { isCapacitorNative } from "@/lib/nativeBridge";
-import { FlipCard, Handwriting, mailJob } from "./MailCard";
+import { FlipCard, Handwriting, mailJob, type Card } from "./MailCard";
 import { CheckIcon, SwapIcon } from "./MorphIcon";
 import { useOnline } from "./StatusStack";
 import { ShareButton } from "./PostcardViewer";
@@ -20,7 +20,7 @@ export const SendIcon = () => (
 );
 
 /** Write on a postcard and send it as a link. Shown in place of the sheet it was opened from. */
-export function SendCard({ card, log, onBack }: { card: Pick<Mail, "cityId" | "fromId" | "arrivedAt" | "focusMinutes">; log?: string; onBack: () => void }) {
+export function SendCard({ card, log, onBack }: { card: Card; log?: string; onBack: () => void }) {
   const { state, dispatch } = useApp();
   const { t, name: tr } = useI18n();
   const id = useId();
