@@ -5,7 +5,8 @@ import { getCity } from "@/data";
 import { mailId, readMail, type Mail } from "@/features/mail/mail";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
-import { FlipCard, Handwriting } from "./MailCard";
+import { ArtImage } from "./ArtImage";
+import { FlipCard, Handwriting, mailPassJob } from "./MailCard";
 import { SendIcon } from "./SendCard";
 import { CheckIcon, SwapIcon } from "./MorphIcon";
 import { StateCard } from "./PixelArt";
@@ -48,6 +49,7 @@ export function ReceivedCard({ cityId }: { cityId: string }) {
     </div>
   );
 
+  const ticket = mailPassJob(mail);
   const kept = state.inbox.some((m) => m.id === mailId(mail));
   const reply = () => {
     buzz(20);
@@ -61,6 +63,7 @@ export function ReceivedCard({ cityId }: { cityId: string }) {
       <button type="button" data-flip="" data-tilt="" data-cursor={t("ui.cursorFlip")} aria-label={flipped ? t("postcard.showFront") : t("postcard.showBack")} onClick={() => { buzz(8); setFlipped((f) => !f); }} className="rise block w-full rounded-lg text-left">
         <FlipCard card={mail} flipped={flipped}><Handwriting message={mail.message || t("postcard.backGreeting", { city })} name={mail.name} /></FlipCard>
       </button>
+      {ticket && <div data-received-pass=""><ArtImage job={ticket} alt={t("mail.passAlt")} className="drop-shadow-md" /></div>}
       <div className="text-center text-sm text-ink-soft">
         <p>{t("mail.flipHint")}</p>
         <p className="mt-1">{t("mail.earned", { minutes: mail.focusMinutes, city })}</p>

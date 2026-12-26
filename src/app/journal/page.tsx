@@ -6,7 +6,7 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { Onboarding } from "@/components/Onboarding";
 import { useState } from "react";
-import { PostcardViewer } from "@/components/PostcardViewer";
+import { PostcardViewer, passJob, postcardJob } from "@/components/PostcardViewer";
 import { Inbox } from "@/components/Inbox";
 import { CollectionBoard } from "@/components/CollectionBoard";
 import { HowItWorksSheet } from "@/components/HowItWorks";
@@ -15,6 +15,7 @@ import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { Postmarks } from "@/components/Postmarks";
 import { Passport } from "@/components/Passport";
 import { CrewLogbook } from "@/components/CrewLogbook";
+import { PassViewer } from "@/components/PassViewer";
 import { ArtImage } from "@/components/ArtImage";
 import { shareFlightSummary } from "@/components/FlightCardShare";
 import { buzz } from "@/components/session";
@@ -32,6 +33,7 @@ export default function JournalPage() {
   const [view, setView] = useState<JournalView>("all");
   const [showAllPasses, setShowAllPasses] = useState(false);
   const [showAllSessions, setShowAllSessions] = useState(false);
+  const [passOpen, setPassOpen] = useState<number | null>(null);
   const [showManual, setShowManual] = useState(false);
   const [sharingSummary, setSharingSummary] = useState(false);
   const now = useNow(60_000);
@@ -42,6 +44,7 @@ export default function JournalPage() {
   for (const a of journey.arrivals) if (!firstByCity.has(a.cityId)) firstByCity.set(a.cityId, a);
   const countries = new Set([...firstByCity.keys()].map((id) => getCity(id).countryCode));
   const passes = legPasses(state.plan, state.ledger, timeZone, state.settings.seatPref).reverse();
+  const openPass = passes.find((p) => p.legIndex === passOpen), openArrival = openPass && journey.arrivals.find((a) => a.legIndex === openPass.legIndex);
   const visiblePasses = showAllPasses ? passes : passes.slice(0, 4);
 
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
@@ -247,7 +250,13 @@ export default function JournalPage() {
             {passes.length === 0 ? <StateCard art="mailbox" title={t("ui.emptyLogTitle")} body={t("ui.emptyLogBody")}><Link href="/focus" className="tap cta flex min-h-12 items-center rounded-xl bg-accent px-6 font-bold text-paper">{t("home.startCta")}</Link></StateCard> : (
               <>
                 <ul className="grid gap-4 lg:grid-cols-2">
-                  {visiblePasses.map((p) => <li key={p.legIndex} className="offscreen-lazy"><ArtImage job={{ kind: "pass", input: p }} alt={`${name(getCity(p.fromId).name)} → ${name(getCity(p.toId).name)}`} /></li>)}
+                  {visiblePasses.map((p) => (
+                    <li key={p.legIndex} className="offscreen-lazy">
+                      <button type="button" data-pass={p.legIndex} data-cursor={t("ui.cursorOpen")} onClick={() => { buzz(8); setPassOpen(p.legIndex); }} className="tap block w-full">
+                        <ArtImage job={passJob(p, state.settings.penName)} alt={`${name(getCity(p.fromId).name)} → ${name(getCity(p.toId).name)}`} />
+                      </button>
+                    </li>
+                  ))}
                 </ul>
                 {passes.length > 4 && (
                   <button type="button" onClick={() => { buzz(6); setShowAllPasses((v) => !v); }}
@@ -291,6 +300,7 @@ export default function JournalPage() {
         </>
       )}
 
+      <PassViewer pass={openPass ? passJob(openPass, state.settings.penName) : null} card={openArrival ? postcardJob(openArrival, timeZone) : null} onClose={() => setPassOpen(null)} />
       <PostcardViewer arrival={viewing} onClose={() => setViewing(null)} />
       <HowItWorksSheet open={showManual} onClose={() => setShowManual(false)} initialTab="manual" />
     </div>

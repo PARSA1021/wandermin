@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
 import { ArtImage } from "./ArtImage";
 import { LandingLog } from "./LandingLog";
+import { passJob } from "./PostcardViewer";
 import { LockScreenOptions } from "./LockScreenOptions";
 import { NoteReview } from "./NoteReview";
 import { Notice } from "./Notice";
@@ -111,7 +112,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
       {needsDestination ? <DestinationPicker /> : (
         <div className="flex flex-col gap-5 wideland:grid wideland:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wideland:items-start wideland:gap-6">
           <div className="flex flex-col gap-3">
-            {preview && <ArtImage eager job={{ kind: "pass", input: preview }} alt={`${name(getCity(preview.fromId).name)} → ${name(getCity(preview.toId).name)}`} />}
+            {preview && <ArtImage eager job={passJob(preview, state.settings.penName)} alt={`${name(getCity(preview.fromId).name)} → ${name(getCity(preview.toId).name)}`} />}
             {leg && (
               <p className="rounded-xl bg-paper-deep/60 px-4 py-2.5 text-sm text-ink-soft" role="note">
                 {landing

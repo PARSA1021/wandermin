@@ -28,7 +28,12 @@ export interface Mail {
   message: string;
   /** How the card is printed; left out for the classic one, so older links keep their id. */
   style?: CardStyle;
+  /** The boarding pass that came with it, when the sender put it in. */
+  pass?: MailPass;
 }
+
+/** What a boarding pass needs beyond the card itself: when boarded, at what speed, which flight of the trip. */
+export interface MailPass { boardedAt: number; kmPerMinute: number; seq: number; crew: boolean }
 
 /** A postcard someone sent, kept in this device's box. */
 export interface ReceivedMail extends Mail { id: string; receivedAt: number }
@@ -51,8 +56,17 @@ function fromBase64Url(code: string): string {
 }
 
 export function mailPath(m: Mail): string {
-  const body = [VERSION, m.fromId, Math.floor(m.arrivedAt / MINUTE), Math.max(0, Math.round(m.focusMinutes)), cleanLine(m.name, MAIL_NAME_MAX), cleanLine(m.message, MAIL_TEXT_MAX), ...(m.style && m.style !== "classic" ? [CARD_STYLES.indexOf(m.style)] : [])];
+  const body = [VERSION, m.fromId, Math.floor(m.arrivedAt / MINUTE), Math.max(0, Math.round(m.focusMinutes)), cleanLine(m.name, MAIL_NAME_MAX), cleanLine(m.message, MAIL_TEXT_MAX), ...(m.style && m.style !== "classic" || m.pass ? [CARD_STYLES.indexOf(m.style ?? "classic")] : []),
+    ...(m.pass ? [[Math.floor(m.pass.boardedAt / MINUTE), m.pass.kmPerMinute, m.pass.seq, m.pass.crew ? 1 : 0]] : [])];
   return `/card/${m.cityId}#${toBase64Url(JSON.stringify(body))}`;
+}
+
+function checkPass(p: Partial<MailPass> | null | undefined, arrivedAt: number): MailPass | null {
+  if (!p || typeof p !== "object") return null;
+  const { boardedAt, kmPerMinute, seq } = p;
+  if (typeof boardedAt !== "number" || !(boardedAt >= EARLIEST && boardedAt <= arrivedAt)) return null;
+  if (typeof kmPerMinute !== "number" || !(kmPerMinute >= 1 && kmPerMinute <= 1000)) return null;
+  return { boardedAt, kmPerMinute, seq: typeof seq === "number" && seq >= 1 && seq < 1000 ? Math.floor(seq) : 1, crew: p.crew === true };
 }
 
 /** Make sure a postcard from outside (a link or a backup file) is safe to show; null when it isn't one. */
@@ -60,10 +74,12 @@ export function checkMail(m: Partial<Mail> | null | undefined): Mail | null {
   if (!m || typeof m.cityId !== "string" || !KNOWN.has(m.cityId) || typeof m.fromId !== "string" || !KNOWN.has(m.fromId)) return null;
   if (typeof m.arrivedAt !== "number" || !(m.arrivedAt >= EARLIEST && m.arrivedAt < LATEST)) return null;
   if (typeof m.focusMinutes !== "number" || !(m.focusMinutes >= 0 && m.focusMinutes < 1e7)) return null;
+  const pass = m.fromId === m.cityId ? null : checkPass(m.pass, m.arrivedAt);
   return {
     cityId: m.cityId, fromId: m.fromId, arrivedAt: m.arrivedAt, focusMinutes: Math.round(m.focusMinutes),
     name: cleanLine(m.name, MAIL_NAME_MAX), message: cleanLine(m.message, MAIL_TEXT_MAX),
     ...(isCardStyle(m.style) && m.style !== "classic" ? { style: m.style } : {}),
+    ...(pass ? { pass } : {}),
   };
 }
 
@@ -73,7 +89,8 @@ export function readMail(cityId: string, hash: string): Mail | null {
   try {
     const body: unknown = JSON.parse(fromBase64Url(code));
     if (!Array.isArray(body) || body[0] !== VERSION || typeof body[2] !== "number") return null;
-    return checkMail({ cityId, fromId: body[1], arrivedAt: body[2] * MINUTE, focusMinutes: body[3], name: body[4], message: body[5], style: CARD_STYLES[body[6] as number] });
+    return checkMail({ cityId, fromId: body[1], arrivedAt: body[2] * MINUTE, focusMinutes: body[3], name: body[4], message: body[5], style: CARD_STYLES[body[6] as number],
+      pass: Array.isArray(body[7]) ? { boardedAt: Number(body[7][0]) * MINUTE, kmPerMinute: Number(body[7][1]), seq: Number(body[7][2]), crew: body[7][3] === 1 } : undefined });
   } catch {
     return null;
   }

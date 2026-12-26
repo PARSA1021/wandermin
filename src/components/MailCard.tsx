@@ -1,7 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 import { getCity, getCountry } from "@/data";
-import type { PostcardJob } from "@/features/art/jobs";
+import type { PassJob, PostcardJob } from "@/features/art/jobs";
 import type { Mail } from "@/features/mail/mail";
 import { lightAt } from "@/features/postcards/styles";
 import { legDistanceKm } from "@/features/travel/graph";
@@ -15,6 +15,13 @@ export const mailJob = (m: Card): PostcardJob => ({
   kind: "postcard", cityId: m.cityId, fromId: m.fromId, arrivedAt: m.arrivedAt, focusMinutesAtArrival: m.focusMinutes, timeZone: getCity(m.cityId).tz,
   light: lightAt(m.arrivedAt, getCity(m.cityId).tz), style: m.style, foil: m.foil,
 });
+
+/** The boarding pass that belongs to a card, rebuilt from what travelled with it. */
+export function mailPassJob(m: Mail): PassJob | null {
+  if (!m.pass) return null;
+  const km = legDistanceKm(m.fromId, m.cityId);
+  return { kind: "pass", input: { fromId: m.fromId, toId: m.cityId, boardedAt: m.pass.boardedAt, arrivedAt: m.arrivedAt, kmPerMinute: m.pass.kmPerMinute, minutesFlown: km / m.pass.kmPerMinute, sessions: 1, seq: m.pass.seq, name: m.name, seatPref: m.pass.crew ? "crew" : "window", timeZone: getCity(m.cityId).tz } };
+}
 
 /** A postcard that turns over: the city's picture in front, handwriting, stamp and postmark behind. */
 export function FlipCard({ card, flipped, special = false, footer = "", children }: {

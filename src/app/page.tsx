@@ -16,7 +16,7 @@ import { HowItWorksButton } from "@/components/HowItWorks";
 import { InstallCard } from "@/components/InstallCard";
 import { Postmarks } from "@/components/Postmarks";
 import { ArtImage } from "@/components/ArtImage";
-import { postcardJob } from "@/components/PostcardViewer";
+import { passJob, postcardJob } from "@/components/PostcardViewer";
 import { getSceneAvailable } from "@/features/art/available";
 import { useNow } from "@/components/hooks";
 import { ceilMinutes, elapsedMs } from "@/features/focus/timer";
@@ -80,7 +80,7 @@ export default function HomePage() {
 
       {leg ? (
         <section className="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
-          {heroPass && <div data-tilt="" data-parallax="0.06"><ArtImage eager className="w-full" job={{ kind: "pass", input: heroPass }} alt={`${name(getCity(heroPass.fromId).name)} → ${name(getCity(heroPass.toId).name)}`} /></div>}
+          {heroPass && <div data-tilt="" data-parallax="0.06"><ArtImage eager className="w-full" job={passJob(heroPass, state.settings.penName)} alt={`${name(getCity(heroPass.fromId).name)} → ${name(getCity(heroPass.toId).name)}`} /></div>}
           <div className="flex flex-col gap-4">
             <div>
               <p className="text-sm font-semibold text-ink-soft">{t("home.nextDestination", { city: name(getCity(leg.toId).name) })} · {name(getCountry(getCity(leg.toId).countryCode).name)}</p>

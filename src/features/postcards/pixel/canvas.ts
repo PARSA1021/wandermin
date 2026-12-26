@@ -97,8 +97,8 @@ export class PixelCanvas {
     }
   }
 
-  disc(cx: number, cy: number, r: number, c: Color) {
-    if (this.backdrop && r >= 5) {
+  disc(cx: number, cy: number, r: number, c: Color | null) {
+    if (c && this.backdrop && r >= 5) {
       const top = Math.round(cy - r + 1) * this.width + Math.round(cx), last = this.suns.at(-1);
       if ((last && last.cx === cx && last.cy === cy) || (top >= 0 && this.data[top] === this.backdrop.data[top])) this.suns.push({ cx, cy, r, color: c.toLowerCase() });
     }

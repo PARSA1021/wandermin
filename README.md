@@ -10,7 +10,7 @@ Formerly WANDERMIN, and briefly POSTMIN. The storage keys (`wandermin.v1`, `wm-*
 (`app.wandermin.focus`) and the site address keep the old name on purpose, so nobody loses their record.
 
 Each card is printed in the light of the local hour you landed (dawn, day, golden hour, night) and in one
-of four styles. `/why` explains the app to newcomers with a live preview.
+of four styles. Boarding passes are laid out like an airline's and can be saved, shared, or sent with the card. `/why` explains the app to newcomers with a live preview.
 
 Focus timer that turns completed focus minutes into real-world travel distance (default 1 min = 50 km).
 

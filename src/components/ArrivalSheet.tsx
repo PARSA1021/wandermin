@@ -15,9 +15,10 @@ import { BottomSheet } from "./BottomSheet";
 import { Stamp, fmtDate } from "./Passport";
 import { afterLayersClosed } from "./backStack";
 import { CardStylePicker } from "./CardStylePicker";
+import { KeepPictures } from "./KeepPictures";
 import { LandingLog } from "./LandingLog";
 import { NoteReview } from "./NoteReview";
-import { postcardJob } from "./PostcardViewer";
+import { passJob, postcardJob } from "./PostcardViewer";
 import { SendCard, SendIcon } from "./SendCard";
 import { NextFlights } from "./Pickers";
 import { buzz, startSession } from "./session";
@@ -69,7 +70,7 @@ export function ArrivalSheet() {
 
   if (sending === arrival.sessionId + cityId) return (
     <BottomSheet open onClose={ack} labelledBy="send-title" wide>
-      <SendCard card={{ cityId, fromId: arrival.fromId, arrivedAt: arrival.arrivedAt, focusMinutes: arrival.focusMinutesAtArrival }} log={sessionInfo?.log} onBack={() => setSending(null)} />
+      <SendCard card={{ cityId, fromId: arrival.fromId, arrivedAt: arrival.arrivedAt, focusMinutes: arrival.focusMinutesAtArrival, style: arrival.cardStyle, foil: arrival.nonstop }} pass={pass} log={sessionInfo?.log} onBack={() => setSending(null)} />
     </BottomSheet>
   );
 
@@ -91,7 +92,7 @@ export function ArrivalSheet() {
 
           {pass && (
             <div className="relative mt-5 short:mt-3">
-              <ArtImage eager className="stamp-hit" job={{ kind: "pass", input: pass }} alt={`${name(getCity(pass.fromId).name)} → ${name(city.name)}`} />
+              <ArtImage eager className="stamp-hit" job={passJob(pass, state.settings.penName)} alt={`${name(getCity(pass.fromId).name)} → ${name(city.name)}`} />
               {CONFETTI.map((c, i) => <span key={i} aria-hidden="true" className="confetti" style={{ left: "38%", top: "36%", background: c.color, ["--dx" as string]: `${c.dx}px`, ["--dy" as string]: `${c.dy}px`, ["--rot" as string]: `${c.rot}deg` }} />)}
             </div>
           )}
@@ -106,6 +107,7 @@ export function ArrivalSheet() {
           <NoteReview />
           <LandingLog key={arrival.sessionId} sessionId={arrival.sessionId} />
           {hasCard && <CardStylePicker sessionId={arrival.sessionId} job={job} />}
+          {hasCard && <KeepPictures card={job} pass={pass ? passJob(pass, state.settings.penName) : null} initial="both" />}
           {hasCard && (
             <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(arrival.sessionId + cityId); }} data-magnetic="" className="tap cta flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper">
               <SendIcon />{!state.replyTo ? t("mail.send") : state.replyTo.name ? t("mail.replySend", { name: state.replyTo.name }) : t("mail.replySendAnon")}

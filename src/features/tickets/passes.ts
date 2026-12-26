@@ -4,7 +4,7 @@
  */
 import { legDistanceKm } from "@/features/travel/graph";
 import { sessionKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
-import type { BoardingPassInput } from "./boarding-pass";
+import type { BoardingPassInput } from "./boarding-pass-content";
 
 export interface LegPass extends BoardingPassInput {
   legIndex: number;
@@ -32,7 +32,7 @@ export function legPasses(plan: TravelPlan, ledger: readonly CompletedSession[],
       const used = Math.min(add, room);
       let pass = passes[leg];
       if (!pass) {
-        pass = { legIndex: leg, fromId: L.fromId, toId: L.toId, boardedAt: sessionStart, minutesFlown: 0, kmPerMinute: s.kmPerMinute, sessions: 0, timeZone, seatPref };
+        pass = { legIndex: leg, fromId: L.fromId, toId: L.toId, boardedAt: sessionStart, minutesFlown: 0, kmPerMinute: s.kmPerMinute, sessions: 0, timeZone, seatPref, seq: leg + 1 };
         passes[leg] = pass;
       }
       pass.minutesFlown += used / s.kmPerMinute;
@@ -63,7 +63,7 @@ export function livePass(
   const cities = [plan.departureId, ...plan.stops];
   const base: LegPass = passes[index] ?? {
     legIndex: index, fromId: cities[index]!, toId: plan.stops[index]!, boardedAt: active.startedAt,
-    minutesFlown: 0, kmPerMinute: active.kmPerMinute, sessions: 0, timeZone, seatPref: active.seatPref,
+    minutesFlown: 0, kmPerMinute: active.kmPerMinute, sessions: 0, timeZone, seatPref: active.seatPref, seq: index + 1,
   };
   return { ...base, minutesFlown: base.minutesFlown + active.elapsedMinutes };
 }

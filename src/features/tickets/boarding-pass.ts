@@ -3,135 +3,65 @@
  *  - "boarding": issued when the leg starts (first focus session on it)
  *  - "in-flight": the route bar fills as sessions complete
  *  - "arrived": an ARRIVED stamp lands and the stub tears off along the perforation
- * Rendered with the same pixel engine and bitmap fonts as the postcards.
+ * Laid out like an airline's printed pass — passenger, cabin, gate, sequence number, stacked barcode and a stub
+ * that repeats what the crew needs — for the fictional AIRMIND AIR. Rendered with the same pixel engine and bitmap fonts as the postcards.
  */
-import { getCity } from "@/data";
-import { legDistanceKm } from "@/features/travel/graph";
 import { getScene } from "@/features/postcards/scenes";
 import { SCENE_H, SCENE_W } from "@/features/postcards/template";
 import { PixelCanvas, rng, type Color } from "@/features/postcards/pixel/canvas";
+import { mix, relight } from "@/features/postcards/light";
+import { hash, type BoardingPassContent } from "./boarding-pass-content";
 import { FONT_3x5, FONT_5x7, drawText, measureText } from "@/features/postcards/pixel/font";
 
-export type PassState = "boarding" | "in-flight" | "arrived";
-
-export interface BoardingPassInput {
-  fromId: string;
-  toId: string;
-  /** When the leg was boarded (start of its first session), epoch ms. */
-  boardedAt: number;
-  /** Focus minutes flown on this leg so far. */
-  minutesFlown: number;
-  /** km per focus minute in force for this leg. */
-  kmPerMinute: number;
-  /** Sessions completed on this leg so far. */
-  sessions: number;
-  /** Set once the leg is complete. */
-  arrivedAt?: number;
-  timeZone: string;
-  /** "window" = authentic A/F window seat matching the cabin window; "crew" = cabin crew CREW pass. */
-  seatPref?: "window" | "crew";
-}
-
-export interface BoardingPassContent {
-  state: PassState;
-  toId: string;
-  flight: string;
-  seat: string;
-  from: { code: string; name: string };
-  to: { code: string; name: string };
-  date: string; // MM.DD
-  year: string;
-  boarding: string; // HH:MM
-  arrived?: string; // HH:MM
-  km: number;
-  focusMinutes: number; // minutes needed for the whole leg
-  kmPerMinute: number;
-  progress: number; // 0..1
-  sessions: number;
-}
-
-const hash = (s: string) => [...s].reduce((h, ch) => (Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0), 2166136261);
-
-function clock(ms: number, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms));
-  const p = (t: string) => parts.find((x) => x.type === t)?.value ?? "";
-  return { date: `${p("month")}.${p("day")}`, year: p("year"), time: `${p("hour")}:${p("minute")}` };
-}
-
-export function buildBoardingPass(input: BoardingPassInput): BoardingPassContent {
-  const from = getCity(input.fromId), to = getCity(input.toId);
-  const km = legDistanceKm(from.id, to.id);
-  const focusMinutes = km / input.kmPerMinute;
-  const progress = Math.min(1, (input.minutesFlown * input.kmPerMinute) / km);
-  const state: PassState = input.arrivedAt !== undefined ? "arrived" : input.sessions > 0 || input.minutesFlown > 0 ? "in-flight" : "boarding";
-  // the seat belongs to the flight, so it never changes between the live, preview and stored pass
-  const h = hash(`seat|${from.code}|${to.code}`);
-  const seat = input.seatPref === "crew" ? "CREW" : `${1 + (h % 38)}${"AF"[(h >>> 8) % 2]}`;
-  // like a real pass: boarding in the departure city's local time, arrival in the destination's
-  // crew work in UTC ("Zulu"): a CREW pass shows both times in Z, as on a crew roster
-  const zulu = input.seatPref === "crew";
-  const b = clock(input.boardedAt, zulu ? "UTC" : from.tz ?? input.timeZone);
-  return {
-    state,
-    toId: to.id,
-    flight: `AM ${100 + (hash(from.code + to.code) % 900)}`,
-    seat,
-    from: { code: from.code, name: from.name.en },
-    to: { code: to.code, name: to.name.en },
-    date: b.date,
-    year: b.year,
-    boarding: zulu ? `${b.time}Z` : b.time,
-    arrived: input.arrivedAt !== undefined ? `${clock(input.arrivedAt, zulu ? "UTC" : to.tz ?? input.timeZone).time}${zulu ? "Z" : ""}` : undefined,
-    km: Math.round(km),
-    focusMinutes: Math.ceil(focusMinutes),
-    kmPerMinute: input.kmPerMinute,
-    progress: state === "arrived" ? 1 : progress,
-    sessions: input.sessions,
-  };
-}
+export * from "./boarding-pass-content";
 
 /* ------------------------------------------------------------------ */
 
-export const PASS_W = 252;
-export const PASS_H = 100;
-const BODY_W = 182; // printed area of the main coupon
-const STUB_X = 186; // the perforation runs down x = STUB_X - 1
-const STUB_W = 60;
+export const PASS_W = 280;
+export const PASS_H = 112;
+const STUB_X = 208; // the perforation runs down x = STUB_X - 1
+const STUB_W = 72;
+const HEAD = 15;
 
 const C = {
-  paper: "#f4ecd8", paperShade: "#e4d8bc", edge: "#d2c29c",
+  paper: "#f8f2e2", paperShade: "#ece2ca", tint: "#eadfc6", edge: "#cdbd96",
   ink: "#283152", inkSoft: "#6f6b74", rule: "#d3c29e",
   frame: "#c9ccd4", frameDark: "#9aa0ae", glass: "#e9eef2",
-  stamp: "#c0392b", ok: "#3d7a4f",
+  stamp: "#c0392b",
 };
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-function planeSprite(c: PixelCanvas, x: number, y: number, color: Color) {
-  // 9 x 7 pixel airliner pointing right
-  const rows = ["...#.....", "...##....", "#..###...", "#########", "#..###...", "...##....", "...#....."];
-  rows.forEach((row, j) => [...row].forEach((bit, i) => { if (bit === "#") c.set(x + i, y + j, color); }));
+const PLANE = ["...#.....", "...##....", "#..###...", "#########", "#..###...", "...##....", "...#....."];
+function planeSprite(c: PixelCanvas, x: number, y: number, color: Color, scale = 1) {
+  PLANE.forEach((row, j) => [...row].forEach((bit, i) => { if (bit === "#") c.rect(x + i * scale, y + j * scale, scale, scale, color); }));
 }
 
-function card(c: PixelCanvas, x0: number, x1: number, accent: Color) {
-  c.rect(x0, 0, x1 - x0, PASS_H, C.paper);
-  const r = rng(x0 + 7);
-  for (let i = 0; i < (x1 - x0) * PASS_H * 0.015; i++) c.set(x0 + Math.floor(r() * (x1 - x0)), Math.floor(r() * PASS_H), C.paperShade);
-  c.rect(x0, 0, x1 - x0, 13, accent);
-  c.hline(x0, x1 - 1, PASS_H - 1, C.edge);
+const small = (c: PixelCanvas, text: string, x: number, y: number, color: Color = C.inkSoft) => drawText(c, text, x, y, { font: FONT_3x5, color });
+const bold = (c: PixelCanvas, text: string, x: number, y: number, color: Color = C.ink) => drawText(c, text, x, y, { font: FONT_5x7, color });
+const w3 = (t: string) => measureText(t, FONT_3x5), w5 = (t: string) => measureText(t, FONT_5x7);
+function field(c: PixelCanvas, x: number, y: number, title: string, value: string) { small(c, title, x, y); bold(c, value, x, y + 7); }
+function pill(c: PixelCanvas, x: number, y: number, text: string) { c.rect(x, y - 1, w5(text) + 6, 9, C.ink); bold(c, text, x + 3, y, C.paper); }
+
+/** One coupon: stock with a fine wave tint, like the security print on ticket paper, under an airline-coloured head. */
+function coupon(c: PixelCanvas, accent: Color, seed: number) {
+  const w = c.width, h = c.height;
+  c.rect(0, 0, w, h, C.paper);
+  for (let k = -2; k < 14; k++) for (let x = 0; x < w; x++) c.set(x, HEAD + 6 + k * 8 + Math.sin((x + seed) / 11 + k * 0.7) * 3, C.tint);
+  c.rect(0, 0, w, HEAD, accent);
+  c.hline(0, w - 1, HEAD, mix(accent, "#000000", 0.35));
+  c.hline(0, w - 1, h - 1, C.edge);
 }
 
-/**
- * Destination view through an aircraft window: the city's postcard scene at half scale
- * (every other pixel), centred on the scene's landmark, so the whole view stays recognisable.
- */
-function windowView(c: PixelCanvas, toId: string, x: number, y: number, w: number, h: number) {
-  const scene = getScene(toId);
+/** The destination through an aircraft window, in the light you landed in. */
+function windowView(c: PixelCanvas, p: BoardingPassContent, x: number, y: number, w: number, h: number) {
+  const scene = getScene(p.toId);
   c.rect(x - 2, y - 2, w + 4, h + 4, C.frameDark);
   c.rect(x - 1, y - 1, w + 2, h + 2, C.frame);
   if (scene) {
-    const art = new PixelCanvas(SCENE_W, SCENE_H);
-    scene.draw(art);
+    const drawn = new PixelCanvas(SCENE_W, SCENE_H);
+    scene.draw(drawn);
+    const art = relight(drawn, p.light, hash(p.to.code));
     const [fx, fy] = scene.windowFocus ?? [SCENE_W / 2, SCENE_H / 2];
     const sx = Math.max(0, Math.min(SCENE_W - w * 2, Math.round(fx - w)));
     const sy = Math.max(0, Math.min(SCENE_H - h * 2, Math.round(fy - h)));
@@ -145,127 +75,119 @@ function windowView(c: PixelCanvas, toId: string, x: number, y: number, w: numbe
   for (let k = 0; k < 5; k++) c.set(x + 2 + k, y + 2 + k, C.glass);
 }
 
-function label(c: PixelCanvas, x: number, y: number, title: string, value: string) {
-  drawText(c, title, x, y, { font: FONT_3x5, color: C.inkSoft });
-  drawText(c, value, x, y + 7, { font: FONT_5x7, color: C.ink });
+/**
+ * The wide stacked barcode printed passes carry (PDF417's look: its real start and stop bars around rows of
+ * 17-module symbols). It is decoration: the symbols are drawn from the flight and hold no data.
+ */
+function stackedBarcode(c: PixelCanvas, x0: number, y0: number, symbols: number, rows: number, rowH: number, seed: string): number {
+  const bars = (x: number, y: number, widths: readonly number[]) => { widths.forEach((w, i) => { if (i % 2 === 0) c.rect(x, y, w, rowH, C.ink); x += w; }); return x; };
+  const r = rng(hash(seed));
+  let end = x0;
+  for (let row = 0; row < rows; row++) {
+    const y = y0 + row * rowH;
+    let x = bars(x0, y, [8, 1, 1, 1, 1, 1, 1, 3]);
+    for (let k = 0; k < symbols; k++) {
+      // four bars and four spaces, 1–6 modules each, 17 in all
+      const widths = [1, 1, 1, 1, 1, 1, 1, 1];
+      for (let left = 9; left > 0;) { const i = Math.floor(r() * 8); if (widths[i]! < 6) { widths[i]!++; left--; } }
+      x = bars(x, y, widths);
+    }
+    end = bars(x, y, [7, 1, 1, 3, 1, 1, 1, 2, 1]);
+  }
+  return end;
 }
 
 function arrivedStamp(c: PixelCanvas, cx: number, cy: number, p: BoardingPassContent) {
   const r = rng(91);
-  // the stamp's pressed area hides the dashed route underneath
-  c.disc(cx, cy, 15.5, C.paper);
-  for (const rad of [17, 15.5]) for (let a = 0; a < 360; a += 2) {
+  // the stamp's pressed area hides the route underneath
+  c.disc(cx, cy, 17, C.paper);
+  for (const rad of [18.5, 17]) for (let a = 0; a < 360; a += 2) {
     if (r() < 0.1) continue;
     const t = (a * Math.PI) / 180;
     c.set(Math.round(cx + Math.cos(t) * rad), Math.round(cy + Math.sin(t) * rad), C.stamp);
   }
-  const lines = ["ARRIVED", p.to.code, p.arrived ?? ""];
-  lines.forEach((text, i) => {
-    const w = measureText(text, FONT_3x5);
-    drawText(c, text, Math.round(cx - w / 2), cy - 8 + i * 6, { font: FONT_3x5, color: C.stamp });
-  });
+  ["ARRIVED", p.to.code, p.arrived ?? ""].forEach((text, i) => small(c, text, Math.round(cx - w3(text) / 2), cy - 8 + i * 6, C.stamp));
+}
+
+function mainCoupon(p: BoardingPassContent, accent: Color): PixelCanvas {
+  const c = new PixelCanvas(STUB_X, PASS_H), L = 10, R = STUB_X - 10, torn = p.state === "arrived";
+  coupon(c, accent, 0);
+  planeSprite(c, L, 4, C.paper);
+  bold(c, "AIRMIND AIR", L + 13, 4, C.paper);
+  const tag = torn ? "BOARDING PASS" : p.state === "boarding" ? "BOARDING PASS · NOW BOARDING" : p.progress >= 1 ? "LANDING" : `IN FLIGHT ${Math.round(p.progress * 100)}%`;
+  small(c, tag, R - w3(tag), 5, C.paper);
+
+  field(c, L, 20, "NAME OF PASSENGER", p.passenger);
+  small(c, "CABIN", R - w5(p.cabin), 20); bold(c, p.cabin, R - w5(p.cabin), 27);
+
+  // route: big codes, dashed arc, plane placed by progress
+  const big = (text: string, x: number) => drawText(c, text, x, 40, { font: FONT_5x7, scale: 3, color: C.ink });
+  const toX = R - measureText(p.to.code, FONT_5x7, 3);
+  big(p.from.code, L); big(p.to.code, toX);
+  const rx0 = L + measureText(p.from.code, FONT_5x7, 3) + 7, rx1 = toX - 8, ry = 52, mid = Math.round((rx0 + rx1) / 2);
+  const arc = (t: number) => ry - Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * 7;
+  for (let x = rx0; x <= rx1; x++) {
+    const t = (x - rx0) / (rx1 - rx0), flown = t <= p.progress;
+    if (flown || x % 3 === 0) { c.set(x, arc(t), flown ? accent : C.inkSoft); if (flown) c.set(x, arc(t) + 1, accent); }
+  }
+  if (torn) arrivedStamp(c, mid, 51, p);
+  else planeSprite(c, Math.min(rx1 - 8, Math.max(rx0, Math.round(rx0 + (rx1 - rx0) * p.progress) - 4)), Math.round(arc(p.progress)) - 3, C.ink);
+  small(c, p.from.name, L, 63); small(c, p.to.name, R - w3(p.to.name), 63);
+
+  // the line a passenger reads at the gate
+  for (let x = L; x <= R; x += 2) c.set(x, 71, C.rule);
+  field(c, L, 74, "FLIGHT", p.flight);
+  field(c, 52, 74, "DATE", p.day);
+  field(c, 94, 74, "GATE", p.gate);
+  field(c, 122, 74, "BOARDING", p.boarding);
+  small(c, "SEAT", 164, 74); pill(c, 164, 81, p.seat);
+
+  const end = stackedBarcode(c, L, 93, 4, 7, 2, `${p.flight}${p.seat}${p.date}`) + 6;
+  small(c, `SEQ ${p.seq}`, end, 94, C.ink);
+  small(c, `${fmt(p.km)} KM · ${p.focusMinutes} MIN`, end, 102);
+  return c;
+}
+
+function stubCoupon(p: BoardingPassContent, accent: Color): PixelCanvas {
+  // torn off, it gives up a few pixels so the gap fits on the same card
+  const torn = p.state === "arrived", W = torn ? STUB_W - 5 : STUB_W;
+  const c = new PixelCanvas(W, torn ? PASS_H - 2 : PASS_H), L = 7, R = W - 7;
+  coupon(c, accent, 40);
+  small(c, p.flight, L, 5, C.paper); small(c, p.day, R - w3(p.day), 5, C.paper);
+  windowView(c, p, Math.round(W / 2) - 18, 21, 36, 30);
+  const name = w3(p.passenger) <= R - L ? p.passenger : p.passenger.split("/")[0]!.slice(0, 14);
+  small(c, name, Math.round((W - w3(name)) / 2), 57);
+  const route = `${p.from.code} → ${p.to.code}`, font = measureText(route, FONT_5x7) <= R - L ? FONT_5x7 : FONT_3x5;
+  drawText(c, route, Math.round((W - measureText(route, font)) / 2), 65, { font, color: C.ink });
+  for (let x = L; x <= R; x += 2) c.set(x, 75, C.rule);
+  small(c, "SEAT", L, 78); pill(c, L, 85, p.seat);
+  small(c, "SEQ", R - w5(p.seq), 78); bold(c, p.seq, R - w5(p.seq), 85);
+  const foot = p.state === "arrived" ? `ARRIVED ${p.arrived ?? ""}`.trim() : "NOT FOR TRAVEL";
+  small(c, foot, Math.round((W - w3(foot)) / 2), 100, p.state === "arrived" ? C.stamp : C.inkSoft);
+  return c;
 }
 
 export function composeBoardingPass(p: BoardingPassContent, accent: Color): PixelCanvas {
-  const c = new PixelCanvas(PASS_W, PASS_H);
-  const torn = p.state === "arrived";
-  const stubShift = torn ? 6 : 0;
-  const stubDrop = torn ? 2 : 0;
-
-  // body
-  card(c, 0, STUB_X, accent);
-  drawText(c, "AIRMIND AIR", 8, 3, { font: FONT_5x7, color: C.paper });
-  const headerTag = !torn
-    ? (p.state === "boarding" ? "NOW BOARDING" : p.progress >= 1 ? "LANDING" : `IN FLIGHT ${Math.round(p.progress * 100)}%`)
-    : "BOARDING PASS";
-  drawText(c, headerTag, BODY_W - 6 - measureText(headerTag, FONT_3x5), 5, { font: FONT_3x5, color: C.paper });
-
-  // route: big codes, dashed arc, plane placed by progress
-  drawText(c, p.from.code, 10, 20, { font: FONT_5x7, scale: 3, color: C.ink });
-  const toW = measureText(p.to.code, FONT_5x7, 3);
-  drawText(c, p.to.code, BODY_W - 8 - toW, 20, { font: FONT_5x7, scale: 3, color: C.ink });
-  const rx0 = 66, rx1 = BODY_W - 14 - toW, ry = 30;
-  for (let x = rx0; x <= rx1; x++) {
-    const y = Math.round(ry - Math.sin((Math.PI * (x - rx0)) / (rx1 - rx0)) * 5);
-    const flown = x <= rx0 + (rx1 - rx0) * p.progress;
-    if (flown || x % 3 === 0) c.set(x, y, flown ? accent : C.inkSoft);
+  const c = new PixelCanvas(PASS_W, PASS_H), torn = p.state === "arrived", r = rng(17);
+  const main = mainCoupon(p, accent), stub = stubCoupon(p, accent);
+  // rounded outer corners, and a half-round punch where the coupons meet
+  const corner = (k: PixelCanvas, x: number, dir: number) => { for (const y of [0, k.height - 1]) { const d = y ? -1 : 1; for (const [i, j] of [[0, 0], [1, 0], [2, 0], [0, 1], [0, 2]] as const) k.set(x + i * dir, y + j * d, null); } };
+  corner(main, 0, 1); corner(stub, stub.width - 1, -1);
+  for (const y of [0, PASS_H - 1]) { main.disc(STUB_X, y, 3, null); stub.disc(-1, y ? stub.height - 1 : 0, 3, null); }
+  if (torn) for (let y = 0; y < PASS_H; y++) {
+    for (let k = Math.floor(r() * 3); k > 0; k--) main.set(STUB_X - k, y, null);
+    for (let k = Math.floor(r() * 3); k > 0; k--) stub.set(k - 1, y, null);
   }
-  const px = Math.round(rx0 + (rx1 - rx0) * p.progress) - 4;
-  const py = Math.round(ry - Math.sin(Math.PI * Math.min(1, Math.max(0, p.progress))) * 5) - 3;
-  planeSprite(c, Math.min(rx1 - 8, Math.max(rx0, px)), py, C.ink);
-  drawText(c, p.from.name, 10, 44, { font: FONT_3x5, color: C.inkSoft });
-  drawText(c, p.to.name, BODY_W - 8 - measureText(p.to.name, FONT_3x5), 44, { font: FONT_3x5, color: C.inkSoft });
-  if (!torn) {
-    const modeTag = p.kmPerMinute <= 20 ? "JETLINER" : "EXPRESS";
-    const mw = measureText(modeTag, FONT_3x5);
-    drawText(c, modeTag, Math.round((rx0 + rx1) / 2 - mw / 2), 39, { font: FONT_3x5, color: C.inkSoft });
-  }
-
-  // fields
-  for (let x = 10; x < BODY_W - 6; x += 2) c.set(x, 51, C.rule);
-  label(c, 10, 55, "FLIGHT", p.flight);
-  label(c, 66, 55, "DATE", p.date);
-  label(c, 122, 55, "BOARDING", p.boarding);
-  // Highlight SEAT as an inverted ink pill for crisp visual hierarchy
-  drawText(c, "SEAT", 10, 73, { font: FONT_3x5, color: C.inkSoft });
-  const seatW = measureText(p.seat, FONT_5x7);
-  c.rect(10, 79, seatW + 6, 9, C.ink);
-  drawText(c, p.seat, 13, 80, { font: FONT_5x7, color: C.paper });
-  label(c, 66, 73, "DISTANCE", `${fmt(p.km)} KM`);
-  label(c, 122, 73, "FOCUS", `${p.focusMinutes} MIN`);
-
-  // progress bar with one notch per completed session
-  const bx0 = 10, bx1 = 150, by = 91;
-  c.rect(bx0, by, bx1 - bx0, 3, C.rule);
-  c.rect(bx0, by, Math.round((bx1 - bx0) * p.progress), 3, accent);
-  for (let k = 1; k <= p.sessions; k++) {
-    const nx = bx0 + Math.round(((bx1 - bx0) * p.progress * k) / Math.max(1, p.sessions));
-    c.set(Math.min(bx1 - 1, nx), by - 1, C.ink);
-  }
-  const pct = `${Math.round(p.progress * 100)}%`;
-  drawText(c, pct, BODY_W - 6 - measureText(pct, FONT_3x5), by - 1, { font: FONT_3x5, color: C.ink });
-
-  // perforation (or torn edge)
-  const r = rng(17);
-  for (let y = 0; y < PASS_H; y++) {
-    if (torn) {
-      const bite = Math.floor(r() * 3);
-      for (let k = 0; k < bite; k++) c.set(STUB_X - 1 - k, y, null);
-    }
-  }
-
-  // stub
-  const sx = STUB_X + stubShift;
-  const stub = new PixelCanvas(STUB_W, PASS_H);
-  card(stub, 0, stub.width, accent);
-  drawText(stub, p.flight, Math.round((stub.width - measureText(p.flight, FONT_3x5)) / 2), 5, { font: FONT_3x5, color: C.paper });
-  windowView(stub, p.toId, 15, 19, 30, 32);
-  const leg = `${p.from.code} → ${p.to.code}`;
-  drawText(stub, leg, Math.round((stub.width - measureText(leg, FONT_3x5)) / 2), 58, { font: FONT_3x5, color: C.ink });
-  const seat = `SEAT ${p.seat}`;
-  drawText(stub, seat, Math.round((stub.width - measureText(seat, FONT_3x5)) / 2), 65, { font: FONT_3x5, color: C.inkSoft });
-  // Variable-width Code-128 style barcode derived from the flight
-  const bars = hash(`${p.flight}${p.seat}${p.date}`);
-  let bx = 9;
-  for (let i = 0; i < 20 && bx < 50; i++) {
-    const bw = ((bars >>> (i % 24)) & 1) ? 2 : 1;
-    const gap = ((bars >>> ((i + 7) % 24)) & 1) ? 2 : 1;
-    stub.rect(bx, 73, bw, 12, C.ink);
-    bx += bw + gap;
-  }
+  c.blit(main, 0, 0);
   if (torn) {
-    for (let y = 0; y < PASS_H; y++) { const bite = Math.floor(r() * 3); for (let k = 0; k < bite; k++) stub.set(k, y, null); }
-    const done = `ARRIVED ${p.arrived ?? ""}`.trim();
-    drawText(stub, done, Math.round((stub.width - measureText(done, FONT_3x5)) / 2), 89, { font: FONT_3x5, color: C.stamp });
+    // the stub has come away: a gap, and it hangs a little lower
+    const gap = new PixelCanvas(PASS_W, PASS_H);
+    gap.blit(stub, STUB_X + 5, 2);
+    c.blit(gap, 0, 0);
+  } else {
+    c.blit(stub, STUB_X, 0);
+    for (let y = 5; y < PASS_H - 5; y++) if (y % 4 < 2) c.set(STUB_X - 1, y, y < HEAD ? C.paper : C.edge);
   }
-  for (let y = 0; y < PASS_H; y++) for (let x = 0; x < stub.width; x++) {
-    const col = stub.get(x, y);
-    if (col && sx + x < PASS_W && y + stubDrop < PASS_H) c.set(sx + x, y + stubDrop, col);
-  }
-  // perforation dashes while the stub is still attached
-  if (!torn) for (let y = 0; y < PASS_H; y++) if (y % 3 !== 2) c.set(STUB_X - 1, y, y < 13 ? C.paper : C.edge);
-  // the arrival stamp lands in the open sky of the route, between the two city codes
-  if (torn) arrivedStamp(c, Math.round((rx0 + rx1) / 2), 32, p);
   return c;
 }
 

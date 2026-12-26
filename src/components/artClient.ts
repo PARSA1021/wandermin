@@ -84,33 +84,46 @@ export function artUrl(job: ArtJob): Promise<string> {
   return p;
 }
 
-/** A large, crisp PNG for sharing or saving (pixel art scaled up without smoothing). */
-export async function artPngFile(job: ArtJob, filename: string, scale = 5): Promise<File> {
-  const url = await artUrl(job);
-  const img = new Image();
-  img.src = url;
-  await img.decode();
+const loadArt = async (job: ArtJob) => { const img = new Image(); img.src = await artUrl(job); await img.decode(); return img; };
+
+/**
+ * A large, crisp PNG (pixel art scaled up without smoothing). Two jobs make one picture: the boarding pass
+ * above its postcard, each at a whole-number scale so both end up exactly as wide.
+ */
+export async function artPngFile(jobs: readonly ArtJob[], filename: string): Promise<File> {
+  const imgs = await Promise.all(jobs.map(loadArt));
+  const single = imgs.length === 1, width = 1680, gap = 60;
+  const sized = imgs.map((img) => { const k = Math.round(width / img.naturalWidth); return { img, w: img.naturalWidth * k, h: img.naturalHeight * k }; });
   const c = document.createElement("canvas");
-  c.width = img.naturalWidth * scale; c.height = img.naturalHeight * scale;
+  c.width = single ? sized[0]!.w : width + gap * 2;
+  c.height = sized.reduce((h, s) => h + s.h, 0) + (single ? 0 : gap * (sized.length + 1));
   const ctx = c.getContext("2d")!;
+  if (!single) { ctx.fillStyle = "#d9c9a4"; ctx.fillRect(0, 0, c.width, c.height); }
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, 0, 0, c.width, c.height);
+  let y = single ? 0 : gap;
+  for (const s of sized) { ctx.drawImage(s.img, (c.width - s.w) / 2, y, s.w, s.h); y += s.h + gap; }
   const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/png"));
   return new File([blob], `${filename}.png`, { type: "image/png" });
 }
 
-/** Share through the phone's share sheet when it can take image files; otherwise download. */
-export async function shareOrSave(job: ArtJob, filename: string, text: string): Promise<"shared" | "saved" | "cancelled"> {
-  const file = await artPngFile(job, filename);
-  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-  if (nav.share && nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file], title: "AIRMIND", text }); return "shared"; }
-    catch (e) { if ((e as Error).name === "AbortError") return "cancelled"; }
-  }
+/** Save to the device. */
+export function saveFile(file: File) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file);
   a.download = file.name;
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  return "saved";
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+}
+
+export const canShareImages = () => {
+  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+  try { return !!nav.share && !!nav.canShare?.({ files: [new File([""], "a.png", { type: "image/png" })] }); } catch { return false; }
+};
+
+/** Open the phone's share sheet with the picture. */
+export async function shareFile(file: File, text: string): Promise<"shared" | "cancelled"> {
+  try { await navigator.share({ files: [file], title: "AIRMIND", text }); return "shared"; }
+  catch (e) { if ((e as Error).name === "AbortError") return "cancelled"; throw e; }
 }

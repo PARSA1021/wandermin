@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { getCity } from "@/data";
+import type { PassJob } from "@/features/art/jobs";
 import { MAIL_NAME_MAX, MAIL_TEXT_MAX, mailPath } from "@/features/mail/mail";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
@@ -8,7 +9,9 @@ import { isCapacitorNative } from "@/lib/nativeBridge";
 import { FlipCard, Handwriting, mailJob, type Card } from "./MailCard";
 import { CheckIcon, SwapIcon } from "./MorphIcon";
 import { useOnline } from "./StatusStack";
-import { ShareButton } from "./PostcardViewer";
+import { ArtImage } from "./ArtImage";
+import { KeepPictures } from "./KeepPictures";
+import type { LegPass } from "@/features/tickets/passes";
 import { buzz } from "./session";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wandermin.vercel.app").replace(/\/$/, "");
@@ -20,7 +23,7 @@ export const SendIcon = () => (
 );
 
 /** Write on a postcard and send it as a link. Shown in place of the sheet it was opened from. */
-export function SendCard({ card, log, onBack }: { card: Card; log?: string; onBack: () => void }) {
+export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPass; log?: string; onBack: () => void }) {
   const { state, dispatch } = useApp();
   const { t, name: tr } = useI18n();
   const id = useId();
@@ -28,6 +31,8 @@ export function SendCard({ card, log, onBack }: { card: Card; log?: string; onBa
   const [message, setMessage] = useState("");
   const [penName, setPenName] = useState(state.settings.penName);
   const [side, setSide] = useState(true);
+  const [withPass, setWithPass] = useState(true);
+  const ticket: PassJob | null = pass?.arrivedAt !== undefined ? { kind: "pass", input: { ...pass, name: penName } } : null;
   const [result, setResult] = useState<null | "copied" | "manual">(null);
   const [link, setLink] = useState("");
   const city = tr(getCity(card.cityId).name);
@@ -38,7 +43,7 @@ export function SendCard({ card, log, onBack }: { card: Card; log?: string; onBa
 
   const send = async () => {
     buzz([12, 40, 20]);
-    const url = siteOrigin() + mailPath({ ...card, name: penName, message });
+    const url = siteOrigin() + mailPath({ ...card, name: penName, message, ...(ticket && withPass ? { pass: { boardedAt: ticket.input.boardedAt, kmPerMinute: ticket.input.kmPerMinute, seq: ticket.input.seq ?? 1, crew: ticket.input.seatPref === "crew" } } : {}) });
     setLink(url);
     dispatch({ type: "settings", patch: { penName: penName.trim() } });
     const sent = () => { if (state.replyTo) dispatch({ type: "reply-to", name: null }); };
@@ -79,6 +84,13 @@ export function SendCard({ card, log, onBack }: { card: Card; log?: string; onBa
             onFocus={() => setSide(true)} onChange={(e) => { setPenName(e.target.value); setResult(null); }}
             className="mt-1 min-h-12 w-full rounded-xl border border-line bg-paper px-4" />
         </div>
+        {ticket && (
+          <button type="button" role="switch" aria-checked={withPass} data-with-pass="" onClick={() => { buzz(6); setWithPass((v) => !v); setResult(null); }} className={`tap flex items-center gap-3 rounded-xl border p-2.5 text-left ${withPass ? "border-accent bg-accent/10" : "border-line bg-paper"}`}>
+            <ArtImage job={ticket} alt="" className={`w-28 shrink-0 ${withPass ? "" : "opacity-40"}`} />
+            <span className="min-w-0 flex-1 text-sm font-semibold">{t("mail.withPass")}</span>
+            <span aria-hidden="true" className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs ${withPass ? "border-accent bg-accent text-paper" : "border-line"}`}>{withPass ? "✓" : ""}</span>
+          </button>
+        )}
         <button type="button" data-send="" data-magnetic="" disabled={!message.trim()} aria-describedby={message.trim() ? undefined : `${id}-why`} onClick={send}
           className="tap cta flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-lg font-bold text-paper disabled:opacity-40"><SwapIcon done={!!result} off={<SendIcon />} on={<CheckIcon />} />{t("mail.share")}</button>
         {!message.trim() && <p id={`${id}-why`} className="-mt-1 text-center text-xs font-semibold text-ink-soft">{t("ui.whyMessage")}</p>}
@@ -88,7 +100,7 @@ export function SendCard({ card, log, onBack }: { card: Card; log?: string; onBa
         </div>
         {result === "manual" && <input readOnly aria-label={t("mail.linkLabel")} value={link} onFocus={(e) => e.target.select()} className="min-h-11 w-full rounded-xl border border-line bg-paper px-3 text-xs" />}
         <p className="text-xs text-ink-soft">{t("mail.privacy")}</p>
-        <ShareButton job={mailJob(card)} label={t("mail.image")} />
+        <KeepPictures card={mailJob(card)} pass={ticket} className="border-t border-line pt-3" />
       </div>
     </div>
   );

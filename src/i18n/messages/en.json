@@ -418,7 +418,9 @@
     "remove": "Remove from my postcards",
     "replyBanner": "You're on your way to a postcard for {name}.",
     "replyBannerAnon": "You're on your way to a postcard to reply with.",
-    "replyCancel": "Stop replying"
+    "replyCancel": "Stop replying",
+    "passAlt": "The boarding pass that came with it",
+    "withPass": "Send the boarding pass too"
   },
   "backup": {
     "remind": "{n} flights are saved only on this device. They are lost if you switch devices or clear browser data.",
@@ -687,5 +689,26 @@
     },
     "start": "Get my first postcard",
     "back": "Back to home"
+  },
+  "keep": {
+    "title": "Keep as a picture",
+    "what": {
+      "card": "Postcard",
+      "pass": "Ticket",
+      "both": "Both"
+    },
+    "save": "Save",
+    "share": "Share",
+    "saved": {
+      "card": "Postcard picture saved.",
+      "pass": "Boarding pass picture saved.",
+      "both": "Boarding pass and postcard saved as one picture."
+    },
+    "text": {
+      "card": "A postcard I got in {city} ✈️",
+      "pass": "My boarding pass to {city} ✈️",
+      "both": "My boarding pass and postcard from {city} ✈️"
+    },
+    "nameHint": "If the name you sign postcards with is in Latin letters, it is printed on the pass too."
   }
 }

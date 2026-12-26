@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildBoardingPass, renderBoardingPassSvg, PASS_W, PASS_H, type BoardingPassInput } from "@/features/tickets/boarding-pass";
+import { buildBoardingPass, passengerName, renderBoardingPassSvg, PASS_W, PASS_H, type BoardingPassInput } from "@/features/tickets/boarding-pass";
+import { mailPath, readMail, type Mail } from "@/features/mail/mail";
+import { legPasses } from "@/features/tickets/passes";
+import { computeJourney } from "@/features/travel/journey";
 import { LEGS } from "@/data";
 
 const base: BoardingPassInput = {
@@ -65,4 +68,35 @@ describe("boarding pass render", () => {
       expect(svg, `${a}→${b}`).not.toMatch(/NaN|undefined/);
     }
   }, 15_000);
+});
+
+describe("boarding pass as an airline prints it", () => {
+  it("lands at the same time as its postcard, also when one session crosses several cities", () => {
+    const plan = { departureId: "seoul", stops: ["tokyo", "osaka", "taipei"] }, ledger = [{ id: "a", completedAt: 1.8e12, startedAt: 1.8e12 - 7.2e6, focusedMs: 7.2e6, kmPerMinute: 50 }];
+    const passes = legPasses(plan, ledger, "Asia/Seoul"), cards = computeJourney(plan, ledger).arrivals;
+    expect(cards.length).toBe(3);
+    cards.forEach((c, i) => expect(Math.abs(c.arrivedAt - passes[i]!.arrivedAt!)).toBeLessThan(1000));
+  });
+  it("prints the passenger surname first, and never a garbled name", () => {
+    expect(passengerName("Parsa Moon")).toBe("MOON/PARSA");
+    expect(passengerName("José")).toBe("JOSE");
+    expect(passengerName("문성민")).toBe("TRAVELLER");
+    expect(passengerName("")).toBe("TRAVELLER");
+  });
+  it("numbers flights in trip order and keeps the gate with the route", () => {
+    const p = buildBoardingPass({ ...base, seq: 7 });
+    expect(p).toMatchObject({ seq: "007", day: "04 NOV", cabin: "EXPRESS" });
+    expect(p.gate).toMatch(/^[A-D]\d{1,2}$/);
+    expect(buildBoardingPass({ ...base, boardedAt: base.boardedAt + 9e8 }).gate).toBe(p.gate);
+  });
+  it("travels with a postcard link, and a tampered one is dropped", () => {
+    const mail = { cityId: "tokyo", fromId: "seoul", arrivedAt: Date.UTC(2026, 11, 26, 5), focusMinutes: 23, name: "P", message: "hi" };
+    const pass = { boardedAt: Date.UTC(2026, 11, 26, 4, 30), kmPerMinute: 50, seq: 3, crew: true };
+    const read = (m: Mail) => readMail("tokyo", mailPath(m).split("#")[1]!);
+    expect(read({ ...mail, pass })).toEqual({ ...mail, pass });
+    expect(read({ ...mail, style: "poster", pass })).toMatchObject({ style: "poster", pass });
+    expect(read(mail)!.pass).toBeUndefined();
+    expect(read({ ...mail, pass: { ...pass, kmPerMinute: 0 } })!.pass).toBeUndefined();
+    expect(read({ ...mail, pass: { ...pass, boardedAt: mail.arrivedAt + 9e6 } })!.pass).toBeUndefined();
+  });
 });

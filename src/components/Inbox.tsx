@@ -6,7 +6,7 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { ArtImage } from "./ArtImage";
 import { BottomSheet } from "./BottomSheet";
-import { FlipCard, Handwriting, mailJob } from "./MailCard";
+import { FlipCard, Handwriting, mailJob, mailPassJob } from "./MailCard";
 import { StateCard } from "./PixelArt";
 import { Stagger } from "./Stagger";
 import { buzz } from "./session";
@@ -42,6 +42,7 @@ export function Inbox({ showEmpty = false }: { showEmpty?: boolean }) {
             <button type="button" data-cursor={t("ui.cursorFlip")} aria-label={flipped ? t("postcard.showFront") : t("postcard.showBack")} onClick={() => setFlipped((f) => !f)} className="block w-full rounded-lg text-left">
               <FlipCard card={open} flipped={flipped}><Handwriting message={open.message || t("postcard.backGreeting", { city: city(open) })} name={open.name} /></FlipCard>
             </button>
+            {mailPassJob(open) && <ArtImage job={mailPassJob(open)!} alt={t("mail.passAlt")} />}
             <button type="button" onClick={() => setOpen(null)} className="tap min-h-12 rounded-xl bg-ink px-5 font-semibold text-paper">{t("common.close")}</button>
             <button type="button" onClick={() => { const gone = open; dispatch({ type: "drop-mail", id: gone.id }); setOpen(null); toast(t("ui.removed"), { action: { label: t("common.undo"), run: () => dispatch({ type: "keep-mail", mail: gone, now: gone.receivedAt }) } }); }} className="tap min-h-11 text-sm font-semibold text-ink-soft underline underline-offset-4">{t("mail.remove")}</button>
           </div>

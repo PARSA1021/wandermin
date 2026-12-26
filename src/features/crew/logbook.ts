@@ -3,7 +3,7 @@
  * (focus minutes on that leg) and UTC dates, the way cabin crew keep their flying hours.
  */
 import { getCity } from "@/data";
-import { buildBoardingPass } from "@/features/tickets/boarding-pass";
+import { buildBoardingPass } from "@/features/tickets/boarding-pass-content";
 import { legDistanceKm } from "@/features/travel/graph";
 import type { LegPass } from "@/features/tickets/passes";
 import type { CompletedSession } from "@/features/travel/journey";

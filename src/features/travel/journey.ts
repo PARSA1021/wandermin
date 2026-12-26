@@ -134,7 +134,8 @@ export function computeJourney(plan: TravelPlan, ledger: readonly CompletedSessi
         fromId: leg.fromId,
         legKm: leg.km,
         sessionId: s.id,
-        arrivedAt: s.completedAt,
+        // the moment this leg landed, counted back from the session's end — the same time its boarding pass shows
+        arrivedAt: s.kmPerMinute > 0 ? Math.round(s.completedAt - (Math.max(0, km + sessionKm(s) - legEnds[next]!) / s.kmPerMinute) * 60_000) : s.completedAt,
         focusMinutesAtArrival: minutes + (s.kmPerMinute > 0 ? neededKm / s.kmPerMinute : 0),
         ...(s.cardStyle ? { cardStyle: s.cardStyle } : {}), ...(s.nonstop ? { nonstop: true } : {}),
       });
