@@ -43,7 +43,7 @@ export function StatusStack() {
         {item && (
           <div key={item.id} data-toast={item.tone} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
             className="toast-in pointer-events-auto flex max-w-md items-center gap-2 rounded-2xl bg-ink py-1.5 pl-4 pr-1.5 text-sm text-paper shadow-xl">
-            <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-black ${item.tone === "error" ? "bg-[#f2b8a8] text-[#5a1a12]" : "bg-[#bfe3c8] text-[#1f4a2c]"}`}>{item.tone === "error" ? "!" : "✓"}</span>
+            <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-black ${item.tone === "error" ? "bg-[#f2b8a8] text-[#5a1a12]" : "bg-[#bfe3c8] text-[#1f4a2c]"}`}>{item.tone === "error" ? "!" : "✓"}</span>
             <span className="min-w-0 flex-1 py-1.5 font-semibold">{item.text}</span>
             {item.action && <button type="button" onClick={() => { item.action!.run(); dismissToast(item.id); }} className="min-h-11 shrink-0 rounded-xl px-3 font-bold underline underline-offset-4">{item.action.label}</button>}
             <button type="button" aria-label={t("common.close")} onClick={() => dismissToast(item.id)} className="grid h-11 w-9 shrink-0 place-items-center opacity-70">×</button>

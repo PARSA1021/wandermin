@@ -29,7 +29,7 @@ export function HowItWorksSheet({ open, onClose }: { open: boolean; onClose: () 
               return (
                 <li key={r.id} className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs ${active ? "border-accent bg-accent/10 font-bold text-ink" : "border-line bg-card text-ink-soft"}`}>
                   <span className="truncate text-ink">{t(`rewards.rank.${r.id}` as MessageKey)}</span>
-                  <span className="shrink-0 text-[11px] tabular">{t("rewards.cards", { n: r.cards })}</span>
+                  <span className="shrink-0 text-xs tabular">{t("rewards.cards", { n: r.cards })}</span>
                 </li>
               );
             })}

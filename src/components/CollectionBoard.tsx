@@ -98,7 +98,7 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
         ))}
         {shown.map((c) => {
           const r = routes.get(c.id);
-          const here = c.id === from;
+          const bound = c.id === journey?.currentLeg?.toId, here = c.id === from && !bound;
           const isHome = c.id === state.plan?.departureId;
           return (
             <li key={c.id} className="offscreen-lazy">
@@ -106,15 +106,14 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
                 className="tap ghost-card relative block w-full overflow-hidden rounded-md text-left"
                 aria-label={`${name(c.name)} · ${t("collection.locked")}`}>
                 <ArtImage job={ghostJob(c.id)} alt="" />
-                <span className="absolute inset-0 z-[2] flex flex-col items-center justify-center gap-1 p-2 text-center">
+                <span className="absolute inset-x-0 bottom-0 z-[2] flex h-[31%] flex-col justify-center px-2.5 leading-tight">
                   {isHome && !here && (
-                    <span className="rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-bold text-accent shadow-sm">
+                    <span className="absolute bottom-[calc(100%+.4rem)] left-2 rounded-md bg-card px-1.5 py-0.5 text-xs font-bold text-accent">
                       {t("collection.departureTag")}
                     </span>
                   )}
-                  <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-dashed border-ink-soft/60 text-sm font-black text-ink-soft" aria-hidden="true">?</span>
-                  <span className="text-sm font-bold leading-tight text-ink">{name(c.name)}</span>
-                  <span className="text-[11px] text-ink-soft tabular">{here ? t("collection.here") : r ? t("collection.away", { minutes: r.minutes }) : ""}</span>
+                  <span className="truncate text-sm font-bold text-ink">{name(c.name)}</span>
+                  <span className="truncate text-xs text-ink-soft tabular">{bound ? t("collection.bound", { minutes: Math.ceil(journey!.currentLeg!.remainingKm / rate) }) : here ? t("collection.here") : r ? t("collection.away", { minutes: r.minutes }) : ""}</span>
                 </span>
               </button>
             </li>
@@ -128,7 +127,7 @@ export function CollectionBoard({ onOpen }: { onOpen: (a: Arrival) => void }) {
         </button>
       )}
       {got.length + rest.length === 0 && <p className="rounded-2xl border border-dashed border-line p-5 text-ink-soft">{t("journal.empty")}</p>}
-      <LockedCitySheet cityId={locked} route={locked ? routes.get(locked) ?? null : null} here={locked === from} job={locked ? ghostJob(locked) : null} onClose={() => setLocked(null)} />
+      <LockedCitySheet cityId={locked} route={locked ? routes.get(locked) ?? null : null} here={locked === from && locked !== journey?.currentLeg?.toId} job={locked ? ghostJob(locked) : null} onClose={() => setLocked(null)} />
     </section>
   );
 }

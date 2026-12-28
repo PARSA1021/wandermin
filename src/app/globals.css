@@ -8,23 +8,33 @@
 @theme {
   /* landscape phones (568px+) get the side rail; portrait phones (≤430px) keep the bottom tabs */
   --breakpoint-sm: 35rem;
-  --color-paper: #f4ecd8;
-  --color-paper-deep: #e9dfc8;
-  --color-card: #fbf6ea;
-  --color-line: #d9cba8;
-  --color-ink: #283152;
-  --color-ink-soft: #5f5b66;
-  --color-accent: #b83a2b;
-  --color-accent-deep: #8f2c24;
-  --color-sky: #3a5a9a;
-  --color-ok: #3d7a4f;
-  --color-map-sea: #dfe7ea;
-  --color-map-land: #efe4c8;
-  --color-map-land-dot: #dccba0;
-  --color-map-coast: #c9b88e;
-  --color-map-grid: #cfdade;
-  --color-map-city: #9a9480;
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* aerogramme paper: the thin pale-blue sheet that folds into its own airmail envelope */
+  --color-paper: #e4edf5;
+  --color-paper-deep: #d0deea;
+  --color-card: #fcfdfe;
+  --color-line: #b7c9d9;
+  --color-ink: #17284a;
+  --color-ink-soft: #4a5b76;
+  --color-accent: #c8321f;
+  --color-accent-deep: #97230f;
+  --color-sky: #2b5cab;
+  --color-ok: #2f7550;
+  /* one type scale for every device; nothing below 13px */
+  --text-xs: 0.8125rem; --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem; --text-sm--line-height: 1.5;
+  --text-lg: 1.125rem; --text-lg--line-height: 1.4;
+  --text-xl: 1.3125rem; --text-xl--line-height: 1.35;
+  --text-2xl: 1.625rem; --text-2xl--line-height: 1.25;
+  --text-3xl: 2rem; --text-3xl--line-height: 1.2;
+  /* sheets of paper, then controls on them, then small things in controls */
+  --radius-3xl: 1.125rem; --radius-2xl: 0.875rem; --radius-xl: 0.625rem;
+  --color-map-sea: #cbddec;
+  --color-map-land: #f8f6ee;
+  --color-map-land-dot: #dfe0d6;
+  --color-map-coast: #9fb4c7;
+  --color-map-grid: #bdd1e2;
+  --color-map-city: #7689a0;
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 /* Dark theme: a night-flight palette. Pixel cards keep their own paper colours, like real cards. */
@@ -99,8 +109,13 @@ html[data-motion="reduce"] :is(.rise, .rise-late, .sheet-panel, .sheet-backdrop,
 
 /* badge & reward accents */
 .badge-earned { background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 12%, var(--color-card)), var(--color-card)); border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line)); }
-.pilot-card { background: linear-gradient(135deg, #283152 0%, #1d2540 100%); color: #f4ecd8; }
+.pilot-card { background: linear-gradient(135deg, #1b2f57 0%, #13213f 100%); color: #f4ecd8; }
 html[data-theme="dark"] .pilot-card { background: linear-gradient(135deg, #232a44 0%, #161b2e 100%); border-color: #3f4868; }
+
+/* The one ornament: the striped edge of an airmail envelope, on the sheet that matters most on a screen. */
+.airmail { position: relative; overflow: clip; } /* clip, not hidden: the start button inside must still stick to the screen */
+.airmail::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 7px; background: repeating-linear-gradient(115deg, #c8321f 0 16px, #fcfdfe 16px 25px, #2b5cab 25px 41px, #fcfdfe 41px 50px); }
+html[data-theme="dark"] .airmail::before { background: repeating-linear-gradient(115deg, #d4553f 0 16px, #1f2436 16px 25px, #5b84c9 25px 41px, #1f2436 41px 50px); }
 
 /* 3D postcard flip & airmail special-edition border */
 .pc-stage { perspective: 1200px; }
@@ -117,7 +132,7 @@ html[data-motion="reduce"] .pc-card { transition: none; }
 /* collection board: places not visited yet show as faded, sepia ghosts of their postcard */
 .ghost-card { background: var(--color-paper-deep); position: relative; }
 /* hide the card's text strip: an unvisited city has no arrival date or route yet */
-.ghost-card::before { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; z-index: 1; background: var(--color-paper-deep); }
+.ghost-card::before { content: ""; position: absolute; inset: auto 0 0 0; height: 31%; z-index: 1; background: var(--color-card); }
 .ghost-card img { opacity: .42; } /* the faded colours are baked into the image (artClient fade) */
 /* long lists: rows far off screen skip layout and paint until scrolled near */
 .offscreen-lazy { content-visibility: auto; contain-intrinsic-size: auto 180px; }
@@ -213,7 +228,7 @@ html[data-crew] .is-calm { --color-accent: #e3c27a; }
 html[data-big] aside { display: none; }
 html[data-big] main { max-width: none; padding: 0; }
 html[data-big] .flight { position: relative; box-sizing: border-box; min-height: 100dvh; max-width: none; justify-content: center; padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) 1.5rem max(1.5rem, env(safe-area-inset-left)); }
-html[data-big] .flight-window { width: min(86vw, 54dvh); }
+html[data-big] .flight-window { width: min(86vw, 50dvh); }
 html[data-big] .flight-clock { font-size: min(22vw, 13dvh); }
 html[data-big] .flight-clock[data-long] { font-size: min(15vw, 13dvh); }
 html[data-big] .flight > .calm-fade:last-child { max-width: 28rem; }

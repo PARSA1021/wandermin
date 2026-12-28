@@ -125,7 +125,7 @@ export default function ProfilePage() {
               <button key={m} role="radio" aria-checked={s.speedMode === m} onClick={() => dispatch({ type: "settings", patch: { speedMode: m } })}
                 className={`min-h-10 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold ${s.speedMode === m ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft"}`}>
                 <span className="block">{t(`speed.${m}.name`)}</span>
-                <span className="text-[11px] font-normal opacity-80">{t(`speed.${m}.short`)}</span>
+                <span className="text-xs font-normal opacity-80">{t(`speed.${m}.short`)}</span>
               </button>
             ))}
           </div>

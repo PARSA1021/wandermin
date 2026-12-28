@@ -68,7 +68,7 @@ export function WhyPage() {
         <div className="mt-5 grid grid-cols-4 gap-2 border-t border-line pt-4" role="radiogroup" aria-label={t("card.style")}>
           {CARD_STYLES.map((s) => (
             <button key={s} type="button" role="radio" aria-checked={style === s} onClick={() => { buzz(8); setStyle(s); setFlipped(false); }} className={`tap rounded-lg border-2 p-0.5 ${style === s ? "border-accent" : "border-transparent"}`}>
-              <ArtImage job={{ ...job, style: s }} alt="" className="rounded" /><span className="mt-1 block text-[11px] text-ink-soft">{t(`card.styles.${s}`)}</span>
+              <ArtImage job={{ ...job, style: s }} alt="" className="rounded" /><span className="mt-1 block text-xs text-ink-soft">{t(`card.styles.${s}`)}</span>
             </button>
           ))}
         </div>

@@ -37,7 +37,12 @@ export default function JournalPage() {
   const [view, setView] = useState<JournalView>("postcards");
   const [allBadges, setAllBadges] = useState(false);
   const [recap, setRecap] = useState<number | null>(null);
-  useEffect(() => { const v = TAB_OF[window.location.hash]; if (v) setView(v); }, []);
+  useEffect(() => {
+    const read = () => { const v = TAB_OF[window.location.hash]; if (v) setView(v); };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
   const [showAllPasses, setShowAllPasses] = useState(false);
   const [showAllSessions, setShowAllSessions] = useState(false);
   const [passOpen, setPassOpen] = useState<number | null>(null);
@@ -105,17 +110,16 @@ export default function JournalPage() {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl">{t("nav.journal")}</h1>
-          <p className="mt-1 text-sm text-ink-soft">{t("journal.subtitle")}</p>
         </div>
-        <div role="tablist" aria-label={t("nav.journal")} className="no-scrollbar relative -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <SlidingIndicator className="rounded-full bg-ink" />
+        <div role="tablist" aria-label={t("nav.journal")} className="relative grid grid-cols-3 gap-1 rounded-2xl border border-line bg-card p-1 sm:w-96">
+          <SlidingIndicator className="rounded-xl bg-ink" />
           {([
             ["postcards", "journal.viewPostcards"],
             ["passport", "journal.viewPassport"],
             ["log", "journal.viewLog"],
           ] as const).map(([id, key]) => (
             <button key={id} role="tab" aria-selected={view === id} onClick={() => { buzz(6); setView(id); }}
-              className={`tap min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 relative text-xs font-semibold ${view === id ? "border-transparent text-paper" : "border-line text-ink-soft"}`}>
+              className={`tap relative min-h-11 truncate rounded-xl px-2 text-sm font-semibold ${view === id ? "text-paper" : "text-ink-soft"}`}>
               {t(key)}
             </button>
           ))}
@@ -193,7 +197,7 @@ export default function JournalPage() {
                     <p className="truncate text-sm font-bold text-ink">{t(`rewards.badge.${b.id}.name` as MessageKey)}</p>
                     <p className="truncate text-xs text-ink-soft">{t(`rewards.badge.${b.id}.desc` as MessageKey)}</p>
                     {!b.earned && (
-                      <p className="mt-1 text-[11px] font-semibold text-ink-soft tabular">{fmt(b.current)} / {fmt(b.target)}</p>
+                      <p className="mt-1 text-xs font-semibold text-ink-soft tabular">{fmt(b.current)} / {fmt(b.target)}</p>
                     )}
                   </div>
                 </li>

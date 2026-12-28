@@ -313,7 +313,7 @@ export function WorldMap() {
           {customBox && (
             <>
               <span className="h-4 w-px bg-line" aria-hidden="true" />
-              <button type="button" onClick={() => { buzz(6); setCustomBox(null); }} aria-label={t("map.resetZoom")} className="tap grid h-9 px-2.5 place-items-center text-[11px] text-ink-soft hover:bg-paper-deep">↺</button>
+              <button type="button" onClick={() => { buzz(6); setCustomBox(null); }} aria-label={t("map.resetZoom")} className="tap grid h-9 px-2.5 place-items-center text-xs text-ink-soft hover:bg-paper-deep">↺</button>
             </>
           )}
         </div>
@@ -326,7 +326,7 @@ export function WorldMap() {
               <span className="rounded-md bg-ink px-2 py-0.5 font-mono text-xs font-bold text-paper">{selectedCity.code}</span>
               <b className="text-base">{name(selectedCity.name)}</b>
               <span className="text-xs text-ink-soft">· {name(getCountry(selectedCity.countryCode).name)}</span>
-              {model.visited.has(selectedCity.id) && <span className="rounded-full bg-ok/15 px-2 py-0.5 text-[11px] font-bold text-ok">✓ {t("journey.arrived")}</span>}
+              {model.visited.has(selectedCity.id) && <span className="rounded-full bg-ok/15 px-2 py-0.5 text-xs font-bold text-ok">✓ {t("journey.arrived")}</span>}
             </div>
             <p className="mt-1 text-xs text-ink-soft tabular">
               {t("arrival.landmark")}: {name(selectedCity.landmark.name)} · {localClock(now, selectedCity.tz)}
@@ -351,7 +351,7 @@ export function WorldMap() {
           </div>
         </div>
       ) : (
-        <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-[11px] text-ink-soft">
+        <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-ink-soft">
           <span>{t("map.tapHint")}</span>
           <span>{t("map.credit")}</span>
         </figcaption>

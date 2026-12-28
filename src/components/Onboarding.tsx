@@ -1,19 +1,18 @@
 "use client";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DEPARTURE_CITIES, getCity, getCountry } from "@/data";
+import { DEPARTURE_CITIES, getCity } from "@/data";
 import { rateOf } from "@/config/travel";
 import { suggestNext } from "@/features/travel/graph";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
-import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@/i18n";
-import { ArtImage } from "./ArtImage";
+import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from "@/i18n";
+import { FlipCard, Handwriting } from "./MailCard";
 import { ceilMinutes } from "@/features/focus/timer";
 import { buzz, startSession } from "./session";
 import { cabin } from "./cabin";
 import { secretTap } from "./PaperPlanes";
-import { SlidingIndicator } from "./SlidingIndicator";
 import { Notice } from "./Notice";
 import { ReplyBanner } from "./ReplyBanner";
 
@@ -80,119 +79,96 @@ export function Onboarding() {
   const landsFirst = leg !== undefined && flightMs < minutes * 60_000;
   const firstLabelTime = landsFirst ? t("timer.duration", { count: ceilMinutes(flightMs) }) : t("timer.duration", { count: minutes });
 
+  const [opened] = useState(() => Date.now());
+  const arrivesAt = opened + flightMs;
   const commitPlan = () => {
     dispatch({ type: "choose-departure", departureId: from });
     dispatch({ type: "set-destination", cityId: to });
   };
 
+  const crew = state.settings.seatPref === "crew";
+  // the whole idea in one gesture: a city's picture turns over and the line you wrote is on the back
+  const [turned, setTurned] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setTurned(true), 2400); return () => window.clearTimeout(id); }, []);
+  const choose = (id: string) => { buzz(8); setToPick(id); setTurned(false); };
+
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-xl flex-col justify-between gap-5 py-2 wideland:max-w-4xl">
-      {/* Brand header + instant language pills */}
+    <div className="mx-auto flex min-h-[calc(100dvh-2rem)] max-w-xl flex-col gap-5 wideland:max-w-5xl short:min-h-0">
       <header className="flex items-center justify-between gap-3">
         <div className="flex select-none items-center gap-2" onClick={secretTap}>
           <img src="/icons/icon-192.png" alt="" width={32} height={32} className="pixelated h-8 w-8 rounded-lg" />
-          <span className="text-sm font-black tracking-[0.22em] text-ink">AIRMIND</span>
+          <span className="text-sm font-black tracking-[0.18em]">AIRMIND</span>
         </div>
-        <div role="group" aria-label={t("onboarding.language")} className="relative flex overflow-hidden rounded-full border border-line bg-card text-xs font-semibold">
-          <SlidingIndicator className="bg-ink" />
-          {SUPPORTED_LOCALES.map((l) => (
-            <button key={l} lang={l} aria-pressed={locale === l} onClick={() => dispatch({ type: "settings", patch: { locale: l } })}
-              className={`relative min-h-9 whitespace-nowrap px-2.5 ${locale === l ? "text-paper" : "text-ink-soft"}`}>{LOCALE_LABELS[l]}</button>
-          ))}
-        </div>
+        <select aria-label={t("onboarding.language")} value={locale} onChange={(e) => dispatch({ type: "settings", patch: { locale: e.target.value as Locale } })} className="min-h-11 rounded-xl border border-line bg-card px-3 text-sm font-semibold">
+          {SUPPORTED_LOCALES.map((l) => <option key={l} value={l}>{LOCALE_LABELS[l]}</option>)}
+        </select>
       </header>
 
-      <div className="mb-1 empty:hidden"><Notice /><ReplyBanner /></div>
+      <div className="empty:hidden"><Notice /><ReplyBanner /></div>
 
-      {/* Hero headline + Boarding ticket preview */}
-      <div className="flex flex-col gap-5 wideland:grid wideland:grid-cols-[1.05fr_1fr] wideland:items-center wideland:gap-7">
-        <div className="flex flex-col gap-3">
-          <div>
-            <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{t("app.slogan")}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t("welcome.lead")} <Link href="/why" className="whitespace-nowrap font-semibold text-ink underline underline-offset-4">{t("why.link")}</Link></p>
-          </div>
-          <button type="button" role="switch" aria-checked={state.settings.seatPref === "crew"} data-crew-start="" onClick={() => { buzz(8); dispatch({ type: "settings", patch: { seatPref: state.settings.seatPref === "crew" ? "window" : "crew" } }); }}
-            className="tap inline-flex min-h-10 items-center gap-2 self-start text-sm font-semibold text-ink-soft">
-            <span aria-hidden="true" className={`flex h-6 w-10 items-center rounded-full p-0.5 transition-colors ${state.settings.seatPref === "crew" ? "justify-end bg-accent" : "justify-start bg-line"}`}><span className="h-5 w-5 rounded-full bg-card shadow" /></span>{t("crew.startAsCrew")}
-          </button>
+      <div className="flex flex-1 flex-col gap-5 wideland:grid wideland:grid-cols-[1fr_1.05fr] wideland:items-center wideland:gap-12 short:gap-6">
+        {/* the thing you get */}
+        <div className="wideland:order-2">
           {leg && (
-            <div data-tilt="" data-parallax="0.08"><ArtImage eager className="rise w-full" alt={`${name(getCity(from).name)} → ${name(getCity(to).name)}`}
-              job={{ kind: "pass", input: { fromId: from, toId: to, boardedAt: Date.now(), minutesFlown: 0, kmPerMinute: rate, sessions: 0, timeZone, seatPref: state.settings.seatPref } }} /></div>
+            <button type="button" data-welcome-card="" onClick={() => { buzz(8); setTurned((v) => !v); }} aria-label={t("welcome.flip")} className="block w-full rounded-lg text-left">
+              <FlipCard card={{ cityId: to, fromId: from, arrivedAt: arrivesAt, focusMinutes: ceilMinutes(flightMs) }} flipped={turned}><Handwriting message={t("welcome.sample")} name="" /></FlipCard>
+            </button>
           )}
         </div>
 
-        {/* Inline 1-screen flight selection (zero multi-page friction) */}
-        <div className="flex flex-col gap-4 rounded-3xl border border-line bg-card p-4 sm:p-5">
+        <div className="flex flex-col gap-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">{t("settings.departure")}</p>
-            <div role="radiogroup" aria-label={t("welcome.fromTitle")} className="mt-2 flex flex-wrap gap-1.5">
-              {DEPARTURE_CITIES.map((c) => {
-                const on = c.id === from;
-                return (
-                  <button key={c.id} type="button" role="radio" aria-checked={on}
-                    onClick={() => { buzz(8); setFrom(c.id); setToPick(null); setShowAll(false); }}
-                    className={`tap min-h-10 rounded-full border px-3 text-xs font-semibold transition-colors ${on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:border-ink"}`}>
-                    {name(c.name)} <span className="font-mono opacity-75">{c.code}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <h1 className="break-keep text-3xl font-bold tracking-tight wideland:not-short:text-[2.75rem] wideland:not-short:leading-[1.15] short:text-2xl">{t("app.slogan").replace(/[.。]$/, "")}</h1>
+            <p className="mt-2 max-w-prose break-keep text-base leading-relaxed text-ink-soft">{t("welcome.lead")}</p>
           </div>
 
-          <div className="border-t border-line pt-3.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">{t("home.nextDestination", { city: name(getCity(to).name) })}</p>
-            <ul role="radiogroup" aria-label={t("welcome.toTitle", { city: name(getCity(from).name) })} className="mt-2 grid gap-1.5">
-              {suggestions.map((s, i) => {
-                const city = getCity(s.cityId);
+          <fieldset>
+            <legend className="mb-2 flex w-full items-center justify-between gap-2 font-bold">{t("welcome.pick")}
+              <label className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-ink-soft">{t("welcome.departs")}
+                <select value={from} aria-label={t("welcome.fromTitle")} onChange={(e) => { setFrom(e.target.value); setToPick(null); setShowAll(false); setTurned(false); }} className="min-h-11 rounded-xl border border-line bg-card px-2 text-ink">
+                  {DEPARTURE_CITIES.map((c) => <option key={c.id} value={c.id}>{name(c.name)}</option>)}
+                </select>
+              </label>
+            </legend>
+            <ul role="radiogroup" aria-label={t("welcome.toTitle", { city: name(getCity(from).name) })} className={`grid grid-cols-3 gap-2 ${showAll ? "max-h-64 overflow-y-auto" : ""}`}>
+              {suggestions.map((s) => {
                 const on = s.cityId === to;
-                const min = Math.ceil(s.km / rate);
                 return (
                   <li key={s.cityId}>
-                    <button type="button" role="radio" aria-checked={on} onClick={() => { buzz(8); setToPick(s.cityId); }}
-                      className={`tap flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-left text-sm transition-colors ${on ? "border-accent bg-accent/10 font-bold text-ink" : "border-line bg-paper text-ink hover:border-ink"}`}>
-                      <span className="truncate">
-                        {name(city.name)} <span className="text-xs font-normal text-ink-soft">· {name(getCountry(city.countryCode).name)}</span>
-                      </span>
-                      <span className="flex shrink-0 items-center gap-1.5 text-xs tabular">
-                        {i === 0 && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">{t("welcome.shortest")}</span>}
-                        <span className="font-semibold text-ink-soft">{t("timer.duration", { count: min })}</span>
-                      </span>
+                    <button type="button" role="radio" aria-checked={on} onClick={() => choose(s.cityId)}
+                      className={`tap flex min-h-16 w-full flex-col items-center justify-center rounded-2xl border px-1 text-center ${on ? "border-ink bg-ink text-paper" : "border-line bg-card hover:border-ink"}`}>
+                      <span className="max-w-full truncate font-bold">{name(getCity(s.cityId).name)}</span>
+                      <span className={`text-xs tabular ${on ? "text-paper/80" : "text-ink-soft"}`}>{t("timer.duration", { count: Math.ceil(s.km / rate) })}</span>
                     </button>
                   </li>
                 );
               })}
             </ul>
-            {!showAll && allDirect.length > 3 && (
-              <button type="button" onClick={() => setShowAll(true)} className="tap mt-2 min-h-9 w-full rounded-xl border border-dashed border-line text-xs font-semibold text-ink-soft">
-                {t("welcome.moreFlights", { n: allDirect.length - 3 })}
-              </button>
-            )}
+            {!showAll && allDirect.length > 3 && <button type="button" onClick={() => setShowAll(true)} className="tap mt-1 min-h-11 text-sm font-semibold text-ink-soft underline underline-offset-4">{t("welcome.moreFlights", { n: allDirect.length - 3 })}</button>}
+          </fieldset>
+
+          <div className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-paper via-paper to-paper/0 px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 wideland:not-short:static wideland:not-short:mx-0 wideland:not-short:bg-none wideland:not-short:p-0">
+            <button type="button" onClick={() => {
+              buzz(20);
+              if (state.settings.cabinSound) cabin.start(state.settings.cabinVolume, state.settings.cabinMode);
+              commitPlan();
+              startSession(dispatch, state.settings, { minutes, activity: state.settings.activity, customActivity: state.settings.activity === "custom" ? state.settings.customActivity || undefined : undefined });
+              router.push("/focus");
+            }} data-magnetic="" className="tap cta flex min-h-15 w-full items-center justify-center rounded-2xl bg-accent px-5 text-lg font-bold text-paper">
+              {t("welcome.boardTime", { time: firstLabelTime })}
+            </button>
+            <p className="mt-2 text-center text-xs text-ink-soft wideland:text-left short:hidden">{t("welcome.private")}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 text-sm font-semibold text-ink-soft">
+            <button type="button" onClick={() => { buzz(8); commitPlan(); window.scrollTo({ top: 0 }); }} className="tap min-h-11 underline underline-offset-4">{t("welcome.later")}</button>
+            <Link href="/why" className="tap flex min-h-11 items-center underline underline-offset-4">{t("why.link")}</Link>
+            <button type="button" role="switch" aria-checked={crew} data-crew-start="" onClick={() => { buzz(8); dispatch({ type: "settings", patch: { seatPref: crew ? "window" : "crew" } }); }} className="tap inline-flex min-h-11 items-center gap-2">
+              <span aria-hidden="true" className={`flex h-5 w-9 items-center rounded-full p-0.5 ${crew ? "justify-end bg-accent" : "justify-start bg-line"}`}><span className="h-4 w-4 rounded-full bg-card shadow" /></span>{t("crew.startAsCrew")}
+            </button>
           </div>
         </div>
       </div>
-
-      {/* Primary instant-board footer */}
-      <footer className="sticky bottom-0 z-10 -mx-4 bg-gradient-to-t from-paper via-paper to-paper/0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 wideland:mx-auto wideland:w-full wideland:max-w-md">
-        <button type="button" onClick={() => {
-          buzz(20);
-          if (state.settings.cabinSound) cabin.start(state.settings.cabinVolume, state.settings.cabinMode);
-          commitPlan();
-          startSession(dispatch, state.settings, {
-            minutes,
-            activity: state.settings.activity,
-            customActivity: state.settings.activity === "custom" ? state.settings.customActivity || undefined : undefined,
-          });
-          router.push("/focus");
-        }} data-magnetic="" className="tap cta flex min-h-14 w-full items-center justify-center rounded-2xl bg-accent px-5 text-lg font-bold text-paper shadow-lg">
-          {t("welcome.boardTime", { time: firstLabelTime })}
-        </button>
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-ink-soft">
-          <span>{t("welcome.private")}</span>
-          <button type="button" onClick={() => { buzz(8); commitPlan(); window.scrollTo({ top: 0 }); }} className="tap min-h-9 shrink-0 font-semibold text-ink underline underline-offset-4">
-            {t("welcome.later")}
-          </button>
-        </div>
-      </footer>
     </div>
   );
 }

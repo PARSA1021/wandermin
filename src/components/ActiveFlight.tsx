@@ -151,7 +151,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
               {name(getCity(pass.fromId).name)} → {name(getCity(pass.toId).name)} · {t("companion.lands", { time: landsClock })}
               {leg && <> · {fmt(Math.round(legFlownKm))}/{fmt(Math.round(leg.legKm))} km</>}
             </p>
-            <p className="text-[11px] text-ink-soft/80 tabular" data-local-time="">
+            <p className="text-xs text-ink-soft/80 tabular" data-local-time="">
               {t("focus.localTime", { city: name(getCity(pass.toId).name), time: localClock(now, getCity(pass.toId).tz) })}
               {crew && <> · <span data-zulu="">{localClock(now, "UTC")}Z</span></>}
             </p>
@@ -163,7 +163,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
       {active.kind === "focus" && !active.together?.name && state.replyTo?.name && <p className="calm-note max-w-xs text-sm font-semibold" data-flying-to="">{t("to.flying", { name: state.replyTo.name })}</p>}
       {active.note && <p className="calm-note max-w-xs rounded-full bg-paper-deep/70 px-4 py-1.5 text-sm font-semibold">{t("note.onboard", { note: active.note })}</p>}
 
-      <div className="flight-window calm-dim relative aspect-square w-[min(74vw,20rem)] sm:[@media(min-height:561px)]:w-[clamp(12rem,calc(100dvh-31.75rem),26rem)] short:w-[min(32vw,calc(100dvh-9.5rem))]">
+      <div className="flight-window calm-dim relative aspect-square w-[min(74vw,20rem)] sm:[@media(min-height:561px)]:w-[clamp(12rem,calc(100dvh-32.75rem),26rem)] short:w-[min(32vw,calc(100dvh-9.5rem))]">
         <WindowView progress={flightProgress} paused={paused} now={now} destination={windowDest} skyZone={leg ? getCity(leg.toId).tz : undefined} calm={calm} />
         <TimerRing progress={elapsedMs(active, now) / active.plannedMs} paused={paused} kind={active.kind} />
       </div>

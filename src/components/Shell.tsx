@@ -64,7 +64,7 @@ function SidebarProgress() {
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-deep">
         <div className={`h-full rounded-full transition-[width] ${stats.dailyGoalMet ? "bg-ok" : "bg-accent"}`} style={{ width: `${Math.max(4, stats.dailyProgress * 100)}%` }} />
       </div>
-      <p className="mt-1.5 flex justify-between text-[11px] text-ink-soft tabular">
+      <p className="mt-1.5 flex justify-between text-xs text-ink-soft tabular">
         <span>{t("rewards.dailyGoalLabel")}</span>
         <span>{Math.round(stats.todayMinutes)}/{stats.dailyGoalMinutes}m</span>
       </p>
@@ -93,6 +93,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const lastTab = useRef<{ tab: number; dir?: "left" | "right" }>({ tab: tabOf(pathname) });
   const immersive = (pathname === "/focus" && !!state.active) || (!state.plan && !pathname.startsWith("/profile"));
+
+  // nothing to navigate yet: a newcomer sees the first screen and nothing else, on every device
+  const welcome = !state.plan && !state.gate && !pathname.startsWith("/profile");
 
   useEffect(() => {
     document.documentElement.dataset.motion = state.settings.reduceMotion ? "reduce" : "full";
@@ -132,18 +135,17 @@ export function Shell({ children }: { children: ReactNode }) {
       <TabTitle />
       <UndoToast />
       {/* tablet rail / desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-line bg-card/60 pl-[env(safe-area-inset-left)] sm:flex sm:w-[calc(5rem+env(safe-area-inset-left))] lg:w-64">
+      <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-r border-line bg-card/70 pl-[env(safe-area-inset-left)] sm:w-[calc(5.5rem+env(safe-area-inset-left))] lg:w-60 ${welcome ? "" : "sm:flex"}`}>
         <div className="px-3 pb-6 pt-6 lg:px-6">
           <div onClick={secretTap} className="select-none text-center text-sm font-black tracking-[0.18em] text-ink lg:text-left lg:text-lg">
-            <span className="lg:hidden">AM</span><span className="hidden lg:inline">AIRMIND</span>
+            <img src="/icons/icon-192.png" alt="AIRMIND" width={36} height={36} className="pixelated mx-auto h-9 w-9 rounded-lg lg:hidden" /><span className="hidden lg:inline">AIRMIND</span>
           </div>
-          <p className="mt-1 hidden text-xs text-ink-soft lg:block">{t("app.slogan")}</p>
         </div>
         <nav aria-label="Main" className="relative flex flex-1 flex-col gap-1 px-2 lg:px-3">
           <SlidingIndicator className="rounded-xl bg-ink" />
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined}
-              className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-medium transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${isActive(n.href) ? "text-paper" : "text-ink-soft hover:bg-paper-deep hover:text-ink"}`}>
+              className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-medium transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${isActive(n.href) ? "text-paper" : "text-ink-soft hover:bg-paper-deep hover:text-ink"}`}>
               <Icon>{n.icon}</Icon>
               <span className="leading-tight">{t(n.key)}</span>
               {n.href === "/" && state.active && !pathname.startsWith("/focus") && (
@@ -173,7 +175,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} aria-current={isActive(n.href) ? "page" : undefined} onClick={() => { if (!isActive(n.href)) buzz(8); }}
-                  className={`tap relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${isActive(n.href) ? "text-accent" : "text-ink-soft"}`}>
+                  className={`tap relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-medium ${isActive(n.href) ? "text-accent" : "text-ink-soft"}`}>
                   <span data-slide="" className={`relative grid h-8 w-14 place-items-center rounded-full transition-transform duration-300 ${isActive(n.href) ? "scale-105" : ""}`}>
                     <Icon>{n.icon}</Icon>
                     {n.href === "/" && state.active && (

@@ -75,7 +75,7 @@ export function CityOption({ option, onPick, launch, compact = false }: { option
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="font-semibold">{name(city.name)}</span>
-          {option.newCountry && <span className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-bold text-ink" data-new-country="">{t("destination.newStamp")}</span>}
+          {option.newCountry && <span className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-xs font-bold text-ink" data-new-country="">{t("destination.newStamp")}</span>}
         </span>
         <span className="block truncate text-xs text-ink-soft">{name(getCountry(city.countryCode).name)}{option.via.length > 0 && <> · {t("destination.via", { stops: option.via.map((id) => name(getCity(id).name)).join(", ") })}</>}</span>
         <span className="mt-1 block text-sm tabular">{t("destination.minutes", { km: fmt(Math.round(option.km)), minutes: total })}{total > usual + FIT_OVER_MIN && <>{" "}<span className="ml-1 inline-block whitespace-nowrap text-xs text-ink-soft">{t("destination.split", { minutes: usual, n: Math.ceil(total / usual) })}</span></>}</span>

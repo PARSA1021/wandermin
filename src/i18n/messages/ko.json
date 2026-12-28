@@ -35,7 +35,9 @@
     "firstCardTitle": "{city}에 도착하면 이 엽서를 써요",
     "oneTap": "바로 출발 →",
     "changeDest": "목적지 바꾸기",
-    "oneTapShort": "출발 →"
+    "oneTapShort": "출발 →",
+    "leftTo": "{city}까지 {minutes}분 남았어요",
+    "backToFlight": "비행으로 돌아가기"
   },
   "timer": {
     "start": "집중 시작",
@@ -159,12 +161,15 @@
       "night": "야간 비행",
       "rain": "창가 빗소리"
     },
-    "exactLandChip": "도착 · {time}",
-    "cappedNote": "{chosen}분을 골랐지만 {city}까지 {actual}분 남아서 도착 시 자동 착륙해요.",
+    "exactLandChip": "도착까지 {time}",
+    "cappedNote": "{city}까지는 {actual}분이면 도착해요. 더 오래 집중하려면 이어서 날아가세요.",
     "exactNote": "이번 {actual}분 비행으로 {km}km를 날아 {city}에 도착해요.",
     "partialNote": "이번 {actual}분 비행으로 {km}km 날아가요 (현재 구간 {pct}% 완료).",
     "extendRoute": "{city}까지 이어서 {chosen}분 채우기",
-    "localTime": "{city} 현지 {time}"
+    "localTime": "{city} 현지 {time}",
+    "howLong": "얼마나 집중할까요?",
+    "startFor": "{time} 집중 시작",
+    "activitySound": "활동·소리"
   },
   "arrival": {
     "title": "{city}에 오신 걸 환영해요!",
@@ -303,7 +308,7 @@
     "resetZoom": "초기화"
   },
   "welcome": {
-    "lead": "집중하면 먼 도시에서 엽서 한 장. 첫 비행은 7분이면 도착해요. 끝낸 일을 적어 간직하거나 보내 보세요.",
+    "lead": "집중하는 동안 비행기가 실제 도시로 날아가요. 도착하면 그 도시의 엽서에 오늘 끝낸 일을 적어요.",
     "sampleAlt": "엽서 예시: 도쿄",
     "how1Title": "시간을 고르고 집중해요",
     "how1": "집중하는 동안 비행기가 실제 도시로 날아가요. 언제든 일시정지할 수 있어요.",
@@ -312,7 +317,7 @@
     "how3Title": "간직하거나 보내요",
     "how3": "엽서함에 모으거나, 한마디를 적어 링크로 보낼 수 있어요.",
     "start": "시작하기",
-    "private": "가입 없이 바로 써요. 모든 기록은 이 기기에만 저장돼요.",
+    "private": "가입 없이 바로 써요. 기록은 이 기기에만 저장돼요.",
     "back": "뒤로",
     "progress": "{total}단계 중 {step}단계",
     "fromTitle": "어디에서 출발할까요?",
@@ -330,11 +335,15 @@
     "nSessions": "{minutes}분 세션 {n}번 정도면 도착해요. 진행 거리는 이어져요.",
     "awayOk": "앱을 나가거나 화면을 꺼도 시간은 계속 흘러요.",
     "board": "탑승하고 집중 시작 · {minutes}분",
-    "later": "나중에 할게요",
+    "later": "먼저 둘러보기",
     "howItWorks": "AIRMIND 사용법",
     "moreFlights": "직항 더 보기 ({n})",
     "landsInOne": "이 비행은 {time}이면 도착해요. 착륙하면 세션이 끝나요.",
-    "boardTime": "탑승하고 집중 시작 · {time}"
+    "boardTime": "{time} 집중하고 엽서 받기",
+    "pick": "어느 도시의 엽서를 받을까요?",
+    "departs": "출발",
+    "sample": "영어 단어 2장 외웠다. 다음엔 바다 보러 가자!",
+    "flip": "엽서를 누르면 뒤집어져요"
   },
   "notFound": {
     "title": "이 페이지는 지도 밖으로 날아갔어요",
@@ -358,7 +367,8 @@
     "busy": "지금 세션이 끝나면 목적지를 바꿀 수 있어요.",
     "showAll": "아직 못 간 도시 {n}곳 더 보기",
     "showLess": "가까운 곳만 보기",
-    "departureTag": "출발지 · 귀환 시 획득"
+    "departureTag": "출발지 · 귀환 시 획득",
+    "bound": "가는 중 · {minutes}분 남음"
   },
   "region": {
     "asia": "아시아",
@@ -372,7 +382,7 @@
     "body": "{city}까지 {time}"
   },
   "note": {
-    "label": "이번에 할 일 (선택)",
+    "label": "무엇을 끝낼까요? (선택)",
     "placeholder": "예: 영어 단어 2장",
     "carried": "지난 비행에서 이어진 할 일이에요",
     "onboard": "이번 비행: {note}",
@@ -823,7 +833,8 @@
     "earned": "{name}님이 {minutes}분을 집중하고 쓴 엽서예요.",
     "flyReply": "{minutes}분 집중하고 답장 쓰기",
     "flyReplyHint": "누르면 바로 출발해요. {city}에 도착하면 그 도시의 엽서로 답장할 수 있어요. 가입은 없어요.",
-    "chooseCity": "도시를 직접 고를래요"
+    "chooseCity": "도시를 직접 고를래요",
+    "short": "받는 사람"
   },
   "mini": {
     "open": "작은 창",
@@ -839,7 +850,7 @@
     "hint": "화면 가득 보기 (F)"
   },
   "fly": {
-    "button": "친구와 같이 타기",
+    "button": "친구와 함께",
     "title": "친구와 같은 비행기 타기",
     "body": "출발 시각을 정하고 링크를 보내면, 각자 집중하다가 같은 시각에 착륙해요.",
     "leaves": "언제 출발할까요?",

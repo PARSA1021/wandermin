@@ -14,7 +14,7 @@ function Postmark({ cell, today }: { cell: DayCell; today: boolean }) {
         {inked ? <><circle cx="20" cy="20" r="17.5" strokeWidth="2.4" /><circle cx="20" cy="20" r="13.5" strokeWidth="1" /><path d="M8.5 13.5h23M8.5 27.5h23" strokeWidth="1.1" /></>
           : <circle cx="20" cy="20" r="16.5" strokeWidth={today ? 1.8 : 1.2} strokeDasharray="3 3.5" />}
       </svg>
-      <span className={`absolute inset-0 grid place-items-center text-[11px] font-bold tabular ${inked ? "text-ink" : "text-ink-soft"}`}>{d}</span>
+      <span className={`absolute inset-0 grid place-items-center text-xs font-bold tabular ${inked ? "text-ink" : "text-ink-soft"}`}>{d}</span>
       <span className="sr-only">{date(Date.UTC(y, m - 1, d, 12), "UTC", { dateStyle: "medium" })}: {Math.round(cell.minutes)}</span>
     </span>
   );

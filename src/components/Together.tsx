@@ -36,7 +36,7 @@ function useInvite() {
 }
 
 /** Under the start button: agree on a time, send the link, wait at the gate. */
-export function TogetherButton({ lands, ms, note, onWaiting }: { lands: boolean; ms: number; note: string; onWaiting: () => void }) {
+export function TogetherButton({ className, lands, ms, note, onWaiting }: { className: string; lands: boolean; ms: number; note: string; onWaiting: () => void }) {
   const { state, dispatch, timeZone } = useApp();
   const { t, name } = useI18n();
   const id = useId();
@@ -60,7 +60,7 @@ export function TogetherButton({ lands, ms, note, onWaiting }: { lands: boolean;
   };
   return (
     <>
-      <button type="button" data-together-open="" onClick={() => { buzz(8); setOpen(true); }} className="tap -mt-2 min-h-12 w-full rounded-2xl border border-ink bg-paper px-4 font-semibold">{t("fly.button")}</button>
+      <button type="button" data-together-open="" onClick={() => { buzz(8); setOpen(true); }} className={className}>{t("fly.button")}</button>
       <BottomSheet open={open} onClose={() => setOpen(false)} labelledBy={`${id}-t`}>
         <div className="flex flex-col gap-4 px-5 pb-6 pt-2 sm:p-7">
           <div>

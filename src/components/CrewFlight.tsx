@@ -18,7 +18,7 @@ export function PhasePanel({ elapsedMs, plannedMs, now, landsAt }: { elapsedMs: 
     <div className="w-full rounded-2xl bg-[#16233f] px-4 py-3 text-left text-[#f3ead3]" data-phase={phase}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-bold">{t(`crew.phase.${phase}`)}</p>
-        <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-bold ${belt ? "border-[#e3c27a] text-[#e3c27a]" : "border-white/25 opacity-55"}`} data-belt={belt ? "on" : "off"}>
+        <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${belt ? "border-[#e3c27a] text-[#e3c27a]" : "border-white/25 opacity-55"}`} data-belt={belt ? "on" : "off"}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M2 12h6M16 12h6" /><rect x="8" y="8" width="8" height="8" rx="1.5" /></svg>{t(belt ? "crew.beltOn" : "crew.beltOff")}
         </span>
       </div>
@@ -30,7 +30,7 @@ export function PhasePanel({ elapsedMs, plannedMs, now, landsAt }: { elapsedMs: 
           </span>
         ))}
       </div>
-      <p className="mt-2 flex justify-between font-mono text-[11px] tabular"><span data-panel-zulu="">{localClock(now, "UTC")}Z</span><span>STA {localClock(landsAt, "UTC")}Z</span></p>
+      <p className="mt-2 flex justify-between font-mono text-xs tabular"><span data-panel-zulu="">{localClock(now, "UTC")}Z</span><span>STA {localClock(landsAt, "UTC")}Z</span></p>
     </div>
   );
 }
@@ -70,7 +70,7 @@ export function SectorReport({ pass, baseId, now }: { pass: LegPass; baseId: str
     <section className="mt-4 rounded-2xl bg-[#16233f] px-4 py-3 text-[#f3ead3] wideland:col-start-1" data-sector-report="" aria-label={t("crew.report")}>
       <h3 className="text-sm font-bold">{t("crew.report")}</h3>
       <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-2.5">
-        {rows.map(([k, v]) => <div key={k}><dt className="text-[11px] opacity-70">{k}</dt><dd className="font-mono text-sm font-bold tabular">{v}</dd></div>)}
+        {rows.map(([k, v]) => <div key={k}><dt className="text-xs opacity-70">{k}</dt><dd className="font-mono text-sm font-bold tabular">{v}</dd></div>)}
       </dl>
       <p className="mt-3 border-t border-white/15 pt-2.5 text-xs">{t("crew.layoverLine", { city: name(city.name), time: localClock(now, city.tz) })}</p>
     </section>

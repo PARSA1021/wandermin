@@ -35,7 +35,9 @@
     "firstCardTitle": "You'll write this postcard in {city}",
     "oneTap": "Fly now →",
     "changeDest": "Change destination",
-    "oneTapShort": "Fly →"
+    "oneTapShort": "Fly →",
+    "leftTo": "{minutes} min left to {city}",
+    "backToFlight": "Back to my flight"
   },
   "timer": {
     "start": "Start focus",
@@ -159,12 +161,15 @@
       "night": "Night flight",
       "rain": "Cockpit rain"
     },
-    "exactLandChip": "Land · {time}",
-    "cappedNote": "You picked {chosen} min, but {city} is {actual} min away — the session ends on landing.",
+    "exactLandChip": "Until landing · {time}",
+    "cappedNote": "{city} is only {actual} min away. To focus longer, fly on.",
     "exactNote": "This {actual}-min flight covers {km} km and lands in {city}.",
     "partialNote": "This {actual}-min flight covers {km} km ({pct}% of this leg).",
     "extendRoute": "Fly on to {city} to fill {chosen} min",
-    "localTime": "{city} local {time}"
+    "localTime": "{city} local {time}",
+    "howLong": "How long will you focus?",
+    "startFor": "Focus for {time}",
+    "activitySound": "Activity & sound"
   },
   "arrival": {
     "title": "Welcome to {city}!",
@@ -303,7 +308,7 @@
     "resetZoom": "Reset zoom"
   },
   "welcome": {
-    "lead": "Focus, and a postcard arrives from a faraway city. Your first flight lands in 7 minutes. Write what you finished, then keep it or send it.",
+    "lead": "While you focus, a plane flies to a real city. When it lands, you write what you finished on that city’s postcard.",
     "sampleAlt": "Sample postcard: Tokyo",
     "how1Title": "Pick a time and focus",
     "how1": "While you focus, a plane flies you to a real city. Pause anytime.",
@@ -312,7 +317,7 @@
     "how3Title": "Keep it or send it",
     "how3": "Collect your postcards, or add a message and send one as a link.",
     "start": "Get started",
-    "private": "No sign-up. Everything stays on this device.",
+    "private": "No sign-up. Your records stay on this device.",
     "back": "Back",
     "progress": "Step {step} of {total}",
     "fromTitle": "Where are you flying from?",
@@ -330,11 +335,15 @@
     "nSessions": "About {n} sessions of {minutes} minutes get you there — progress carries over.",
     "awayOk": "You can leave the app or lock the screen — time keeps counting.",
     "board": "Board and focus · {minutes} min",
-    "later": "Not now — go to Home",
+    "later": "Look around first",
     "howItWorks": "How AIRMIND works",
     "moreFlights": "More direct flights ({n})",
     "landsInOne": "This flight lands in {time} — the session ends as you land.",
-    "boardTime": "Board and focus · {time}"
+    "boardTime": "Focus {time}, get the postcard",
+    "pick": "Which postcard do you want first?",
+    "departs": "From",
+    "sample": "Two pages of vocabulary, done. Next time, the sea!",
+    "flip": "Tap the postcard to turn it over"
   },
   "notFound": {
     "title": "This page flew off the map",
@@ -358,7 +367,8 @@
     "busy": "You can change your destination once this session ends.",
     "showAll": "Show {n} more cities",
     "showLess": "Show nearest only",
-    "departureTag": "Home hub · Fly back to unlock"
+    "departureTag": "Home hub · Fly back to unlock",
+    "bound": "On the way · {minutes} min left"
   },
   "region": {
     "asia": "Asia",
@@ -372,7 +382,7 @@
     "body": "{time} to {city}"
   },
   "note": {
-    "label": "What will you do? (optional)",
+    "label": "What will you finish? (optional)",
     "placeholder": "e.g. 2 pages of vocabulary",
     "carried": "Carried over from your last flight",
     "onboard": "On this flight: {note}",
@@ -823,7 +833,8 @@
     "earned": "{name} focused for {minutes} minutes to write this.",
     "flyReply": "Focus {minutes} min and write back",
     "flyReplyHint": "Tap and you take off. On landing in {city}, answer with its postcard. No sign-up.",
-    "chooseCity": "I'll pick the city myself"
+    "chooseCity": "I'll pick the city myself",
+    "short": "Recipient"
   },
   "mini": {
     "open": "Mini window",
@@ -839,7 +850,7 @@
     "hint": "Fill the whole screen (F)"
   },
   "fly": {
-    "button": "Fly with a friend",
+    "button": "With a friend",
     "title": "Take the same flight",
     "body": "Pick a departure time and send the link. You each focus, and land at the same moment.",
     "leaves": "When do you leave?",

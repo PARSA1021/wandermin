@@ -180,7 +180,7 @@ export function Passport() {
         <Emblem color={cover.foil} />
         <div className="min-w-0 flex-1">
           <h2 id="passport-title" className="text-[15px] font-black tracking-[0.32em]">AIRMIND · {t("passport.title")}</h2>
-          <p className="text-[10px] font-bold tracking-[0.28em] opacity-80">PASSPORT · 여권 · 旅券</p>
+          <p className="text-xs font-bold tracking-[0.28em] opacity-80">PASSPORT · 여권 · 旅券</p>
         </div>
         <span className="rounded-full border border-current/50 px-2.5 py-0.5 text-xs font-bold tabular" aria-label={t("passport.stampsCount", { n: stamps.length, total: COUNTRIES.length })}>{stamps.length}/{COUNTRIES.length}</span>
       </div>
@@ -191,13 +191,13 @@ export function Passport() {
           <Guilloche id={gid} color={cover.wave} />
           <div className="relative px-4 pt-3 pb-2 sm:px-5">
             <div className="flex items-baseline justify-between gap-2 border-b border-[#283152]/15 pb-1.5">
-              <p className="text-[10px] font-black tracking-[0.2em] text-[#283152]">AIRMIND TRAVEL PASSPORT</p>
+              <p className="text-xs font-black tracking-[0.2em] text-[#283152]">AIRMIND TRAVEL PASSPORT</p>
               <p className="text-[9px] font-bold tracking-widest text-[#8a2a3a]">{t("passport.notDocument")}</p>
             </div>
             <div className="mt-2.5 flex gap-3 sm:gap-4">
               <div className="flex shrink-0 flex-col items-center gap-1">
                 <div className="h-[6.5rem] w-[5.2rem] overflow-hidden rounded-md border border-[#283152]/25 sm:h-[7.5rem] sm:w-[6rem]"><PixelPortrait seed={seed} /></div>
-                <p className="max-w-[6rem] truncate text-[10px] italic text-[#283152]/80" aria-hidden="true">{holder}</p>
+                <p className="max-w-[6rem] truncate text-xs italic text-[#283152]/80" aria-hidden="true">{holder}</p>
               </div>
               <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-3">
                 <Field ko={t("passport.type")} en="Type" value={crew ? "PC" : "P"} mono />
@@ -244,7 +244,7 @@ export function Passport() {
                     );
                   })}
                 </ul>
-                <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 font-mono text-[10px] text-ink-soft">— {pi + 1 + 2} —</span>
+                <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 font-mono text-xs text-ink-soft">— {pi + 1 + 2} —</span>
               </li>
             ))}
           </ol>

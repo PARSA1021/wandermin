@@ -29,6 +29,11 @@ describe("a postcard sent as a link", () => {
   ])("refuses a damaged link: %s", (_, hash) => expect(readMail("tokyo", hash)).toBeNull());
 });
 
+it("a saved route with a flight that no longer exists is cut there instead of breaking the app", () => {
+  const s = { ...initialState(), plan: { departureId: "seoul", stops: ["busan", "tokyo", "osaka"] } };
+  expect(readState(JSON.stringify(s))).toMatchObject({ lost: true, state: { plan: { stops: ["busan"] } } });
+});
+
 describe("short links", () => {
   const pass = { boardedAt: mail.arrivedAt - 23 * 60_000, kmPerMinute: 46.5, seq: 3, crew: true };
   const old = (m: Mail) => mailId(m).split("#")[1]!;

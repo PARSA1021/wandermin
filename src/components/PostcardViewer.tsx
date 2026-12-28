@@ -52,7 +52,7 @@ export function PostcardViewer({ arrival, onClose }: { arrival: Arrival | null; 
     <FlipCard card={card} flipped={flipped} special={special} footer={footerTags}>
       {log || session?.note ? (
         <>
-          <p className="text-[10px] font-bold text-[#5f5b66]">{log ? t("log.onCard") : t("postcard.flightNote")}</p>
+          <p className="text-xs font-bold text-[#5f5b66]">{log ? t("log.onCard") : t("postcard.flightNote")}</p>
           <div className="mt-1"><CardText text={log || `${session?.noteDone ? "✓ " : ""}${session?.note}`} /></div>
         </>
       ) : <p className="text-xs italic text-[#5f5b66]">{t("postcard.backGreeting", { city: name(city.name) })}</p>}
@@ -70,7 +70,7 @@ export function PostcardViewer({ arrival, onClose }: { arrival: Arrival | null; 
         <div className="wideland:col-start-2">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="pc-view-title" className="text-xl font-bold">{name(city.name)} <span className="text-base font-normal text-ink-soft">· {name(country.name)}</span></h2>
-            {session?.nonstop && <span className="rounded-full bg-[#f6e7b8] px-2 py-0.5 text-[10px] font-bold text-[#6b5210]">✦ {t("flight.nonstop")}</span>}
+            {session?.nonstop && <span className="rounded-full bg-[#f6e7b8] px-2 py-0.5 text-xs font-bold text-[#6b5210]">✦ {t("flight.nonstop")}</span>}
           </div>
           <p className="mt-1 text-sm text-ink-soft">{date(arrival.arrivedAt, undefined, { dateStyle: "long" })} · {t("arrival.reached", { minutes: Math.round(arrival.focusMinutesAtArrival) })}</p>
           <div className="mt-4 wideland:hidden">{cardBlock}</div>

@@ -20,7 +20,7 @@ export function CardStylePicker({ sessionId, job, className = "" }: { sessionId:
             onClick={() => { buzz(8); dispatch({ type: "card-style", sessionId, style }); }}
             className={`tap rounded-lg border-2 p-0.5 text-center ${now === style ? "border-accent" : "border-transparent"}`}>
             <ArtImage job={{ ...job, style }} alt="" className="rounded" />
-            <span className={`mt-1 block text-[11px] leading-tight ${now === style ? "font-bold text-ink" : "text-ink-soft"}`}>{t(`card.styles.${style}`)}</span>
+            <span className={`mt-1 block text-xs leading-tight ${now === style ? "font-bold text-ink" : "text-ink-soft"}`}>{t(`card.styles.${style}`)}</span>
           </button>
         ))}
       </div>

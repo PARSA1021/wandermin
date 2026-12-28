@@ -5,7 +5,7 @@ import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { Onboarding } from "@/components/Onboarding";
 import { ActiveFlight } from "@/components/ActiveFlight";
-import { FlightSetup } from "@/components/FlightSetup";
+import { HomeScreen } from "@/components/HomeScreen";
 import { GateCard } from "@/components/Together";
 import { secondPhase, useNow } from "@/components/hooks";
 
@@ -30,11 +30,11 @@ export default function FocusPage() {
 
   return (
     <>
-      <h1 className="sr-only">{t("nav.focus")}</h1>
+      {(active || state.gate) && <h1 className="sr-only">{t("nav.focus")}</h1>}
       {!active && state.gate ? <GateCard gate={state.gate} /> : active ? (
         <ActiveFlight active={active} now={now} onJustFinished={() => setJustFinished(true)} />
       ) : (
-        <FlightSetup now={now} justFinished={justFinished} onClearFinished={() => setJustFinished(false)} />
+        <HomeScreen justFinished={justFinished} onClearFinished={() => setJustFinished(false)} />
       )}
     </>
   );

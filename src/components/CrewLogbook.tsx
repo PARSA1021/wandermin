@@ -20,11 +20,11 @@ export function CrewLogbook({ now }: { now: number }) {
     <section id="crew-log" aria-labelledby="crew-log-title" className="scroll-mt-4 overflow-hidden rounded-3xl border border-line bg-card" data-crew-log="">
       <div className="flex items-baseline justify-between gap-3 bg-[#283152] px-5 py-3 text-[#f2d9a0]">
         <h2 id="crew-log-title" className="text-sm font-black tracking-[0.22em]">CREW LOGBOOK · {t("crew.logTitle")}</h2>
-        <span className="text-[11px] font-bold tracking-widest">ALL TIMES UTC</span>
+        <span className="text-xs font-bold tracking-widest">ALL TIMES UTC</span>
       </div>
       <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
         {tiles.map(([label, value]) => (
-          <div key={label} className="bg-card px-4 py-3"><p className="text-[11px] text-ink-soft">{label}</p><p className="mt-0.5 text-lg font-bold tabular">{value}</p></div>
+          <div key={label} className="bg-card px-4 py-3"><p className="text-xs text-ink-soft">{label}</p><p className="mt-0.5 text-lg font-bold tabular">{value}</p></div>
         ))}
       </div>
       {log.sectors.length === 0 ? (
@@ -32,7 +32,7 @@ export function CrewLogbook({ now }: { now: number }) {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[30rem] text-left font-mono text-xs tabular">
-            <thead className="text-[10px] tracking-widest text-ink-soft">
+            <thead className="text-xs tracking-widest text-ink-soft">
               <tr className="border-b border-line">{["DATE", "FLT", "FROM", "TO", "OFF", "ON", "BLOCK"].map((h) => <th key={h} scope="col" className="px-3 py-2 font-bold first:pl-5">{h}</th>)}</tr>
             </thead>
             <tbody>

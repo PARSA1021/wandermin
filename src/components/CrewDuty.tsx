@@ -24,7 +24,7 @@ export function CrewClocks({ now }: { now: number }) {
     <dl className="grid grid-cols-3 divide-x divide-white/15 text-center" data-crew-clocks="">
       {clocks.map(([label, code, time], i) => (
         <div key={i} className="px-1 py-3" aria-label={i === 2 ? `${name(there.name)} ${time}` : undefined}>
-          <dt className="text-[11px] opacity-75">{label} <span className="font-mono">{label === code ? "" : code}</span></dt>
+          <dt className="text-xs opacity-75">{label} <span className="font-mono">{label === code ? "" : code}</span></dt>
           <dd className="mt-0.5 font-mono text-xl font-bold tabular sm:text-2xl">{time}</dd>
         </div>
       ))}
@@ -49,7 +49,7 @@ export function CrewDuty({ now }: { now: number }) {
       </div>
       {sectors.length > 0 && (
         <table className="w-full text-left text-sm tabular">
-          <thead className="text-[11px] opacity-70"><tr><th scope="col" className="py-2 pl-4 font-normal sm:pl-6">FLT</th><th scope="col" className="py-2 font-normal">SECTOR</th><th scope="col" className="py-2 font-normal">STD</th><th scope="col" className="py-2 font-normal">STA</th><th scope="col" className="py-2 pr-4 text-right font-normal sm:pr-6">BLOCK</th></tr></thead>
+          <thead className="text-xs opacity-70"><tr><th scope="col" className="py-2 pl-4 font-normal sm:pl-6">FLT</th><th scope="col" className="py-2 font-normal">SECTOR</th><th scope="col" className="py-2 font-normal">STD</th><th scope="col" className="py-2 font-normal">STA</th><th scope="col" className="py-2 pr-4 text-right font-normal sm:pr-6">BLOCK</th></tr></thead>
           <tbody>
             {sectors.map((s, i) => (
               <tr key={i} className={`border-t border-white/10 ${i ? "opacity-70" : "font-bold"}`}>

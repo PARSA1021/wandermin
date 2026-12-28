@@ -10,6 +10,7 @@ import { MIN_RECORD_MS, complete, pause, resume, startSession, type ActiveSessio
 import { addSession, computeJourney, extendRouteTo, rerouteTo, routeRemainingKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
 import { checkMail, cleanLine, mailId, MAIL_NAME_MAX, type Mail, type ReceivedMail } from "@/features/mail/mail";
 import { MIN_JOIN_MS, boardingFor, checkFlight, type Gate } from "@/features/together/together";
+import { hasLeg } from "@/features/travel/graph";
 import type { Locale } from "@/i18n/config";
 
 export const STATE_VERSION = 1;
@@ -379,7 +380,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
     return { state: { ...initialState(), settings: s.settings }, lost: true };
   }
   if (plan) {
-    const cut = plan.stops.findIndex((id) => !KNOWN_CITIES.has(id));
+    const { departureId, stops } = plan;
+    const cut = stops.findIndex((id, i) => !KNOWN_CITIES.has(id) || !hasLeg(i ? stops[i - 1]! : departureId, id));
     if (cut >= 0) {
       lost = true;
       plan = { ...plan, stops: plan.stops.slice(0, cut), ...(Array.isArray(plan.addedAt) ? { addedAt: plan.addedAt.slice(0, cut) } : {}) };

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "./pretendard.css";
 import "./globals.css";
 import { ClientRoot } from "@/components/ClientRoot";
 import { CITIES } from "@/data";
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 
 const THEME_BOOT = `try{var s=JSON.parse(localStorage.getItem("wandermin.v1")||"{}").settings||{};var t=s.theme||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}`;
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f4ecd8" }, { media: "(prefers-color-scheme: dark)", color: "#171b2b" }] };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#e4edf5" }, { media: "(prefers-color-scheme: dark)", color: "#171b2b" }] };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

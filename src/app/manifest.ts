@@ -13,8 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
     orientation: "any",
-    background_color: "#f4ecd8",
-    theme_color: "#f4ecd8",
+    background_color: "#e4edf5",
+    theme_color: "#e4edf5",
     launch_handler: { client_mode: "focus-existing" },
     shortcuts: [
       { name: "Focus", short_name: "Focus", url: "/focus", icons: [{ src: "/icons/icon-192.png?v=3", sizes: "192x192" }] },
