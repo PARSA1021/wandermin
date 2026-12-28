@@ -2,20 +2,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { buzz, startSession } from "@/components/session";
-import { CITIES, getCity, getCountry } from "@/data";
+import { getCity, getCountry } from "@/data";
 import { rateOf } from "@/config/travel";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
-import { CrewDuty } from "@/components/CrewDuty";
+import { CrewClocks, CrewDuty } from "@/components/CrewDuty";
 import { DestinationPicker } from "@/components/Pickers";
 import { Onboarding } from "@/components/Onboarding";
 import { Notice } from "@/components/Notice";
-import { BackupReminder } from "@/components/BackupReminder";
 import { ReplyBanner } from "@/components/ReplyBanner";
 import { NoteReview } from "@/components/NoteReview";
 import { HowItWorksButton } from "@/components/HowItWorks";
-import { InstallCard } from "@/components/InstallCard";
-import { Postmarks } from "@/components/Postmarks";
+import { HomePrompts } from "@/components/HomePrompts";
 import { ArtImage } from "@/components/ArtImage";
 import { passJob, postcardJob } from "@/components/PostcardViewer";
 import { getSceneAvailable } from "@/features/art/available";
@@ -44,12 +42,11 @@ export default function HomePage() {
 
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
   const rank = getRank(journey.arrivals.length);
-  const recent = [...journey.arrivals].reverse().slice(0, 6);
+  const recent = [...journey.arrivals].reverse().slice(0, 3);
   const here = getCity(journey.lastCityId);
   const quickMinutes = fitSessionMinutes(state.settings.defaultMinutes, flightLeftMs(state));
   const quick = plannedSessionMs(state, quickMinutes);
   const finalStop = state.plan.stops.at(-1);
-  const collectedCities = new Set(journey.arrivals.map((a) => a.cityId)).size;
   const rate = rateOf(state.settings.speedMode);
   const heroPass = leg ? livePass(state.plan, state.ledger, timeZone, state.active?.kind === "focus"
     ? { startedAt: state.active.startedAt, elapsedMinutes: elapsedMs(state.active, now) / 60000, kmPerMinute: state.active.kmPerMinute, seatPref: state.settings.seatPref }
@@ -80,7 +77,7 @@ export default function HomePage() {
       <Notice />
       <ReplyBanner />
       <NoteReview />
-      {crew && <CrewDuty now={now} />}
+      {crew && <div className="overflow-hidden rounded-3xl bg-[#16233f] text-[#f3ead3]"><CrewClocks now={now} /></div>}
 
       {leg ? (
         <section className="grid gap-4 rounded-3xl border border-line bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
@@ -127,40 +124,18 @@ export default function HomePage() {
         </>
       )}
 
-      {/* Daily flight goal, streak & compact journey milestone */}
+      {/* today at a glance, one tap from the full record */}
       {state.ledger.length > 0 && (
-        <section aria-label={t("rewards.dailyGoalLabel")} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-card px-4 py-3 sm:flex-row sm:items-center sm:gap-5">
-          <div className="flex-1">
-            <div className="flex items-baseline justify-between gap-2 text-sm">
-              <span className="font-bold">
-                {stats.dailyGoalMet ? `✓ ${t("rewards.dailyGoalDone")}` : t("rewards.dailyGoalLabel")}
-              </span>
-              <span className="text-xs font-semibold text-ink-soft tabular">
-                {fmt(Math.round(stats.todayMinutes))} / {fmt(stats.dailyGoalMinutes)} {t("rewards.minUnit")}
-              </span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-paper-deep">
-              <div className={`h-full rounded-full transition-[width] ${stats.dailyGoalMet ? "bg-ok" : "bg-accent"}`} style={{ width: `${Math.max(stats.todayMinutes > 0 ? 4 : 0, stats.dailyProgress * 100)}%` }} />
-            </div>
-          </div>
-          <div className="flex-1" data-postmarks="">
-            <div className="flex items-baseline justify-between gap-2 text-sm"><span className="font-bold">{t("rewards.streakLabel")}</span><span className="text-xs font-semibold text-ink-soft tabular">{t("rewards.streakDays", { days: stats.currentStreak })}</span></div>
-            <Postmarks days={stats.last28Days.slice(-7)} label={t("rewards.streakLabel")} className="mt-1.5 max-w-72" />
-          </div>
-          <div className="flex items-center justify-between gap-4 border-t border-line pt-2 text-xs sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-            <div>
-              <span className="block text-ink-soft">{t("collection.title")}</span>
-              <b className="text-sm tabular">{collectedCities}/{CITIES.length}</b>
-            </div>
-            <Link href="/journal#pilot-log" className="tap min-h-10 inline-flex items-center rounded-xl border border-line bg-paper px-3 font-semibold text-ink">
-              {t("rewards.viewBadges")}
-            </Link>
-          </div>
-        </section>
+        <Link href="/journal#log" data-today="" className="tap flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-sm">
+          <span className="shrink-0 font-bold">{stats.dailyGoalMet ? `✓ ${t("rewards.dailyGoalDone")}` : t("home.today")}</span>
+          <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-paper-deep" aria-hidden="true"><span className={`block h-full rounded-full ${stats.dailyGoalMet ? "bg-ok" : "bg-accent"}`} style={{ width: `${Math.max(stats.todayMinutes > 0 ? 4 : 0, stats.dailyProgress * 100)}%` }} /></span>
+          <span className="shrink-0 font-semibold text-ink-soft tabular">{fmt(Math.round(stats.todayMinutes))}/{fmt(stats.dailyGoalMinutes)} {t("rewards.minUnit")}</span>
+          <span aria-hidden="true" className="text-ink-soft">›</span>
+        </Link>
       )}
 
-      <BackupReminder now={now} />
-      <InstallCard dismissible />
+      {crew && <CrewDuty now={now} />}
+      <HomePrompts now={now} />
 
       <section>
         <div className="mb-3 flex items-baseline justify-between gap-3">

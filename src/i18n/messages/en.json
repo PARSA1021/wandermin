@@ -94,7 +94,8 @@
     },
     "on": "On",
     "off": "Off",
-    "seatPrefHint": "Fly it like a working day: colours, home, the in-flight screen, the landing report and the boarding pass all change."
+    "seatPrefHint": "Fly it like a working day: colours, home, the in-flight screen, the landing report and the boarding pass all change.",
+    "more": "More settings"
   },
   "onboarding": {
     "language": "Language"
@@ -203,7 +204,8 @@
     "showMorePasses": "Show {n} older boarding passes",
     "showLessPasses": "Show recent passes only",
     "showMoreSessions": "Show {n} older sessions",
-    "showLessSessions": "Show recent 12 only"
+    "showLessSessions": "Show recent 12 only",
+    "allBadges": "Show all {n} badges"
   },
   "journey": {
     "title": "Your route",
@@ -765,5 +767,42 @@
       "both": "My boarding pass and postcard from {city} ✈️"
     },
     "nameHint": "If the name you sign postcards with is in Latin letters, it is printed on the pass too."
+  },
+  "ask": {
+    "title": "Shall we tell you when you land next time?",
+    "body": "You'll get a notification on landing, even while you're in another app.",
+    "yes": "Yes, tell me",
+    "no": "No thanks",
+    "onTitle": "Landing alerts are on",
+    "onNative": "You'll be told at landing time, even with the screen off.",
+    "onWeb": "With the phone screen off, browsers pause the app and the alert can come late. Leaving cabin sound on helps it arrive on time.",
+    "cabin": "Turn on cabin sound too",
+    "deniedTitle": "Couldn't turn alerts on"
+  },
+  "recap": {
+    "title": "Weekly flights",
+    "lastWeek": "Last week",
+    "thisWeek": "This week",
+    "cities": "{when}: cities flown to, {n}",
+    "minutes": "{when}: {minutes} minutes of focus",
+    "stats": "Flights {flights} · {minutes} min focused",
+    "newCountries": "New: {names}",
+    "wrote": "What you wrote",
+    "save": "Save as one picture",
+    "saved": "Your week is saved as a picture.",
+    "first": "Take this week's first flight",
+    "next": "Take the next flight"
+  },
+  "booking": {
+    "title": "Book your next flight",
+    "body": "Your phone's calendar will remind you at that time.",
+    "time": "Departure time",
+    "repeat": "Repeat",
+    "once": "Once",
+    "weekdays": "Weekdays",
+    "daily": "Daily",
+    "add": "Add to calendar",
+    "google": "Google Calendar",
+    "event": "✈ AIRMIND focus flight, {minutes} min"
   }
 }

@@ -94,7 +94,8 @@
     },
     "on": "켜짐",
     "off": "꺼짐",
-    "seatPrefHint": "승무원의 하루처럼 비행해요. 화면 색, 홈, 비행 중 화면, 착륙 보고, 탑승권이 모두 바뀌어요."
+    "seatPrefHint": "승무원의 하루처럼 비행해요. 화면 색, 홈, 비행 중 화면, 착륙 보고, 탑승권이 모두 바뀌어요.",
+    "more": "자세한 설정"
   },
   "onboarding": {
     "language": "언어"
@@ -203,7 +204,8 @@
     "showMorePasses": "지난 탑승권 {n}장 더 보기",
     "showLessPasses": "최근 탑승권만 보기",
     "showMoreSessions": "이전 집중 기록 {n}건 더 보기",
-    "showLessSessions": "최근 12건만 보기"
+    "showLessSessions": "최근 12건만 보기",
+    "allBadges": "배지 {n}개 모두 보기"
   },
   "journey": {
     "title": "나의 여정",
@@ -765,5 +767,42 @@
       "both": "{city}까지 날아가서 받은 탑승권과 엽서예요 ✈️"
     },
     "nameHint": "엽서에 적는 보내는 사람 이름이 영문이면 탑승권에도 인쇄돼요."
+  },
+  "ask": {
+    "title": "다음 착륙 때 알려 드릴까요?",
+    "body": "다른 앱을 보고 있어도 착륙하면 알림으로 알려 드려요.",
+    "yes": "알려 주세요",
+    "no": "괜찮아요",
+    "onTitle": "착륙 알림을 켰어요",
+    "onNative": "화면이 꺼져 있어도 착륙 시각에 알려 드려요.",
+    "onWeb": "휴대폰 화면을 끄면 브라우저가 앱을 멈춰서 알림이 늦을 수 있어요. 기내 소음을 켜 두면 화면을 꺼도 제때 알리기 쉬워요.",
+    "cabin": "기내 소음도 켜기",
+    "deniedTitle": "알림을 켜지 못했어요"
+  },
+  "recap": {
+    "title": "주간 비행",
+    "lastWeek": "지난주",
+    "thisWeek": "이번 주",
+    "cities": "{when}, {n}개 도시를 날았어요",
+    "minutes": "{when}, {minutes}분을 집중했어요",
+    "stats": "비행 {flights}번 · 집중 {minutes}분",
+    "newCountries": "새로운 나라 {names}",
+    "wrote": "내가 쓴 말",
+    "save": "한 장으로 저장",
+    "saved": "주간 비행을 이미지로 저장했어요.",
+    "first": "이번 주 첫 비행 떠나기",
+    "next": "다음 비행 떠나기"
+  },
+  "booking": {
+    "title": "다음 비행 예약하기",
+    "body": "휴대폰 캘린더가 그 시간에 알려 줘요.",
+    "time": "출발 시각",
+    "repeat": "반복",
+    "once": "한 번",
+    "weekdays": "평일",
+    "daily": "매일",
+    "add": "캘린더에 추가",
+    "google": "구글 캘린더",
+    "event": "✈ AIRMIND 집중 비행 {minutes}분"
   }
 }

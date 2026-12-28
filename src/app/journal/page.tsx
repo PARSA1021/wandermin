@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import { CITIES, getCity } from "@/data";
+import { getCity } from "@/data";
 import { legPasses } from "@/features/tickets/passes";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { Onboarding } from "@/components/Onboarding";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PostcardViewer, passJob, postcardJob } from "@/components/PostcardViewer";
 import { Inbox } from "@/components/Inbox";
 import { CollectionBoard } from "@/components/CollectionBoard";
@@ -15,6 +15,8 @@ import { SlidingIndicator } from "@/components/SlidingIndicator";
 import { Postmarks } from "@/components/Postmarks";
 import { Passport } from "@/components/Passport";
 import { CrewLogbook } from "@/components/CrewLogbook";
+import { RecapCard, RecapSheet } from "@/components/WeekRecap";
+import { weekRange } from "@/features/habit/recap";
 import { PassViewer } from "@/components/PassViewer";
 import { ArtImage } from "@/components/ArtImage";
 import { shareFlightSummary } from "@/components/FlightCardShare";
@@ -24,13 +26,18 @@ import { computeBadges, computeFlightStats, getRank } from "@/features/travel/re
 import type { Arrival } from "@/features/travel/journey";
 import type { MessageKey } from "@/i18n";
 
-type JournalView = "all" | "postcards" | "passport" | "log";
+type JournalView = "postcards" | "passport" | "log";
+/** Links from elsewhere open the right tab: #log, #crew-log, #passport, #pilot-log. */
+const TAB_OF: Record<string, JournalView> = { "#log": "log", "#crew-log": "log", "#passport": "passport", "#pilot-log": "passport" };
 
 export default function JournalPage() {
   const { state, journey, timeZone, dispatch } = useApp();
   const { t, name, fmt, date } = useI18n();
   const [viewing, setViewing] = useState<Arrival | null>(null);
-  const [view, setView] = useState<JournalView>("all");
+  const [view, setView] = useState<JournalView>("postcards");
+  const [allBadges, setAllBadges] = useState(false);
+  const [recap, setRecap] = useState<number | null>(null);
+  useEffect(() => { const v = TAB_OF[window.location.hash]; if (v) setView(v); }, []);
   const [showAllPasses, setShowAllPasses] = useState(false);
   const [showAllSessions, setShowAllSessions] = useState(false);
   const [passOpen, setPassOpen] = useState<number | null>(null);
@@ -45,12 +52,16 @@ export default function JournalPage() {
   const countries = new Set([...firstByCity.keys()].map((id) => getCity(id).countryCode));
   const passes = legPasses(state.plan, state.ledger, timeZone, state.settings.seatPref).reverse();
   const openPass = passes.find((p) => p.legIndex === passOpen), openArrival = openPass && journey.arrivals.find((a) => a.legIndex === openPass.legIndex);
-  const visiblePasses = showAllPasses ? passes : passes.slice(0, 4);
+  const visiblePasses = showAllPasses ? passes : passes.slice(0, 2);
 
   const stats = computeFlightStats(state.ledger, journey, state.plan.departureId, state.settings.dailyGoalMinutes, now, timeZone);
   const rank = getRank(journey.arrivals.length);
   const badges = computeBadges(stats, journey);
+  // earned ones, then the three closest to being earned
+  const shownBadges = allBadges ? badges : [...badges.filter((b) => b.earned), ...badges.filter((b) => !b.earned).sort((a, b) => b.current / b.target - a.current / a.target).slice(0, 3)];
   const earnedCount = badges.filter((b) => b.earned).length;
+
+  const flightsIn = (back: number) => { const w = weekRange(now, back); return state.ledger.filter((x) => x.completedAt >= w.from && x.completedAt < w.to).length; };
 
   const tiles: [string, string][] = [
     [t("journal.totalFocus"), totalMin >= 60 ? t("journal.hours", { hours: Math.floor(totalMin / 60), minutes: totalMin % 60 }) : t("journal.minutesShort", { minutes: totalMin })],
@@ -85,9 +96,9 @@ export default function JournalPage() {
     }
   };
 
-  const showPostcards = view === "all" || view === "postcards";
-  const showPassport = view === "all" || view === "passport";
-  const showLog = view === "all" || view === "log";
+  const showPostcards = view === "postcards";
+  const showPassport = view === "passport";
+  const showLog = view === "log";
 
   return (
     <div className="flex flex-col gap-6">
@@ -99,20 +110,19 @@ export default function JournalPage() {
         <div role="tablist" aria-label={t("nav.journal")} className="no-scrollbar relative -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <SlidingIndicator className="rounded-full bg-ink" />
           {([
-            ["all", "journal.viewAll"],
             ["postcards", "journal.viewPostcards"],
             ["passport", "journal.viewPassport"],
             ["log", "journal.viewLog"],
           ] as const).map(([id, key]) => (
             <button key={id} role="tab" aria-selected={view === id} onClick={() => { buzz(6); setView(id); }}
               className={`tap min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 relative text-xs font-semibold ${view === id ? "border-transparent text-paper" : "border-line text-ink-soft"}`}>
-              {t(key, { n: CITIES.length })}
+              {t(key)}
             </button>
           ))}
         </div>
       </header>
 
-      {showPostcards && <Inbox showEmpty={view === "postcards"} />}
+      {showPostcards && <Inbox showEmpty={false} />}
       {showPostcards && <CollectionBoard onOpen={setViewing} />}
 
       {showPassport && (
@@ -174,7 +184,7 @@ export default function JournalPage() {
               <h2 id="badges-title" className="text-lg font-bold">{t("rewards.badgesTitle")} <span className="font-normal text-ink-soft tabular">{earnedCount}/{badges.length}</span></h2>
             </div>
             <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {badges.map((b) => (
+              {shownBadges.map((b) => (
                 <li key={b.id} className={`flex items-center gap-3 rounded-2xl border p-3.5 ${b.earned ? "badge-earned" : "border-line bg-paper/50"}`}>
                   <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-mono text-xs font-black ${b.earned ? "bg-accent text-paper" : "bg-paper-deep text-ink-soft"}`}>
                     {b.earned ? "★" : b.code}
@@ -189,12 +199,18 @@ export default function JournalPage() {
                 </li>
               ))}
             </ul>
+            {(allBadges || shownBadges.length < badges.length) && <button type="button" aria-expanded={allBadges} onClick={() => { buzz(6); setAllBadges((v) => !v); }} className="tap mt-3 min-h-11 w-full rounded-xl border border-line bg-paper text-sm font-semibold text-ink-soft">{allBadges ? t("collection.showLess") : t("journal.allBadges", { n: badges.length })}</button>}
           </section>
         </>
       )}
 
       {showLog && (
         <>
+          {[0, 1].some((b) => flightsIn(b) > 0) && (
+            <section aria-label={t("recap.title")} className="flex flex-col gap-2">
+              {[0, 1].map((b) => flightsIn(b) > 0 && <RecapCard key={b} now={now} back={b} onOpen={() => setRecap(b)} />)}
+            </section>
+          )}
           <CrewLogbook now={now} />
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {tiles.map(([label, value]) => (
@@ -258,10 +274,10 @@ export default function JournalPage() {
                     </li>
                   ))}
                 </ul>
-                {passes.length > 4 && (
+                {passes.length > 2 && (
                   <button type="button" onClick={() => { buzz(6); setShowAllPasses((v) => !v); }}
                     className="tap mt-3 min-h-11 w-full rounded-xl border border-line bg-card text-sm font-semibold text-ink-soft">
-                    {showAllPasses ? t("journal.showLessPasses") : t("journal.showMorePasses", { n: passes.length - 4 })}
+                    {showAllPasses ? t("journal.showLessPasses") : t("journal.showMorePasses", { n: passes.length - 2 })}
                   </button>
                 )}
               </>
@@ -271,7 +287,7 @@ export default function JournalPage() {
           <section>
             <h2 className="mb-3 text-lg font-bold">{t("journal.sessions")} <span className="font-normal text-ink-soft tabular">{state.ledger.length || ""}</span></h2>
             <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
-              {[...state.ledger].reverse().slice(0, showAllSessions ? state.ledger.length : 12).map((s) => (
+              {[...state.ledger].reverse().slice(0, showAllSessions ? state.ledger.length : 5).map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-3 text-sm">
                   <span className="shrink-0">{date(s.completedAt, undefined, { dateStyle: "medium", timeStyle: "short" })}</span>
                   <span className="min-w-0 flex-1 truncate px-2 text-ink-soft">
@@ -290,16 +306,17 @@ export default function JournalPage() {
               ))}
               {state.ledger.length === 0 && <li className="px-4 py-3 text-sm text-ink-soft">{t("journal.empty")}</li>}
             </ul>
-            {state.ledger.length > 12 && (
+            {state.ledger.length > 5 && (
               <button type="button" onClick={() => { buzz(6); setShowAllSessions((v) => !v); }}
                 className="tap mt-3 min-h-11 w-full rounded-xl border border-line bg-card text-sm font-semibold text-ink-soft">
-                {showAllSessions ? t("journal.showLessSessions") : t("journal.showMoreSessions", { n: state.ledger.length - 12 })}
+                {showAllSessions ? t("journal.showLessSessions") : t("journal.showMoreSessions", { n: state.ledger.length - 5 })}
               </button>
             )}
           </section>
         </>
       )}
 
+      <RecapSheet open={recap !== null} back={recap ?? 0} now={now} onClose={() => setRecap(null)} />
       <PassViewer pass={openPass ? passJob(openPass, state.settings.penName) : null} card={openArrival ? postcardJob(openArrival, timeZone) : null} onClose={() => setPassOpen(null)} />
       <PostcardViewer arrival={viewing} onClose={() => setViewing(null)} />
       <HowItWorksSheet open={showManual} onClose={() => setShowManual(false)} initialTab="manual" />

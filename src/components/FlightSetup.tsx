@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/react";
 import type { MessageKey } from "@/i18n";
 import { ArtImage } from "./ArtImage";
 import { Briefing } from "./CrewFlight";
+import { NoticeAsk } from "./NoticeAsk";
 import { LandingLog } from "./LandingLog";
 import { passJob } from "./PostcardViewer";
 import { LockScreenOptions } from "./LockScreenOptions";
@@ -109,6 +110,8 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
           {landed && <LandingLog key={landed.id} sessionId={landed.id} className="border-t border-line pt-3" />}
         </div>
       )}
+
+      {!state.pendingArrivals.length && <NoticeAsk />}
 
       {needsDestination ? <DestinationPicker /> : (
         <div className="flex flex-col gap-5 wideland:grid wideland:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wideland:items-start wideland:gap-6">

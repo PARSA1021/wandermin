@@ -24,7 +24,7 @@ with sync_playwright() as p:
     d.get_by_role("button",name="돌아가기").click(); g.wait_for_timeout(500); ok("log kept",d.locator("[data-landing-log] input").input_value()=="DP 문제 3개 풀고 정리")
     d.locator("[data-arrival-close]").click(); g.wait_for_timeout(1200); g.screenshot(path=O+"4.png",full_page=True)
     g.locator("[data-minutes='60']").click(); g.wait_for_timeout(700); g.screenshot(path=O+"5.png",full_page=True); ok("60 min offers flights of about an hour","59분" in g.locator("[data-timed]").inner_text())
-    g.goto(U+"/journal"); g.wait_for_timeout(1500); ok("log in journal",g.get_by_text("DP 문제 3개 풀고 정리").count()>0)
+    g.goto(U+"/journal#log"); g.reload(); g.wait_for_timeout(1500); ok("log in journal",g.get_by_text("DP 문제 3개 풀고 정리").count()>0)
     # receiver
     c2=ctx(); r=c2.new_page(); r.on("pageerror",lambda e:errs.append("R "+str(e))); reqs=[]; r.on("request",lambda q:reqs.append(q.url))
     r.goto(link); r.wait_for_timeout(1500); r.screenshot(path=O+"6.png"); r.wait_for_timeout(2000); r.screenshot(path=O+"7.png")

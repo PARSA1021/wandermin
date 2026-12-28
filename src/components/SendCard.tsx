@@ -1,11 +1,11 @@
 "use client";
+import { siteOrigin } from "@/lib/origin";
 import { useEffect, useId, useRef, useState } from "react";
 import { getCity } from "@/data";
 import type { PassJob } from "@/features/art/jobs";
 import { MAIL_NAME_MAX, MAIL_TEXT_MAX, mailPath } from "@/features/mail/mail";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
-import { isCapacitorNative } from "@/lib/nativeBridge";
 import { FlipCard, Handwriting, mailJob, type Card } from "./MailCard";
 import { CheckIcon, SwapIcon } from "./MorphIcon";
 import { useOnline } from "./StatusStack";
@@ -16,9 +16,7 @@ import { kakaoEnabled, loadKakao, sendToKakao } from "./kakao";
 import { buzz } from "./session";
 import { toast } from "./toast";
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wandermin.vercel.app").replace(/\/$/, "");
 /** Inside the phone app the page's own address only exists on that phone, so links use the public site. */
-const siteOrigin = () => (isCapacitorNative() ? SITE : window.location.origin);
 
 export const SendIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg>

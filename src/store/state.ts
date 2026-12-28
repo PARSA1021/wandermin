@@ -53,6 +53,10 @@ export interface Settings {
   penName: string;
   /** Colour of the keepsake passport's cover. */
   passportCover: CoverId;
+  /** The one-time question about landing alerts has been answered. */
+  noticeAsked: boolean;
+  /** Monday ("2026-12-21") of the last weekly recap that was opened. */
+  recapSeen: string;
 }
 
 export interface CancelledSession { id: string; cancelledAt: number; focusedMs: number }
@@ -90,7 +94,7 @@ export interface AppState {
 
 export const initialState = (): AppState => ({
   version: STATE_VERSION,
-  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false, seatPref: "window", penName: "", passportCover: "burgundy" },
+  settings: { locale: null, reduceMotion: false, defaultMinutes: 25, activity: "studying", customActivity: "", wakeLock: false, cabinSound: false, cabinVolume: 0.6, cabinMode: "jet", lockNotice: false, installDismissed: false, theme: "system", showLockOptions: false, windowView: true, dailyGoalMinutes: 50, speedMode: "express", autoBreak: false, seatPref: "window", penName: "", passportCover: "burgundy", noticeAsked: false, recapSeen: "" },
   plan: null,
   ledger: [],
   cancelled: [],
@@ -368,7 +372,7 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const autoBreak = Boolean(s.settings?.autoBreak);
   const seatPref = s.settings?.seatPref === "crew" ? "crew" : "window";
   const passportCover = isCover(s.settings?.passportCover) ? s.settings.passportCover : "burgundy";
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName, passportCover }, plan, ledger, active, pendingArrivals, inbox, replyTo, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName, passportCover, noticeAsked: s.settings?.noticeAsked === true, recapSeen: typeof s.settings?.recapSeen === "string" ? s.settings.recapSeen.slice(0, 10) : "" }, plan, ledger, active, pendingArrivals, inbox, replyTo, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

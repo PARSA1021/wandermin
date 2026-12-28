@@ -8,6 +8,7 @@ import { PRESET_MINUTES } from "@/features/focus/timer";
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from "@/i18n";
 import { RECOVERED_KEY, useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
+import { FlightBooking } from "@/components/FlightBooking";
 import { InstallCard } from "@/components/InstallCard";
 import { LockScreenOptions } from "@/components/LockScreenOptions";
 import { ConfirmSheet } from "@/components/ConfirmSheet";
@@ -89,6 +90,25 @@ export default function ProfilePage() {
             ))}
           </select>
         </Row>
+        <Row title={t("settings.seatPref")} hint={t("settings.seatPrefHint")}>
+          <div role="radiogroup" aria-label={t("settings.seatPref")} className="flex flex-wrap gap-1.5">
+            {(["window", "crew"] as const).map((pref) => (
+              <button key={pref} role="radio" aria-checked={s.seatPref === pref} onClick={() => dispatch({ type: "settings", patch: { seatPref: pref } })}
+                className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold ${s.seatPref === pref ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft"}`}>
+                {t(`settings.seat.${pref}`)}
+              </button>
+            ))}
+          </div>
+        </Row>
+        {s.seatPref === "crew" && (
+          <ul className="grid gap-1.5 border-b border-line py-3 text-sm text-ink-soft sm:grid-cols-2" data-crew-list="">
+            {(["home", "flight", "arrival", "log"] as const).map((k) => <li key={k}><b className="text-ink">{t(`crew.what.${k}.title`)}</b> {t(`crew.what.${k}.body`)}</li>)}
+          </ul>
+        )}
+      </section>
+      <LockScreenOptions />
+      <details className="group rounded-3xl border border-line bg-card px-5" data-more-settings="">
+        <summary className="tap flex min-h-14 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">{t("settings.more")}<span aria-hidden="true" className="text-ink-soft transition-transform group-open:rotate-90">›</span></summary>
         <Row title={t("rewards.dailyGoalLabel")}>
           <div role="radiogroup" aria-label={t("rewards.dailyGoalLabel")} className="flex flex-wrap gap-1.5">
             {([25, 50, 75, 100, 120] as const).map((g) => (
@@ -113,21 +133,6 @@ export default function ProfilePage() {
         <div className="mb-3 rounded-2xl border border-line bg-paper px-4 py-3 text-xs text-ink-soft tabular">
           {t("profile.flightPreview", { minutes: s.defaultMinutes, km: fmt(sessionKm), goal: s.dailyGoalMinutes, sessions: dailySessions })}
         </div>
-        <Row title={t("settings.seatPref")} hint={t("settings.seatPrefHint")}>
-          <div role="radiogroup" aria-label={t("settings.seatPref")} className="flex flex-wrap gap-1.5">
-            {(["window", "crew"] as const).map((pref) => (
-              <button key={pref} role="radio" aria-checked={s.seatPref === pref} onClick={() => dispatch({ type: "settings", patch: { seatPref: pref } })}
-                className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold ${s.seatPref === pref ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft"}`}>
-                {t(`settings.seat.${pref}`)}
-              </button>
-            ))}
-          </div>
-        </Row>
-        {s.seatPref === "crew" && (
-          <ul className="grid gap-1.5 border-b border-line py-3 text-sm text-ink-soft sm:grid-cols-2" data-crew-list="">
-            {(["home", "flight", "arrival", "log"] as const).map((k) => <li key={k}><b className="text-ink">{t(`crew.what.${k}.title`)}</b> {t(`crew.what.${k}.body`)}</li>)}
-          </ul>
-        )}
         <Row title={t("settings.autoBreak")}>
           <button role="switch" aria-checked={s.autoBreak} onClick={() => dispatch({ type: "settings", patch: { autoBreak: !s.autoBreak } })}
             className={`min-h-11 rounded-full px-5 font-semibold ${s.autoBreak ? "bg-ink text-paper" : "border border-line"}`}>{s.autoBreak ? t("common.on") : t("common.off")}</button>
@@ -144,14 +149,14 @@ export default function ProfilePage() {
         {state.plan && state.ledger.length === 0 && (
           <div className="pb-4"><button onClick={startOver} className="tap min-h-11 rounded-xl border border-ink px-4 text-sm font-semibold">{t("travel.chooseDeparture")}</button></div>
         )}
-      </section>
+      </details>
+      <FlightBooking />
 
       <button onClick={() => setShowIntro(true)} className="tap flex min-h-14 items-center justify-between rounded-2xl border border-line bg-card px-5 text-left font-semibold">
         {t("welcome.howItWorks")}<span aria-hidden="true" className="text-ink-soft">›</span>
       </button>
       <HowItWorksSheet open={showIntro} onClose={() => setShowIntro(false)} />
       <InstallCard />
-      <LockScreenOptions />
       <section id="data" className="scroll-mt-6 rounded-3xl border border-line bg-card p-5">
         <h2 className="text-lg font-bold">{t("profile.data")}</h2>
         {unreadable && (

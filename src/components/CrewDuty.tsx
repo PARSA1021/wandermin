@@ -32,7 +32,7 @@ export function CrewClocks({ now }: { now: number }) {
   );
 }
 
-/** Crew mode's home: clocks, the sectors ahead with STD / STA, and today's and this month's block time. */
+/** Crew mode's home: the sectors ahead with STD / STA, and today's and this month's block time. */
 export function CrewDuty({ now }: { now: number }) {
   const { state, journey, timeZone } = useApp();
   const { t, name } = useI18n();
@@ -47,9 +47,8 @@ export function CrewDuty({ now }: { now: number }) {
         <h2 id="duty-title" className="text-sm font-bold">{t("crew.dutyTitle")}</h2>
         <Link href="/journal#crew-log" className="tap text-xs font-semibold text-[#e3c27a] underline underline-offset-4">{t("crew.openLog")}</Link>
       </div>
-      <CrewClocks now={now} />
       {sectors.length > 0 && (
-        <table className="w-full border-t border-white/15 text-left text-sm tabular">
+        <table className="w-full text-left text-sm tabular">
           <thead className="text-[11px] opacity-70"><tr><th scope="col" className="py-2 pl-4 font-normal sm:pl-6">FLT</th><th scope="col" className="py-2 font-normal">SECTOR</th><th scope="col" className="py-2 font-normal">STD</th><th scope="col" className="py-2 font-normal">STA</th><th scope="col" className="py-2 pr-4 text-right font-normal sm:pr-6">BLOCK</th></tr></thead>
           <tbody>
             {sectors.map((s, i) => (
