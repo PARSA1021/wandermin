@@ -804,5 +804,21 @@
     "add": "Add to calendar",
     "google": "Google Calendar",
     "event": "✈ AIRMIND focus flight, {minutes} min"
+  },
+  "to": {
+    "label": "Who is this postcard for? (optional)",
+    "placeholder": "Name or nickname",
+    "choose": "Choose who to write to",
+    "cancel": "Remove recipient",
+    "banner": "On the way to a postcard for {name}.",
+    "flying": "Flying to a postcard for {name}",
+    "send": "Write to {name}",
+    "composeTitle": "A postcard to {name}",
+    "onCard": "To {name}",
+    "replyTo": "Fly to answer {name}",
+    "earned": "{name} focused for {minutes} minutes to write this.",
+    "flyReply": "Focus {minutes} min and write back",
+    "flyReplyHint": "Tap and you take off. On landing in {city}, answer with its postcard. No sign-up.",
+    "chooseCity": "I'll pick the city myself"
   }
 }

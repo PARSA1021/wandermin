@@ -804,5 +804,21 @@
     "add": "캘린더에 추가",
     "google": "구글 캘린더",
     "event": "✈ AIRMIND 집중 비행 {minutes}분"
+  },
+  "to": {
+    "label": "누구에게 엽서를 쓸까요? (선택)",
+    "placeholder": "이름이나 별명",
+    "choose": "받는 사람 정하기",
+    "cancel": "받는 사람 지우기",
+    "banner": "{name}님에게 쓸 엽서를 받으러 가는 길이에요.",
+    "flying": "{name}님에게 쓸 엽서를 받으러 가는 중",
+    "send": "{name}님에게 엽서 쓰기",
+    "composeTitle": "{name}님에게 쓰는 엽서",
+    "onCard": "To. {name}",
+    "replyTo": "{name}님에게 답장하러 비행하기",
+    "earned": "{name}님이 {minutes}분을 집중하고 쓴 엽서예요.",
+    "flyReply": "{minutes}분 집중하고 답장 쓰기",
+    "flyReplyHint": "누르면 바로 출발해요. {city}에 도착하면 그 도시의 엽서로 답장할 수 있어요. 가입은 없어요.",
+    "chooseCity": "도시를 직접 고를래요"
   }
 }

@@ -112,6 +112,7 @@ export default function HomePage() {
                 <div className="flex flex-wrap items-center justify-center gap-x-4">
                   <Link href="/focus#setup" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.customize")}</Link>
                   <Link href="/map#change" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.changeDest")}</Link>
+                  {!state.replyTo && <Link href="/focus#to" className="flex min-h-11 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("to.choose")}</Link>}
                 </div>
               </div>
             )}

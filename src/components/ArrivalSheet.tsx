@@ -106,13 +106,18 @@ export function ArrivalSheet() {
         )}
 
         <div className="mt-5 flex flex-col gap-3 wideland:col-start-1">
+          {hasCard && state.replyTo && (
+            <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(arrival.sessionId + cityId); }} data-magnetic="" className="tap cta flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper">
+              <SendIcon />{state.replyTo.write ? t("to.send", { name: state.replyTo.name }) : state.replyTo.name ? t("mail.replySend", { name: state.replyTo.name }) : t("mail.replySendAnon")}
+            </button>
+          )}
           <NoteReview />
           <LandingLog key={arrival.sessionId} sessionId={arrival.sessionId} />
           {hasCard && <CardStylePicker sessionId={arrival.sessionId} job={job} />}
           {hasCard && <KeepPictures card={job} pass={pass ? passJob(pass, state.settings.penName) : null} initial="both" />}
-          {hasCard && (
+          {hasCard && !state.replyTo && (
             <button type="button" data-send-open="" onClick={() => { buzz(10); setSending(arrival.sessionId + cityId); }} data-magnetic="" className="tap cta flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-paper">
-              <SendIcon />{!state.replyTo ? t("mail.send") : state.replyTo.name ? t("mail.replySend", { name: state.replyTo.name }) : t("mail.replySendAnon")}
+              <SendIcon />{t("mail.send")}
             </button>
           )}
         </div>

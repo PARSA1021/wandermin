@@ -13,6 +13,7 @@ import { ArtImage } from "./ArtImage";
 import { KeepPictures } from "./KeepPictures";
 import type { LegPass } from "@/features/tickets/passes";
 import { kakaoEnabled, loadKakao, sendToKakao } from "./kakao";
+import { RecipientField } from "./Recipient";
 import { buzz } from "./session";
 import { toast } from "./toast";
 
@@ -29,6 +30,7 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
   const id = useId();
   const top = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState("");
+  const [to, setTo] = useState(state.replyTo?.name ?? "");
   const [penName, setPenName] = useState(state.settings.penName);
   const [side, setSide] = useState(true);
   const [withPass, setWithPass] = useState(true);
@@ -51,10 +53,10 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
     return () => { live = false; };
   }, [kakao, online]);
 
-  const cardUrl = () => siteOrigin() + mailPath({ ...card, name: penName, message, ...(ticket && withPass ? { pass: { boardedAt: ticket.input.boardedAt, kmPerMinute: ticket.input.kmPerMinute, seq: ticket.input.seq ?? 1, crew: ticket.input.seatPref === "crew" } } : {}) });
+  const cardUrl = () => siteOrigin() + mailPath({ ...card, name: penName, message, to, ...(ticket && withPass ? { pass: { boardedAt: ticket.input.boardedAt, kmPerMinute: ticket.input.kmPerMinute, seq: ticket.input.seq ?? 1, crew: ticket.input.seatPref === "crew" } } : {}) });
   const sent = () => {
     dispatch({ type: "settings", patch: { penName: penName.trim() } });
-    if (state.replyTo) dispatch({ type: "reply-to", name: null });
+    dispatch({ type: "sent-to", name: to });
   };
   const sendKakao = () => {
     buzz([12, 40, 20]);
@@ -84,12 +86,13 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
     <div ref={top} className="px-5 pb-6 pt-2 sm:p-7 wideland:grid wideland:grid-cols-2 wideland:gap-x-6 short:p-4">
       <div>
         <button type="button" onClick={onBack} className="tap -ml-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-ink-soft">← {t("mail.back")}</button>
-        <h2 id="send-title" className="text-xl font-bold">{t("mail.composeTitle", { city })}</h2>
+        <h2 id="send-title" className="text-xl font-bold">{to.trim() ? t("to.composeTitle", { name: to.trim() }) : t("mail.composeTitle", { city })}</h2>
         <button type="button" onClick={() => setSide((s) => !s)} aria-label={side ? t("postcard.showFront") : t("postcard.showBack")} className="mt-3 block w-full rounded-lg text-left">
-          <FlipCard card={card} flipped={side}><Handwriting message={message || t("mail.messagePlaceholder")} name={penName.trim()} /></FlipCard>
+          <FlipCard card={card} flipped={side}><Handwriting message={message || t("mail.messagePlaceholder")} name={penName.trim()} to={to.trim()} /></FlipCard>
         </button>
       </div>
       <div className="mt-4 flex flex-col gap-3 wideland:mt-11">
+        <RecipientField value={to} onChange={(v) => { setTo(v); setSide(true); setResult(null); }} />
         <div>
           <div className="flex min-h-9 items-center justify-between gap-2">
             <label htmlFor={`${id}-m`} className="text-sm font-bold">{t("mail.message")}</label>

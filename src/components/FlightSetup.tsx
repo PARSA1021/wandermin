@@ -12,6 +12,7 @@ import type { MessageKey } from "@/i18n";
 import { ArtImage } from "./ArtImage";
 import { Briefing } from "./CrewFlight";
 import { NoticeAsk } from "./NoticeAsk";
+import { RecipientField } from "./Recipient";
 import { LandingLog } from "./LandingLog";
 import { passJob } from "./PostcardViewer";
 import { LockScreenOptions } from "./LockScreenOptions";
@@ -43,6 +44,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   );
   const [activity, setActivity] = useState<ActivityId>(state.settings.activity);
   const [customActivity, setCustomActivity] = useState(state.settings.customActivity ?? "");
+  const [to, setTo] = useState(state.replyTo?.write ? state.replyTo.name : "");
   const [note, setNote] = useState(state.draftNote);
   // "change time or activity" elsewhere in the app lands here with the options already open
   const [setupOpen, setSetupOpen] = useState(false);
@@ -94,7 +96,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-5 wideland:max-w-5xl">
       <Notice />
-      <ReplyBanner />
+      {!state.replyTo?.write && <ReplyBanner />}
       <NoteReview />
       {justFinished && !state.pendingArrivals.length && (
         <div className="rise flex flex-col gap-3 rounded-2xl border border-line bg-card p-4">
@@ -186,6 +188,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
               </div>
             )}
 
+            {(!state.replyTo || state.replyTo.write) && <RecipientField focusHash value={to} onChange={(v) => { setTo(v); dispatch({ type: "write-to", name: v }); }} />}
             <label className="flex flex-col gap-2">
               <span className="text-sm font-bold">{t("note.label")}</span>
               <input value={note} maxLength={80} onChange={(e) => setNote(e.target.value)} placeholder={t("note.placeholder")} enterKeyHint="done"

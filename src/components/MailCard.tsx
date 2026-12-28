@@ -70,9 +70,11 @@ export function CardText({ text }: { text: string }) {
 }
 
 /** What someone wrote by hand, and their name. */
-export function Handwriting({ message, name }: { message: string; name: string }) {
+export function Handwriting({ message, name, to }: { message: string; name: string; to?: string }) {
+  const { t } = useI18n();
   return (
     <>
+      {to && <p className="mb-1 shrink-0 truncate text-[max(11px,3.3cqw)] font-bold text-[#a83225]" data-card-to="">{t("to.onCard", { name: to })}</p>}
       <CardText text={message} />
       {name && <p className="mt-1.5 shrink-0 truncate text-right text-xs font-bold text-[#a83225]">— {name}</p>}
     </>

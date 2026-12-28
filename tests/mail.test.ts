@@ -28,6 +28,22 @@ describe("a postcard sent as a link", () => {
   ])("refuses a damaged link: %s", (_, hash) => expect(readMail("tokyo", hash)).toBeNull());
 });
 
+describe("a postcard written to someone", () => {
+  it("carries the name they are called by, alone or with a style and a ticket", () => {
+    const pass = { boardedAt: mail.arrivedAt - 23 * 60_000, kmPerMinute: 50, seq: 1, crew: false };
+    for (const extra of [{}, { style: "poster" as const }, { pass }]) expect(open(mailPath({ ...mail, ...extra, to: "지은" }))).toEqual({ ...mail, ...extra, to: "지은" });
+    expect(mailPath({ ...mail, to: " " })).toBe(mailPath(mail)); // links made before stay the same
+  });
+  it("is chosen before flying, remembered after sending, newest first and without repeats", () => {
+    let s = reduce(initialState(), { type: "write-to", name: " 지은 " });
+    expect(s.replyTo).toEqual({ name: "지은", write: true });
+    expect(readState(JSON.stringify(s)).state.replyTo).toEqual(s.replyTo);
+    expect(reduce(s, { type: "write-to", name: " " }).replyTo).toBeNull();
+    for (const name of ["지은", "민수", "지은", ""]) s = reduce(s, { type: "sent-to", name });
+    expect([s.pals, s.replyTo]).toEqual([["지은", "민수"], null]);
+  });
+});
+
 describe("box of received postcards", () => {
   it("keeps one copy however often the link is opened, and can remove it", () => {
     let s = reduce(initialState(), { type: "keep-mail", mail, now: 1 });

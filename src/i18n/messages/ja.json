@@ -804,5 +804,21 @@
     "add": "カレンダーに追加",
     "google": "Googleカレンダー",
     "event": "✈ AIRMIND 集中フライト {minutes}分"
+  },
+  "to": {
+    "label": "誰に書くはがきですか？ (任意)",
+    "placeholder": "名前やニックネーム",
+    "choose": "宛先を決める",
+    "cancel": "宛先を消す",
+    "banner": "{name}さんに書くはがきを受け取りに行くところです。",
+    "flying": "{name}さんに書くはがきを受け取りに飛行中",
+    "send": "{name}さんにはがきを書く",
+    "composeTitle": "{name}さんに書くはがき",
+    "onCard": "To. {name}",
+    "replyTo": "{name}さんに返事を書きに飛ぶ",
+    "earned": "{name}さんが{minutes}分集中して書いたはがきです。",
+    "flyReply": "{minutes}分集中して返事を書く",
+    "flyReplyHint": "押すとすぐに出発します。{city}に着いたら、その街のはがきで返事ができます。登録は不要です。",
+    "chooseCity": "街を自分で選ぶ"
   }
 }

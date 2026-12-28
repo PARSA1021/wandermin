@@ -29,7 +29,7 @@ with sync_playwright() as p:
     c2=ctx(); r=c2.new_page(); r.on("pageerror",lambda e:errs.append("R "+str(e))); reqs=[]; r.on("request",lambda q:reqs.append(q.url))
     r.goto(link); r.wait_for_timeout(1500); r.screenshot(path=O+"6.png"); r.wait_for_timeout(2000); r.screenshot(path=O+"7.png")
     ok("message shown", r.get_by_text("여기 야경이 정말 예뻐").is_visible()); ok("fragment never requested", not any(link.split("#")[1] in q for q in reqs))
-    r.locator("[data-reply]").click(); r.wait_for_timeout(1500); r.screenshot(path=O+"8.png"); ok("banner",r.locator("[data-reply-banner]").is_visible())
+    r.locator("[data-reply-choose]").click(); r.wait_for_timeout(1500); r.screenshot(path=O+"8.png"); ok("banner",r.locator("[data-reply-banner]").is_visible())
     r.get_by_role("button",name="탑승하고 집중 시작").click(); r.wait_for_timeout(1500)
     r.evaluate("()=>{const s=JSON.parse(localStorage['wandermin.v1']);s.active.startedAt-=s.active.plannedMs-3000;localStorage['wandermin.v1']=JSON.stringify(s)}"); r.reload(); r.get_by_role("dialog").wait_for(timeout=20000); r.wait_for_timeout(800)
     b2=r.locator("[data-send-open]"); ok("reply button names sender","민수" in b2.inner_text())

@@ -30,6 +30,8 @@ export interface Mail {
   style?: CardStyle;
   /** The boarding pass that came with it, when the sender put it in. */
   pass?: MailPass;
+  /** Who it was written to, as the sender calls them. */
+  to?: string;
 }
 
 /** What a boarding pass needs beyond the card itself: when boarded, at what speed, which flight of the trip. */
@@ -56,8 +58,9 @@ function fromBase64Url(code: string): string {
 }
 
 export function mailPath(m: Mail): string {
-  const body = [VERSION, m.fromId, Math.floor(m.arrivedAt / MINUTE), Math.max(0, Math.round(m.focusMinutes)), cleanLine(m.name, MAIL_NAME_MAX), cleanLine(m.message, MAIL_TEXT_MAX), ...(m.style && m.style !== "classic" || m.pass ? [CARD_STYLES.indexOf(m.style ?? "classic")] : []),
-    ...(m.pass ? [[Math.floor(m.pass.boardedAt / MINUTE), m.pass.kmPerMinute, m.pass.seq, m.pass.crew ? 1 : 0]] : [])];
+  const to = cleanLine(m.to, MAIL_NAME_MAX);
+  const body = [VERSION, m.fromId, Math.floor(m.arrivedAt / MINUTE), Math.max(0, Math.round(m.focusMinutes)), cleanLine(m.name, MAIL_NAME_MAX), cleanLine(m.message, MAIL_TEXT_MAX), ...(m.style && m.style !== "classic" || m.pass || to ? [CARD_STYLES.indexOf(m.style ?? "classic")] : []),
+    ...(m.pass ? [[Math.floor(m.pass.boardedAt / MINUTE), m.pass.kmPerMinute, m.pass.seq, m.pass.crew ? 1 : 0]] : to ? [0] : []), ...(to ? [to] : [])];
   return `/card/${m.cityId}#${toBase64Url(JSON.stringify(body))}`;
 }
 
@@ -80,6 +83,7 @@ export function checkMail(m: Partial<Mail> | null | undefined): Mail | null {
     name: cleanLine(m.name, MAIL_NAME_MAX), message: cleanLine(m.message, MAIL_TEXT_MAX),
     ...(isCardStyle(m.style) && m.style !== "classic" ? { style: m.style } : {}),
     ...(pass ? { pass } : {}),
+    ...(cleanLine(m.to, MAIL_NAME_MAX) ? { to: cleanLine(m.to, MAIL_NAME_MAX) } : {}),
   };
 }
 
@@ -90,7 +94,7 @@ export function readMail(cityId: string, hash: string): Mail | null {
     const body: unknown = JSON.parse(fromBase64Url(code));
     if (!Array.isArray(body) || body[0] !== VERSION || typeof body[2] !== "number") return null;
     return checkMail({ cityId, fromId: body[1], arrivedAt: body[2] * MINUTE, focusMinutes: body[3], name: body[4], message: body[5], style: CARD_STYLES[body[6] as number],
-      pass: Array.isArray(body[7]) ? { boardedAt: Number(body[7][0]) * MINUTE, kmPerMinute: Number(body[7][1]), seq: Number(body[7][2]), crew: body[7][3] === 1 } : undefined });
+      pass: Array.isArray(body[7]) ? { boardedAt: Number(body[7][0]) * MINUTE, kmPerMinute: Number(body[7][1]), seq: Number(body[7][2]), crew: body[7][3] === 1 } : undefined, to: body[8] });
   } catch {
     return null;
   }

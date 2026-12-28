@@ -87,7 +87,9 @@ export interface AppState {
   /** Postcards other people sent, newest first. */
   inbox: ReceivedMail[];
   /** Someone the user is flying a reply to: offered as the recipient at the next arrival. */
-  replyTo: { name: string } | null;
+  replyTo: { name: string; /** Chosen by the user before flying, rather than an answer to a card. */ write?: boolean } | null;
+  /** The last few people postcards were sent to, newest first. */
+  pals: string[];
   /** The last backup file saved, and when its reminder was last put off. */
   backup: { savedAt: number; sessions: number; snoozedAt: number };
 }
@@ -106,6 +108,7 @@ export const initialState = (): AppState => ({
   noteReview: null,
   inbox: [],
   replyTo: null,
+  pals: [],
   backup: { savedAt: 0, sessions: 0, snoozedAt: 0 },
 });
 
@@ -131,6 +134,8 @@ export type Action =
   | { type: "keep-mail"; mail: Mail; now: number }
   | { type: "drop-mail"; id: string }
   | { type: "reply-to"; name: string | null }
+  | { type: "write-to"; name: string }
+  | { type: "sent-to"; name: string }
   | { type: "backup-saved"; now: number }
   | { type: "backup-snooze"; now: number }
   | { type: "pause"; now: number }
@@ -298,6 +303,14 @@ export function reduce(state: AppState, action: Action): AppState {
       return { ...state, inbox: state.inbox.filter((m) => m.id !== action.id) };
     case "reply-to":
       return { ...state, replyTo: action.name === null ? null : { name: cleanLine(action.name, MAIL_NAME_MAX) } };
+    case "write-to": {
+      const name = cleanLine(action.name, MAIL_NAME_MAX);
+      return { ...state, replyTo: name ? { name, write: true } : null };
+    }
+    case "sent-to": {
+      const name = cleanLine(action.name, MAIL_NAME_MAX);
+      return { ...state, replyTo: null, pals: name ? [name, ...state.pals.filter((p) => p !== name)].slice(0, 5) : state.pals };
+    }
     case "backup-saved":
       return { ...state, backup: { savedAt: action.now, sessions: state.ledger.length, snoozedAt: state.backup.snoozedAt } };
     case "backup-snooze":
@@ -356,7 +369,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
     const mail = checkMail(m);
     return mail ? [{ ...mail, id: mailId(mail), receivedAt: finite(m.receivedAt) ? m.receivedAt : mail.arrivedAt }] : [];
   }).slice(0, INBOX_MAX);
-  const replyTo = s.replyTo && typeof s.replyTo.name === "string" ? { name: cleanLine(s.replyTo.name, MAIL_NAME_MAX) } : null;
+  const replyTo = s.replyTo && typeof s.replyTo.name === "string" ? { name: cleanLine(s.replyTo.name, MAIL_NAME_MAX), ...(s.replyTo.write === true ? { write: true } : {}) } : null;
+  const pals = (Array.isArray(s.pals) ? s.pals : []).map((p) => cleanLine(p, MAIL_NAME_MAX)).filter(Boolean).slice(0, 5);
   const num = (n: unknown) => (finite(n) && n > 0 ? n : 0);
   const backup = { savedAt: num(s.backup?.savedAt), sessions: num(s.backup?.sessions), snoozedAt: num(s.backup?.snoozedAt) };
   const penName = cleanLine(s.settings?.penName, MAIL_NAME_MAX);
@@ -372,7 +386,7 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const autoBreak = Boolean(s.settings?.autoBreak);
   const seatPref = s.settings?.seatPref === "crew" ? "crew" : "window";
   const passportCover = isCover(s.settings?.passportCover) ? s.settings.passportCover : "burgundy";
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName, passportCover, noticeAsked: s.settings?.noticeAsked === true, recapSeen: typeof s.settings?.recapSeen === "string" ? s.settings.recapSeen.slice(0, 10) : "" }, plan, ledger, active, pendingArrivals, inbox, replyTo, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName, passportCover, noticeAsked: s.settings?.noticeAsked === true, recapSeen: typeof s.settings?.recapSeen === "string" ? s.settings.recapSeen.slice(0, 10) : "" }, plan, ledger, active, pendingArrivals, inbox, replyTo, pals, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

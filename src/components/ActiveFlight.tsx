@@ -171,6 +171,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
         )}
       </div>
 
+      {active.kind === "focus" && state.replyTo?.name && <p className="calm-note max-w-xs text-sm font-semibold" data-flying-to="">{t("to.flying", { name: state.replyTo.name })}</p>}
       {active.note && <p className="calm-note max-w-xs rounded-full bg-paper-deep/70 px-4 py-1.5 text-sm font-semibold">{t("note.onboard", { note: active.note })}</p>}
 
       <div className="calm-dim relative aspect-square w-[min(74vw,20rem)] short:w-[min(32vw,calc(100dvh-9.5rem))]">
