@@ -820,5 +820,18 @@
     "flyReply": "Focus {minutes} min and write back",
     "flyReplyHint": "Tap and you take off. On landing in {city}, answer with its postcard. No sign-up.",
     "chooseCity": "I'll pick the city myself"
+  },
+  "mini": {
+    "open": "Mini window",
+    "close": "Close mini",
+    "hint": "Keep the flight in a corner while you work (M)",
+    "arrived": "Landed in {city}. Your postcard is waiting.",
+    "openCard": "See the postcard",
+    "back": "Back to the app"
+  },
+  "big": {
+    "open": "Big view",
+    "close": "Exit big view",
+    "hint": "Fill the whole screen (F)"
   }
 }

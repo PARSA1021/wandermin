@@ -13,6 +13,9 @@ import { ConfirmSheet } from "./ConfirmSheet";
 import { PlayPauseIcon, SwapIcon } from "./MorphIcon";
 import { PixelText } from "./PixelText";
 import { TakeoffOverlay } from "./Takeoff";
+import { TimerRing } from "./TimerRing";
+import { toggleMini, useMiniSupported, useMiniWindow } from "./MiniTimer";
+import { useBigView } from "./bigView";
 import { WindowView } from "./WindowView";
 import { cabin } from "./cabin";
 import { useWakeLock } from "./hooks";
@@ -25,26 +28,6 @@ const SoundIcon = ({ on }: { on: boolean }) => (
   </svg>
 );
 
-/** Circular progress around the window view; a small plane rides the ring. */
-export function TimerRing({ progress, paused, kind }: { progress: number; paused: boolean; kind: "focus" | "break" }) {
-  const r = 46, c = 2 * Math.PI * r, p = Math.min(1, Math.max(0, progress));
-  const a = (p * 360 - 90) * (Math.PI / 180);
-  const color = kind === "break" ? "var(--color-ok)" : "var(--color-accent)";
-  return (
-    <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-paper-deep)" strokeWidth="3.5" />
-      <circle cx="50" cy="50" r={r} fill="none" stroke={color} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)}
-        transform="rotate(-90 50 50)" style={{ opacity: paused ? 0.45 : 1 }} />
-      {kind === "focus" && (
-        <g transform={`translate(${50 + r * Math.cos(a)} ${50 + r * Math.sin(a)}) rotate(${p * 360})`}>
-          <circle r="4.2" fill="var(--color-card)" stroke={color} strokeWidth="1" />
-          <path d="M2.6 0 L-0.9 -0.5 L-1.8 -2.2 L-2.4 -2.2 L-1.8 -0.45 L-2.6 -0.35 L-3.1 -1.1 L-3.5 -1.1 L-3.15 0 L-3.5 1.1 L-3.1 1.1 L-2.6 0.35 L-1.8 0.45 L-2.4 2.2 L-1.8 2.2 L-0.9 0.5 Z" fill="var(--color-ink)" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
 /**
  * Calm, distraction-free active cockpit: sky window, crisp clock, essential pause/finish controls,
  * and one comfort bar for ambient cabin sound + lights-off dimming.
@@ -56,6 +39,9 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
   const closeConfirm = useCallback(() => setConfirm(null), []);
   const [wakeUntil, setWakeUntil] = useState(0);
   const [manualCalm, setManualCalm] = useState(false);
+
+  const [big, toggleBig] = useBigView();
+  const mini = useMiniWindow(), miniOk = useMiniSupported();
 
   const paused = isPaused(active);
   const autoCalm = active.kind === "focus" && !paused && elapsedMs(active, now) > 60_000;
@@ -86,15 +72,16 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || confirm) return;
+      const act = e.code === "Space" ? togglePause : e.code === "KeyF" ? toggleBig : e.code === "KeyM" && miniOk ? toggleMini : null;
+      if (!act || e.repeat || confirm || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return;
       const el = document.activeElement as HTMLElement | null;
-      if (el && el !== document.body && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(el.tagName)) return;
+      if (el && el !== document.body && (e.code === "Space" ? /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/ : /^(INPUT|TEXTAREA|SELECT)$/).test(el.tagName)) return;
       e.preventDefault();
-      togglePause();
+      void act();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [togglePause, confirm]);
+  }, [togglePause, toggleBig, miniOk, confirm]);
 
   useWakeLock(!paused && state.settings.wakeLock);
 
@@ -149,7 +136,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
       onPointerDown={wake}
       onFocusCapture={wake}
       onKeyDown={wake}
-      className={`${calm ? "is-calm" : ""} mx-auto flex max-w-md flex-col items-center gap-5 pt-4 text-center sm:pt-8`}
+      className={`flight ${calm ? "is-calm" : ""} mx-auto flex max-w-md flex-col items-center gap-5 pt-4 text-center sm:pt-8`}
     >
       {active.kind === "focus" && pass && state.plan && (
         <TakeoffOverlay crew={crewMode} sessionId={active.id} startedAt={active.startedAt} city={name(getCity(state.plan.stops.at(-1) ?? pass.toId).name)} time={t("timer.duration", { count: ceilMinutes(active.plannedMs) })} />
@@ -174,12 +161,12 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
       {active.kind === "focus" && state.replyTo?.name && <p className="calm-note max-w-xs text-sm font-semibold" data-flying-to="">{t("to.flying", { name: state.replyTo.name })}</p>}
       {active.note && <p className="calm-note max-w-xs rounded-full bg-paper-deep/70 px-4 py-1.5 text-sm font-semibold">{t("note.onboard", { note: active.note })}</p>}
 
-      <div className="calm-dim relative aspect-square w-[min(74vw,20rem)] short:w-[min(32vw,calc(100dvh-9.5rem))]">
+      <div className="flight-window calm-dim relative aspect-square w-[min(74vw,20rem)] sm:[@media(min-height:561px)]:w-[clamp(12rem,calc(100dvh-31.75rem),26rem)] short:w-[min(32vw,calc(100dvh-9.5rem))]">
         <WindowView progress={flightProgress} paused={paused} now={now} destination={windowDest} skyZone={leg ? getCity(leg.toId).tz : undefined} calm={calm} />
         <TimerRing progress={elapsedMs(active, now) / active.plannedMs} paused={paused} kind={active.kind} />
       </div>
 
-      <p className={`tabular -mt-1 font-bold tracking-tight ${remaining >= 3_600_000 ? "text-5xl sm:text-6xl" : "text-6xl sm:text-7xl"} ${paused ? "opacity-60" : ""}`} role="timer" aria-live="off" aria-label={t("timer.remaining", { time: formatClock(remaining) })}>
+      <p data-long={remaining >= 3_600_000 ? "" : undefined} className={`flight-clock tabular -mt-1 font-bold tracking-tight ${remaining >= 3_600_000 ? "text-5xl sm:text-6xl" : "text-6xl sm:text-7xl"} ${paused ? "opacity-60" : ""}`} role="timer" aria-live="off" aria-label={t("timer.remaining", { time: formatClock(remaining) })}>
         <PixelText text={formatClock(remaining)} height="0.86em" /><span className="sr-only">{formatClock(remaining)}</span>
       </p>
       {crewMode && active.kind === "focus" && <PhasePanel elapsedMs={elapsedMs(active, now)} plannedMs={active.plannedMs} now={now} landsAt={expectedEndAt(active, now)} />}
@@ -238,9 +225,13 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
           </div>
         )}
 
-        <button onClick={() => setConfirm("cancel")} className="min-h-11 px-3 text-sm font-semibold text-ink-soft underline underline-offset-4">
-          {t("timer.cancel")}
-        </button>
+        <div className="flex w-full flex-wrap items-center justify-center gap-2">
+          {miniOk && <button type="button" data-mini-toggle="" aria-pressed={!!mini} title={t("mini.hint")} onClick={() => { buzz(8); void toggleMini(); }} className="tap hidden min-h-11 items-center rounded-xl border border-line bg-card px-3 text-sm font-semibold sm:flex">{t(mini ? "mini.close" : "mini.open")}</button>}
+          <button type="button" data-big-toggle="" aria-pressed={big} title={t("big.hint")} onClick={() => { buzz(8); toggleBig(); }} className="tap hidden min-h-11 items-center rounded-xl border border-line bg-card px-3 text-sm font-semibold sm:flex">{t(big ? "big.close" : "big.open")}</button>
+          <button onClick={() => setConfirm("cancel")} className="min-h-11 px-3 text-sm font-semibold text-ink-soft underline underline-offset-4">
+            {t("timer.cancel")}
+          </button>
+        </div>
 
         <ConfirmSheet open={confirm === "finish"} title={t("focus.finishTitle")}
           body={elapsedMs(active, now) < 60_000 ? t("focus.tooShort") : t("focus.finishConfirm", { minutes: Math.floor(elapsedMs(active, now) / 60000) })}

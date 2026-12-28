@@ -7,6 +7,7 @@ import { attachNativeAppListeners, isCapacitorNative } from "@/lib/nativeBridge"
 import { Shell } from "./Shell";
 import { ArrivalSheet } from "./ArrivalSheet";
 import { FlightCompanion } from "./FlightCompanion";
+import { MiniTimer } from "./MiniTimer";
 import { PaperPlanes } from "./PaperPlanes";
 import { PointerEffects } from "./PointerEffects";
 import { StatusStack } from "./StatusStack";
@@ -35,6 +36,7 @@ export function ClientRoot({ children }: { children: ReactNode }) {
         <Shell>{children}</Shell>
         <ArrivalSheet />
         <FlightCompanion />
+        <MiniTimer />
       </I18nProvider>
     </AppProvider>
   );

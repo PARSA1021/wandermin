@@ -209,6 +209,21 @@ html[data-crew] .is-calm { --color-accent: #e3c27a; }
 .is-calm [role="timer"], .is-calm .calm-hint, .is-calm .calm-note { color: #e8e1d2; transition: color 2.4s ease; }
 .is-calm .window-view { box-shadow: 0 0 0 6px #1b2133, 0 0 0 7px #2a3146; }
 
+/* Big view: the flight alone on the whole screen. Upright: window above the clock. On its side: window left, clock right. */
+html[data-big] aside { display: none; }
+html[data-big] main { max-width: none; padding: 0; }
+html[data-big] .flight { position: relative; box-sizing: border-box; min-height: 100dvh; max-width: none; justify-content: center; padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) 1.5rem max(1.5rem, env(safe-area-inset-left)); }
+html[data-big] .flight-window { width: min(86vw, 54dvh); }
+html[data-big] .flight-clock { font-size: min(22vw, 13dvh); }
+html[data-big] .flight-clock[data-long] { font-size: min(15vw, 13dvh); }
+html[data-big] .flight > .calm-fade:last-child { max-width: 28rem; }
+@media (orientation: landscape) {
+  html[data-big] .flight { padding-left: 52vw; padding-right: max(4vw, env(safe-area-inset-right)); }
+  html[data-big] .flight-window { position: absolute; left: 27vw; top: 50%; width: min(44vw, 86dvh); transform: translate(-50%, -50%); }
+  html[data-big] .flight-clock { font-size: min(12vw, 26dvh); }
+  html[data-big] .flight-clock[data-long] { font-size: min(8.5vw, 26dvh); }
+}
+
 /* ---------- interaction polish ---------- */
 /* sliding highlight behind the chosen tab or chip */
 .slide-indicator { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; transition: transform .34s cubic-bezier(.3,1.25,.4,1), width .34s cubic-bezier(.3,1.1,.4,1), height .34s ease, opacity .2s ease; }
