@@ -9,6 +9,7 @@ import { CITIES } from "@/data";
 import { MIN_RECORD_MS, complete, pause, resume, startSession, type ActiveSession, type ActivityId, type SessionKind } from "@/features/focus/timer";
 import { addSession, computeJourney, extendRouteTo, rerouteTo, routeRemainingKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
 import { checkMail, cleanLine, mailId, MAIL_NAME_MAX, type Mail, type ReceivedMail } from "@/features/mail/mail";
+import { MIN_JOIN_MS, boardingFor, checkFlight, type Gate } from "@/features/together/together";
 import type { Locale } from "@/i18n/config";
 
 export const STATE_VERSION = 1;
@@ -90,6 +91,8 @@ export interface AppState {
   replyTo: { name: string; /** Chosen by the user before flying, rather than an answer to a card. */ write?: boolean } | null;
   /** The last few people postcards were sent to, newest first. */
   pals: string[];
+  /** A flight with a friend that has not left yet. */
+  gate: Gate | null;
   /** The last backup file saved, and when its reminder was last put off. */
   backup: { savedAt: number; sessions: number; snoozedAt: number };
 }
@@ -109,6 +112,7 @@ export const initialState = (): AppState => ({
   inbox: [],
   replyTo: null,
   pals: [],
+  gate: null,
   backup: { savedAt: 0, sessions: 0, snoozedAt: 0 },
 });
 
@@ -128,6 +132,9 @@ export type Action =
   | { type: "set-destination"; cityId: string; now?: number }
   | { type: "extend-destination"; cityId: string; now?: number }
   | { type: "start"; id: string; minutes: number; activity: ActivityId; kind?: SessionKind; customActivity?: string; note?: string; now: number }
+  | { type: "gate"; gate: Gate }
+  | { type: "leave-gate" }
+  | { type: "board"; id: string; now: number }
   | { type: "note-result"; sessionId: string; done: boolean }
   | { type: "log"; sessionId: string; text: string }
   | { type: "card-style"; sessionId: string; style: CardStyle }
@@ -234,7 +241,24 @@ export function reduce(state: AppState, action: Action): AppState {
         noteReview: (action.kind ?? "focus") === "focus" ? null : state.noteReview,
         notice: null,
         undo: null,
+        gate: (action.kind ?? "focus") === "focus" ? null : state.gate,
       };
+    case "gate":
+      return state.active?.kind === "focus" ? state : { ...state, gate: action.gate };
+    case "leave-gate":
+      return { ...state, gate: null };
+    case "board": {
+      const g = state.gate;
+      if (!g || g.landAt - action.now < MIN_JOIN_MS || state.active?.kind === "focus") return { ...state, gate: null };
+      const b = boardingFor(state, g, action.now, g.host);
+      const s = reduce({ ...state, plan: b.plan, active: null }, { type: "start", id: action.id, minutes: Math.ceil(b.ms / 60_000), activity: state.settings.activity, customActivity: state.settings.customActivity || undefined, note: g.note, now: action.now });
+      return {
+        ...s,
+        active: s.active && { ...s.active, plannedMs: b.ms, kmPerMinute: b.kmPerMinute, together: { name: g.host ? "" : g.name, same: b.same } },
+        // the postcard at the end is for the friend who asked, unless it was already meant for someone
+        replyTo: state.replyTo ?? (!g.host && g.name ? { name: g.name, write: true } : null),
+      };
+    }
     case "pause":
       return state.active ? { ...state, active: pause(state.active, action.now) } : state;
     case "resume":
@@ -319,7 +343,7 @@ export function reduce(state: AppState, action: Action): AppState {
       return { ...initialState(), settings: state.settings };
     case "import":
       // a restored log never resumes a session from another device; this device keeps its own look
-      return { ...action.state, active: null, undo: null, notice: null, noteReview: null, settings: { ...action.state.settings, theme: state.settings.theme, locale: state.settings.locale } };
+      return { ...action.state, active: null, gate: null, undo: null, notice: null, noteReview: null, settings: { ...action.state.settings, theme: state.settings.theme, locale: state.settings.locale } };
     default:
       return state;
   }
@@ -371,6 +395,8 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   }).slice(0, INBOX_MAX);
   const replyTo = s.replyTo && typeof s.replyTo.name === "string" ? { name: cleanLine(s.replyTo.name, MAIL_NAME_MAX), ...(s.replyTo.write === true ? { write: true } : {}) } : null;
   const pals = (Array.isArray(s.pals) ? s.pals : []).map((p) => cleanLine(p, MAIL_NAME_MAX)).filter(Boolean).slice(0, 5);
+  const flight = checkFlight(s.gate);
+  const gate = flight && s.gate ? { ...flight, host: s.gate.host === true, ...(typeof s.gate.note === "string" ? { note: s.gate.note.slice(0, 80) } : {}) } : null;
   const num = (n: unknown) => (finite(n) && n > 0 ? n : 0);
   const backup = { savedAt: num(s.backup?.savedAt), sessions: num(s.backup?.sessions), snoozedAt: num(s.backup?.snoozedAt) };
   const penName = cleanLine(s.settings?.penName, MAIL_NAME_MAX);
@@ -386,7 +412,7 @@ function sanitize(s: AppState): { state: AppState; lost: boolean } {
   const autoBreak = Boolean(s.settings?.autoBreak);
   const seatPref = s.settings?.seatPref === "crew" ? "crew" : "window";
   const passportCover = isCover(s.settings?.passportCover) ? s.settings.passportCover : "burgundy";
-  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName, passportCover, noticeAsked: s.settings?.noticeAsked === true, recapSeen: typeof s.settings?.recapSeen === "string" ? s.settings.recapSeen.slice(0, 10) : "" }, plan, ledger, active, pendingArrivals, inbox, replyTo, pals, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
+  return { state: { ...s, settings: { ...s.settings, cabinVolume, cabinMode, dailyGoalMinutes, speedMode, customActivity, autoBreak, seatPref, penName, passportCover, noticeAsked: s.settings?.noticeAsked === true, recapSeen: typeof s.settings?.recapSeen === "string" ? s.settings.recapSeen.slice(0, 10) : "" }, plan, ledger, active, pendingArrivals, inbox, replyTo, pals, gate, backup, cancelled: Array.isArray(s.cancelled) ? s.cancelled : [] }, lost };
 }
 
 /**

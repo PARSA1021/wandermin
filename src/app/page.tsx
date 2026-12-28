@@ -10,6 +10,7 @@ import { CrewClocks, CrewDuty } from "@/components/CrewDuty";
 import { DestinationPicker } from "@/components/Pickers";
 import { Onboarding } from "@/components/Onboarding";
 import { Notice } from "@/components/Notice";
+import { GateBanner } from "@/components/Together";
 import { ReplyBanner } from "@/components/ReplyBanner";
 import { NoteReview } from "@/components/NoteReview";
 import { HowItWorksButton } from "@/components/HowItWorks";
@@ -75,6 +76,7 @@ export default function HomePage() {
         </h1>
       </header>
       <Notice />
+      <GateBanner />
       <ReplyBanner />
       <NoteReview />
       {crew && <div className="overflow-hidden rounded-3xl bg-[#16233f] text-[#f3ead3]"><CrewClocks now={now} /></div>}

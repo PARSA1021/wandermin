@@ -112,8 +112,8 @@ export function Shell({ children }: { children: ReactNode }) {
   // crew mode wears a uniform: navy and gold instead of postbox red
   useEffect(() => { document.documentElement.toggleAttribute("data-crew", state.settings.seatPref === "crew"); }, [state.settings.seatPref]);
 
-  // a postcard link opens on its own: just the card, no app chrome around it
-  if (pathname.startsWith("/card/")) return (
+  // a postcard or an invitation opens on its own: just the card, no app chrome around it
+  if (/^\/(card|fly)\//.test(pathname)) return (
     <div className="mx-auto min-h-dvh w-full max-w-3xl pb-[max(2rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))]">
       <Link href="/" className="inline-flex min-h-11 items-center text-sm font-black tracking-[0.22em]">AIRMIND</Link>
       <main>{children}</main>

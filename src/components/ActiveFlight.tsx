@@ -13,6 +13,7 @@ import { ConfirmSheet } from "./ConfirmSheet";
 import { PlayPauseIcon, SwapIcon } from "./MorphIcon";
 import { PixelText } from "./PixelText";
 import { TakeoffOverlay } from "./Takeoff";
+import { INVITE_MIN_MS, InviteButton } from "./Together";
 import { TimerRing } from "./TimerRing";
 import { toggleMini, useMiniSupported, useMiniWindow } from "./MiniTimer";
 import { useBigView } from "./bigView";
@@ -158,7 +159,8 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
         )}
       </div>
 
-      {active.kind === "focus" && state.replyTo?.name && <p className="calm-note max-w-xs text-sm font-semibold" data-flying-to="">{t("to.flying", { name: state.replyTo.name })}</p>}
+      {active.together && <p className="calm-note max-w-xs text-sm font-semibold" data-together="">{active.together.name ? t(active.together.same ? "fly.withSame" : "fly.withOwn", { name: active.together.name }) : t("fly.withFriends")}</p>}
+      {active.kind === "focus" && !active.together?.name && state.replyTo?.name && <p className="calm-note max-w-xs text-sm font-semibold" data-flying-to="">{t("to.flying", { name: state.replyTo.name })}</p>}
       {active.note && <p className="calm-note max-w-xs rounded-full bg-paper-deep/70 px-4 py-1.5 text-sm font-semibold">{t("note.onboard", { note: active.note })}</p>}
 
       <div className="flight-window calm-dim relative aspect-square w-[min(74vw,20rem)] sm:[@media(min-height:561px)]:w-[clamp(12rem,calc(100dvh-31.75rem),26rem)] short:w-[min(32vw,calc(100dvh-9.5rem))]">
@@ -228,6 +230,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
         <div className="flex w-full flex-wrap items-center justify-center gap-2">
           {miniOk && <button type="button" data-mini-toggle="" aria-pressed={!!mini} title={t("mini.hint")} onClick={() => { buzz(8); void toggleMini(); }} className="tap hidden min-h-11 items-center rounded-xl border border-line bg-card px-3 text-sm font-semibold sm:flex">{t(mini ? "mini.close" : "mini.open")}</button>}
           <button type="button" data-big-toggle="" aria-pressed={big} title={t("big.hint")} onClick={() => { buzz(8); toggleBig(); }} className="tap hidden min-h-11 items-center rounded-xl border border-line bg-card px-3 text-sm font-semibold sm:flex">{t(big ? "big.close" : "big.open")}</button>
+          {active.kind === "focus" && !paused && remaining >= INVITE_MIN_MS && <InviteButton active={active} />}
           <button onClick={() => setConfirm("cancel")} className="min-h-11 px-3 text-sm font-semibold text-ink-soft underline underline-offset-4">
             {t("timer.cancel")}
           </button>

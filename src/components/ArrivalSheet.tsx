@@ -43,7 +43,7 @@ export function ArrivalSheet() {
 
   const arrival = cityId && journey ? [...journey.arrivals].reverse().find((a) => a.cityId === cityId) : undefined;
   // someone reading a postcard they were sent isn't interrupted by their own arrival
-  if (!cityId || !journey || !state.plan || !arrival || pathname.startsWith("/card/")) return null;
+  if (!cityId || !journey || !state.plan || !arrival || /^\/(card|fly)\//.test(pathname)) return null;
 
   const city = getCity(cityId);
   const country = getCountry(city.countryCode);

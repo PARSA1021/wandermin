@@ -21,6 +21,8 @@ export interface ActiveSession {
   kmPerMinute: number;
   /** What the user wants to get done on this flight (optional, their own words). */
   note?: string;
+  /** Flown with a friend: who invited (empty for the one who did), and whether both land in the same city. */
+  together?: { name: string; same: boolean };
 }
 
 export const PRESET_MINUTES = [15, 25, 30, 45, 50, 60, 90] as const;

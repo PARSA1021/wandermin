@@ -20,6 +20,7 @@ import { NoteReview } from "./NoteReview";
 import { Notice } from "./Notice";
 import { DestinationPicker } from "./Pickers";
 import { ReplyBanner } from "./ReplyBanner";
+import { TogetherButton } from "./Together";
 import { buzz, startSession } from "./session";
 
 const ACTIVITIES: ActivityId[] = ["studying", "working", "reading", "programming", "writing", "personal", "custom"];
@@ -227,6 +228,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
               </button>
               {!valid && <p id="start-why" className="mt-2 text-center text-xs font-semibold text-ink-soft">{t("ui.whyMinutes")}</p>}
             </div>
+            {valid && plannedRun && <TogetherButton lands={plannedRun.capped} ms={plannedRun.ms} note={note} onWaiting={() => setNote("")} />}
           </div>
         </div>
       )}

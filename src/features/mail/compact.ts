@@ -61,24 +61,47 @@ export function pack(m: Packed): string {
   w.text(m.name); w.text(m.message); w.text(m.to);
   w.num(m.pass ? 1 : 0, 1);
   if (m.pass) { w.int(m.minute - m.pass.boardedMinute); w.int(Math.round(m.pass.kmPerMinute * 1000)); w.int(m.pass.seq); w.num(m.pass.crew ? 1 : 0, 1); }
-  let n = BigInt(`0b1${(hash(w.bits) & 0xfff).toString(2).padStart(12, "0")}${w.bits}`), out = "";
+  return MARK + seal(w.bits);
+}
+
+function seal(bits: string): string {
+  let n = BigInt(`0b1${(hash(bits) & 0xfff).toString(2).padStart(12, "0")}${bits}`), out = "";
   const base = BigInt(62), zero = BigInt(0);
   while (n > zero) { out = DIGITS[Number(n % base)] + out; n /= base; }
-  return MARK + out;
+  return out;
 }
 
 export const isPacked = (code: string) => code.startsWith(MARK);
 
 /** Throws when the link is damaged. */
-export function unpack(code: string): Packed {
+function unseal(code: string): Reader {
   let n = BigInt(0);
   const base = BigInt(62);
-  for (const c of code.slice(1)) { const d = DIGITS.indexOf(c); if (d < 0) throw new Error("letter"); n = n * base + BigInt(d); }
+  for (const c of code) { const d = DIGITS.indexOf(c); if (d < 0) throw new Error("letter"); n = n * base + BigInt(d); }
   const all = n.toString(2), bits = all.slice(13);
   if (all.length < 14 || parseInt(all.slice(1, 13), 2) !== (hash(bits) & 0xfff)) throw new Error("damaged");
-  const r = new Reader(bits), from = r.num(16), fromId = CITIES.find((c) => cityCode(c.id) === from)?.id ?? "";
+  return new Reader(bits);
+}
+const cityOf = (code: number) => CITIES.find((c) => cityCode(c.id) === code)?.id ?? "";
+
+export function unpack(code: string): Packed {
+  const r = unseal(code.slice(1)), from = r.num(16), fromId = cityOf(from);
   const minute = r.int() + EPOCH, focusMinutes = r.int(), style = CARD_STYLES[r.num(4)] ?? "classic", name = r.text(), message = r.text(), to = r.text();
   const pass = r.num(1) ? { boardedMinute: minute - r.int(), kmPerMinute: r.int() / 1000, seq: r.int(), crew: r.num(1) === 1 } : undefined;
   if (!r.done) throw new Error("extra");
   return { fromId, minute, focusMinutes, name, message, to, style, pass };
+}
+
+/** A flight taken together: where from, when it leaves (epoch seconds), how long it is, and who asks. */
+export interface PackedFlight { fromId: string; departs: number; seconds: number; name: string }
+export function packFlight(f: PackedFlight): string {
+  const w = new Writer();
+  w.num(cityCode(f.fromId), 16); w.int(f.departs - EPOCH * 60); w.int(f.seconds); w.text(f.name);
+  return `3${seal(w.bits)}`;
+}
+export function unpackFlight(code: string): PackedFlight {
+  if (!code.startsWith("3")) throw new Error("kind");
+  const r = unseal(code.slice(1)), f = { fromId: cityOf(r.num(16)), departs: r.int() + EPOCH * 60, seconds: r.int(), name: r.text() };
+  if (!r.done) throw new Error("extra");
+  return f;
 }
