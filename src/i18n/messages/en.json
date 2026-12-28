@@ -397,13 +397,13 @@
     "name": "From",
     "namePlaceholder": "Your name or nickname",
     "share": "Send as a link",
-    "copied": "Link copied. Paste it into a chat to send it.",
+    "copied": "Message and link copied. Paste them into your chat.",
     "copyFail": "Press and hold the link below to copy it.",
     "linkLabel": "Postcard link",
     "privacy": "Your words travel inside the link and are never stored on a server. Anyone with the link can read them.",
     "image": "Save as image",
     "back": "Back",
-    "shareText": "A postcard for you from {city} ✈️",
+    "shareText": "A postcard for you from {city}.",
     "fromSomeone": "Someone",
     "arrivedFrom": "{name} sent you a postcard from {city}",
     "arrivedAnon": "A postcard arrived from {city}",
@@ -427,7 +427,11 @@
     "kakaoBody": "Open it and turn the card over.",
     "kakaoOpen": "Open the postcard",
     "kakaoFail": "Couldn't open KakaoTalk. Please send it as a link.",
-    "kakaoPrivacy": "If you use KakaoTalk, the link is delivered through Kakao."
+    "kakaoPrivacy": "If you use KakaoTalk, the link is delivered through Kakao.",
+    "shareMore": "It took {minutes} min of focus to write. Open it and turn it over.",
+    "copy": "Copy message and link",
+    "previewLabel": "How it looks in the chat",
+    "previewNote": "Your words show only once the card is opened. Apps may show this a little differently."
   },
   "backup": {
     "remind": "{n} flights are saved only on this device. They are lost if you switch devices or clear browser data.",

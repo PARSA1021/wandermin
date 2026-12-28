@@ -20,7 +20,7 @@ with sync_playwright() as p:
     d.locator("[data-send-open]").click(); g.wait_for_timeout(900)
     ok("send disabled when empty", d.locator("[data-send]").is_disabled())
     d.get_by_role("button",name="끝낸 것 넣기").click(); d.locator("textarea").fill("여기 야경이 정말 예뻐. 너도 오늘 힘내!"); d.get_by_label("보내는 사람").fill("민수"); g.wait_for_timeout(700); g.screenshot(path=O+"3.png")
-    d.locator("[data-send]").click(); g.wait_for_timeout(400); link=g.evaluate("navigator.clipboard.readText()"); ok("copied",g.get_by_text("링크를 복사했어요").is_visible())
+    d.locator("[data-send]").click(); g.wait_for_timeout(400); clip=g.evaluate("navigator.clipboard.readText()"); link=clip.split()[-1]; ok("words above the link",clip.count("\n")>=3 and "분 집중하고 썼어요" in clip); ok("copied",g.get_by_text("링크를 복사했어요").is_visible())
     d.get_by_role("button",name="돌아가기").click(); g.wait_for_timeout(500); ok("log kept",d.locator("[data-landing-log] input").input_value()=="DP 문제 3개 풀고 정리")
     d.locator("[data-arrival-close]").click(); g.wait_for_timeout(1200); g.screenshot(path=O+"4.png",full_page=True)
     g.locator("[data-minutes='60']").click(); g.wait_for_timeout(700); g.screenshot(path=O+"5.png",full_page=True); ok("60 min offers flights of about an hour","59분" in g.locator("[data-timed]").inner_text())

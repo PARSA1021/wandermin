@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CITIES, getCity } from "@/data";
 import { MAIL_TEXT_MAX, cleanLine, mailId, mailPath, readMail, type Mail } from "@/features/mail/mail";
+import { cityCode } from "@/features/mail/compact";
 import { optionsForMinutes } from "@/features/travel/next";
 import { backupDue, initialState, readState, reduce, type AppState } from "@/store/state";
 
@@ -26,6 +27,36 @@ describe("a postcard sent as a link", () => {
     ["unknown version", code([9, "seoul", 29_000_000, 1, "", ""])], ["unknown city", code([1, "atlantis", 29_000_000, 1, "", ""])],
     ["impossible date", code([1, "seoul", 1e300, 1, "", ""])], ["no minutes", code([1, "seoul", 29_000_000, null, "", ""])], ["object", code({ a: 1 })],
   ])("refuses a damaged link: %s", (_, hash) => expect(readMail("tokyo", hash)).toBeNull());
+});
+
+describe("short links", () => {
+  const pass = { boardedAt: mail.arrivedAt - 23 * 60_000, kmPerMinute: 46.5, seq: 3, crew: true };
+  const old = (m: Mail) => mailId(m).split("#")[1]!;
+  it("use only letters and digits and are far shorter than before", () => {
+    const m = { ...mail, message: "부산 야경 보니까 네 생각이 났어. 다음 달에 같이 오자!", to: "지은", pass };
+    const now = mailPath(m).split("#")[1]!;
+    expect(now).toMatch(/^[0-9A-Za-z]+$/);
+    expect(now.length).toBeLessThan(old(m).length * 0.6);
+  });
+  it("read back every kind of text", () => {
+    for (const message of ["", "가각힣 ㅋㅋㅠ", "こんにちは、東京！", "Ça va? 🗼👨‍👩‍👧", "~!@#$%^&*()", "힣".repeat(80)]) expect(open(mailPath({ ...mail, message, pass }))).toEqual({ ...mail, message, pass });
+  });
+  it("still open links sent before, as the same card", () => {
+    const m = { ...mail, to: "지은", pass, style: "poster" as const };
+    const before = readMail("tokyo", old(m))!, after = open(mailPath(m))!;
+    expect(before).toEqual(after);
+    expect(mailId(before)).toBe(mailId(after));
+  });
+  it("notice a missing end or a changed letter", () => {
+    const c = mailPath(mail).split("#")[1]!;
+    for (let n = 1; n < c.length; n++) expect(readMail("tokyo", c.slice(0, n))).toBeNull();
+    expect(readMail("tokyo", c.slice(0, -1) + (c.endsWith("a") ? "b" : "a"))).toBeNull();
+  });
+  it("give each city its own code, put the preview language in the path, and survive an impossible number", () => {
+    expect(new Set(CITIES.map((c) => cityCode(c.id))).size).toBe(CITIES.length);
+    expect(mailPath({ ...mail, pass: { ...pass, kmPerMinute: Infinity } })).toMatch(/#W/);
+    expect(mailPath(mail, "en")).toMatch(/^\/card\/tokyo\/en#2/);
+  });
 });
 
 describe("a postcard written to someone", () => {

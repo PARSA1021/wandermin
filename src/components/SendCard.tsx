@@ -53,7 +53,12 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
     return () => { live = false; };
   }, [kakao, online]);
 
-  const cardUrl = () => siteOrigin() + mailPath({ ...card, name: penName, message, to, ...(ticket && withPass ? { pass: { boardedAt: ticket.input.boardedAt, kmPerMinute: ticket.input.kmPerMinute, seq: ticket.input.seq ?? 1, crew: ticket.input.seatPref === "crew" } } : {}) });
+  const cardUrl = () => siteOrigin() + mailPath({ ...card, name: penName, message, to, ...(ticket && withPass ? { pass: { boardedAt: ticket.input.boardedAt, kmPerMinute: ticket.input.kmPerMinute, seq: ticket.input.seq ?? 1, crew: ticket.input.seatPref === "crew" } } : {}) }, locale);
+  // what goes into the chat above the link: like the head of a letter, never the message itself
+  const minutes = Math.max(1, Math.round(ticket ? ticket.input.minutesFlown : card.focusMinutes));
+  const words = [to.trim() && t("to.onCard", { name: to.trim() }), t("mail.shareText", { city }), t("mail.shareMore", { minutes })].filter(Boolean).join("\n");
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare(!!navigator.share), []);
   const sent = () => {
     dispatch({ type: "settings", patch: { penName: penName.trim() } });
     dispatch({ type: "sent-to", name: to });
@@ -69,16 +74,16 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
       sent();
     } catch { toast(t("mail.kakaoFail"), { tone: "error" }); }
   };
-  const send = async () => {
+  const send = async (copy = false) => {
     buzz([12, 40, 20]);
     const url = cardUrl();
     setLink(url);
     dispatch({ type: "settings", patch: { penName: penName.trim() } });
-    if (navigator.share) {
-      try { await navigator.share({ title: "AIRMIND", text: t("mail.shareText", { city }), url }); sent(); return; }
+    if (navigator.share && !copy) {
+      try { await navigator.share({ title: "AIRMIND", text: words, url }); sent(); return; }
       catch (e) { if ((e as Error).name === "AbortError") return; }
     }
-    try { await navigator.clipboard.writeText(url); setResult("copied"); } catch { setResult("manual"); }
+    try { await navigator.clipboard.writeText(`${words}\n\n${url}`); setResult("copied"); } catch { setResult("manual"); }
     sent();
   };
 
@@ -119,8 +124,11 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
             <span aria-hidden="true" className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs ${withPass ? "border-accent bg-accent text-paper" : "border-line"}`}>{withPass ? "✓" : ""}</span>
           </button>
         )}
-        <button type="button" data-send="" data-magnetic="" disabled={!message.trim()} aria-describedby={message.trim() ? undefined : `${id}-why`} onClick={send}
+        <button type="button" data-send="" data-magnetic="" disabled={!message.trim()} aria-describedby={message.trim() ? undefined : `${id}-why`} onClick={() => void send()}
           className="tap cta flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-lg font-bold text-paper disabled:opacity-40"><SwapIcon done={!!result} off={<SendIcon />} on={<CheckIcon />} />{t("mail.share")}</button>
+        {canShare && (
+          <button type="button" data-copy="" disabled={!message.trim()} onClick={() => void send(true)} className="tap min-h-12 rounded-2xl border border-ink px-4 font-semibold disabled:opacity-40">{t("mail.copy")}</button>
+        )}
         {kakao && (
           <button type="button" data-send-kakao="" disabled={!message.trim() || !online || !kakaoReady} aria-describedby={message.trim() ? undefined : `${id}-why`} onClick={sendKakao}
             className="tap flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#fee500] px-4 font-bold text-black/85 disabled:opacity-40">
@@ -132,6 +140,18 @@ export function SendCard({ card, pass, log, onBack }: { card: Card; pass?: LegPa
           {result && <p className="rounded-xl bg-ok/15 px-4 py-3 text-sm font-semibold">{result === "copied" ? `✓ ${t("mail.copied")}` : t("mail.copyFail")}</p>}
         </div>
         {result === "manual" && <input readOnly aria-label={t("mail.linkLabel")} value={link} onFocus={(e) => e.target.select()} className="min-h-11 w-full rounded-xl border border-line bg-paper px-3 text-xs" />}
+        {message.trim() && (
+          <figure data-chat-preview="" className="rounded-2xl border border-line bg-paper-deep p-3">
+            <figcaption className="text-xs font-bold text-ink-soft">{t("mail.previewLabel")}</figcaption>
+            <div className="mt-2 max-w-72 overflow-hidden rounded-xl bg-card">
+              <p className="whitespace-pre-line break-words px-3 py-2.5 text-sm leading-snug">{words}</p>
+              <img src={`/og/cards/${card.cityId}.png`} alt="" width={1200} height={630} loading="lazy" className="block w-full" />
+              <p className="truncate px-3 pt-2 text-sm font-bold">{t("mail.arrivedAnon", { city })}</p>
+              <p className="truncate px-3 pb-2.5 text-xs text-ink-soft">{siteOrigin().replace(/^https?:\/\//, "")}</p>
+            </div>
+            <p className="mt-2 text-xs text-ink-soft">{t("mail.previewNote")}</p>
+          </figure>
+        )}
         <p className="text-xs text-ink-soft">{t("mail.privacy")}{kakao && ` ${t("mail.kakaoPrivacy")}`}</p>
         <KeepPictures card={mailJob(card)} pass={ticket} className="border-t border-line pt-3" />
       </div>

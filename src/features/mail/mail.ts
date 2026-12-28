@@ -6,6 +6,7 @@
  * Whatever comes in through a link is untrusted: it is checked and cut to size before it is shown.
  */
 import { CITIES } from "@/data";
+import { isPacked, pack, unpack } from "./compact";
 import { CARD_STYLES, isCardStyle, type CardStyle } from "@/features/postcards/styles";
 
 export const MAIL_NAME_MAX = 20;
@@ -57,11 +58,28 @@ function fromBase64Url(code: string): string {
   return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
-export function mailPath(m: Mail): string {
+/** The first way links were written. Still read, and still what a kept card's id is made from. */
+function firstCode(m: Mail): string {
   const to = cleanLine(m.to, MAIL_NAME_MAX);
   const body = [VERSION, m.fromId, Math.floor(m.arrivedAt / MINUTE), Math.max(0, Math.round(m.focusMinutes)), cleanLine(m.name, MAIL_NAME_MAX), cleanLine(m.message, MAIL_TEXT_MAX), ...(m.style && m.style !== "classic" || m.pass || to ? [CARD_STYLES.indexOf(m.style ?? "classic")] : []),
     ...(m.pass ? [[Math.floor(m.pass.boardedAt / MINUTE), m.pass.kmPerMinute, m.pass.seq, m.pass.crew ? 1 : 0]] : to ? [0] : []), ...(to ? [to] : [])];
-  return `/card/${m.cityId}#${toBase64Url(JSON.stringify(body))}`;
+  return toBase64Url(JSON.stringify(body));
+}
+
+function shortCode(m: Mail): string {
+  return pack({
+    fromId: m.fromId, minute: Math.floor(m.arrivedAt / MINUTE), focusMinutes: Math.max(0, Math.round(m.focusMinutes)), style: m.style ?? "classic",
+    name: cleanLine(m.name, MAIL_NAME_MAX), message: cleanLine(m.message, MAIL_TEXT_MAX), to: cleanLine(m.to, MAIL_NAME_MAX),
+    pass: m.pass && { boardedMinute: Math.floor(m.pass.boardedAt / MINUTE), kmPerMinute: m.pass.kmPerMinute, seq: m.pass.seq, crew: m.pass.crew },
+  });
+}
+
+/** The address of a postcard; `lang` is the language of its preview in the chat. */
+export function mailPath(m: Mail, lang: "ko" | "en" | "ja" = "ko"): string {
+  const page = `/card/${m.cityId}${lang === "ko" ? "" : `/${lang}`}`, first = firstCode(m);
+  // the short form is used only when it reads back exactly the same
+  try { const short = shortCode(m); if (JSON.stringify(readMail(m.cityId, short)) === JSON.stringify(readMail(m.cityId, first))) return `${page}#${short}`; } catch { /* keep the first form */ }
+  return `${page}#${first}`;
 }
 
 function checkPass(p: Partial<MailPass> | null | undefined, arrivedAt: number): MailPass | null {
@@ -91,6 +109,10 @@ export function readMail(cityId: string, hash: string): Mail | null {
   const code = hash.replace(/^#/, "");
   if (!code || code.length > MAX_HASH) return null;
   try {
+    if (isPacked(code)) {
+      const { minute, pass, ...p } = unpack(code);
+      return checkMail({ ...p, cityId, arrivedAt: minute * MINUTE, pass: pass && { boardedAt: pass.boardedMinute * MINUTE, kmPerMinute: pass.kmPerMinute, seq: pass.seq, crew: pass.crew } });
+    }
     const body: unknown = JSON.parse(fromBase64Url(code));
     if (!Array.isArray(body) || body[0] !== VERSION || typeof body[2] !== "number") return null;
     return checkMail({ cityId, fromId: body[1], arrivedAt: body[2] * MINUTE, focusMinutes: body[3], name: body[4], message: body[5], style: CARD_STYLES[body[6] as number],
@@ -101,4 +123,4 @@ export function readMail(cityId: string, hash: string): Mail | null {
 }
 
 /** The same postcard always gets the same id, so opening a link twice never keeps two copies. */
-export const mailId = (m: Mail) => mailPath(m).replace("/card/", "");
+export const mailId = (m: Mail) => `${m.cityId}#${firstCode(m)}`;
