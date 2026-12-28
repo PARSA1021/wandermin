@@ -60,7 +60,9 @@
       "custom": "Custom activity"
     },
     "completedWhileAwayMinutes": "Your {minutes}-minute session finished while you were away.",
-    "landsIn": "to {city} · {time}"
+    "landsIn": "to {city} · {time}",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min"
   },
   "travel": {
     "distance": "{km} km",
@@ -589,9 +591,12 @@
       "short": "25 min reaches a nearby city"
     },
     "real": {
-      "name": "Like a real airliner",
-      "short": "Longer focus to arrive"
-    }
+      "name": "Real flight times",
+      "short": "Seoul to Tokyo {time}; every route and direction differs"
+    },
+    "scheduled": "{from} to {to} really takes {time}, by airline timetable.",
+    "estimated": "{from} to {to} takes about {time}, worked out from similar routes.",
+    "realHint": "Each route takes as long as the real flight. You can fly it over several sessions."
   },
   "manual": {
     "tab": {

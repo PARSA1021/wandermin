@@ -99,6 +99,13 @@ export function createI18n(opts: I18nOptions = {}): I18n {
     t(key, params = {}) {
       const template = lookup(locale, key);
       if (template === undefined) return key;
+      // real flights last hours: "770분" reads as "12시간 50분" wherever a length of time is shown
+      const m = key === "timer.duration" ? params.count : params.minutes;
+      if (typeof m === "number" && m >= 120) {
+        const long = formatMessage(lookup(locale, m % 60 ? "timer.hoursMinutes" : "timer.hours") ?? "", { h: Math.floor(m / 60), m: m % 60 }, locale);
+        if (key === "timer.duration") return long;
+        return formatMessage(template.replace(/\{minutes\}\s?(분|分|minutes|min)(?![a-z-])/g, long.replace(/[{}]/g, "")), params, locale);
+      }
       return formatMessage(template, params, locale);
     },
     setLocale(next) {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getCity } from "@/data";
-import { rateOf } from "@/config/travel";
+import { blockMinutes, currentRate, isEstimated, paceOf } from "@/features/travel/time";
 import { BREAK_MINUTES, CUSTOM_RANGE, PRESET_MINUTES, ceilMinutes, type ActivityId } from "@/features/focus/timer";
 import { livePass } from "@/features/tickets/passes";
 import { findExtendDestination, fitSessionMinutes } from "@/features/travel/next";
@@ -61,7 +61,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
 
   const landed = state.ledger.at(-1);
   const needsDestination = !journey?.currentLeg;
-  const rate = rateOf(state.settings.speedMode);
+  const pace = paceOf(state.settings.speedMode), rate = currentRate(journey, pace);
   const leftMs = flightLeftMs(state);
   const leftMin = leftMs !== undefined ? ceilMinutes(leftMs) : undefined;
 
@@ -70,7 +70,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const valid = Number.isFinite(chosen) && chosen >= CUSTOM_RANGE.min && chosen <= CUSTOM_RANGE.max;
   const plannedRun = valid ? plannedSessionMs(state, chosen) : null;
   const actualMin = plannedRun ? ceilMinutes(plannedRun.ms) : null;
-  const finalStop = state.plan?.stops.at(-1);
+  const finalStop = pace === "real" ? journey?.currentLeg?.toId : state.plan?.stops.at(-1);
   const landing = plannedRun?.capped && finalStop ? { ms: plannedRun.ms, city: name(getCity(finalStop).name) } : null;
 
   const leg = journey?.currentLeg;
@@ -79,7 +79,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
   const selectedTooLong = valid && leftMin !== undefined && chosen > leftMin;
   // the usual lengths that fit before landing; anything else can be typed
   const chips = [...new Set([15, 25, 45, 60, state.settings.defaultMinutes])].sort((a, b) => a - b).filter((m) => leftMin === undefined || m <= leftMin);
-  const extendPlan = selectedTooLong ? findExtendDestination(state.plan ?? null, journey, chosen, rate) : null;
+  const extendPlan = selectedTooLong ? findExtendDestination(state.plan ?? null, journey, chosen, pace) : null;
 
   // a short hop would cut the chosen time: offer to fly on, without having to open the options first
   const extendCard = selectedTooLong && leftMin !== undefined && chosen - leftMin >= 5 && landing && extendPlan && (
@@ -135,6 +135,7 @@ export function FlightSetup({ now, justFinished, onClearFinished }: { now: numbe
               <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-paper-deep" role="progressbar" aria-label={t("home.nextDestination", { city: name(getCity(leg.toId).name) })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(leg.progress * 100)}><div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(2, leg.progress * 100)}%` }} /></div>
               <Link href="/map#change" className="tap flex min-h-11 shrink-0 items-center text-sm font-semibold text-ink-soft underline underline-offset-4">{t("home.changeDest")}</Link>
             </div>
+            {pace === "real" && <p className="-mt-2 text-sm text-ink-soft" data-real-time="">{t(isEstimated(leg.fromId, leg.toId) ? "speed.estimated" : "speed.scheduled", { from: name(getCity(leg.fromId).name), to: name(getCity(leg.toId).name), time: t("timer.duration", { count: blockMinutes(leg.fromId, leg.toId) }) })}</p>}
           </div>
 
           {/* how long, what for, go */}

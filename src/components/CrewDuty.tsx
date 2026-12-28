@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { getCity } from "@/data";
-import { rateOf } from "@/config/travel";
+import { paceOf } from "@/features/travel/time";
 import { roster } from "@/features/crew/duty";
 import { blockTime, crewLog } from "@/features/crew/logbook";
 import { legPasses } from "@/features/tickets/passes";
@@ -37,7 +37,7 @@ export function CrewDuty({ now }: { now: number }) {
   const { state, journey, timeZone } = useApp();
   const { t, name } = useI18n();
   if (!state.plan || !journey) return null;
-  const sectors = roster(state.plan, journey, now, rateOf(state.settings.speedMode));
+  const sectors = roster(state.plan, journey, now, paceOf(state.settings.speedMode));
   const log = crewLog(legPasses(state.plan, state.ledger, timeZone, "crew"), state.ledger, now);
   const day = new Date(now).toDateString();
   const today = state.ledger.filter((s) => new Date(s.completedAt).toDateString() === day).reduce((m, s) => m + s.focusedMs / 60_000, 0);

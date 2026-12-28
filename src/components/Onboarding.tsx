@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DEPARTURE_CITIES, getCity } from "@/data";
-import { rateOf } from "@/config/travel";
+import { SPEED_RATES } from "@/config/travel";
+import { legRate, paceOf, pathMinutes } from "@/features/travel/time";
 import { suggestNext } from "@/features/travel/graph";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
@@ -40,7 +41,7 @@ function Step({ icon, title, body }: { icon: ReactNode; title: string; body: str
 export function IntroContent() {
   const { t } = useI18n();
   const { state } = useApp();
-  const km = rateOf(state.settings.speedMode);
+  const km = SPEED_RATES[state.settings.speedMode];
   return (
     <div className="wideland:grid wideland:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] wideland:items-center wideland:gap-6">
       <img src="/samples/welcome-tokyo.png" alt={t("welcome.sampleAlt")} width={720} height={492}
@@ -73,9 +74,9 @@ export function Onboarding() {
     : allDirect.slice(0, 3);
   const to = toPick && allDirect.some((s) => s.cityId === toPick) ? toPick : allDirect[0]?.cityId ?? "";
   const leg = allDirect.find((s) => s.cityId === to);
-  const rate = rateOf(state.settings.speedMode);
+  const pace = paceOf(state.settings.speedMode);
   const minutes = state.settings.defaultMinutes;
-  const flightMs = leg ? Math.ceil((leg.km / rate) * 60) * 1000 : 0;
+  const flightMs = leg ? Math.ceil((leg.km / legRate(from, to, pace)) * 60) * 1000 : 0;
   const landsFirst = leg !== undefined && flightMs < minutes * 60_000;
   const firstLabelTime = landsFirst ? t("timer.duration", { count: ceilMinutes(flightMs) }) : t("timer.duration", { count: minutes });
 
@@ -138,7 +139,7 @@ export function Onboarding() {
                     <button type="button" role="radio" aria-checked={on} onClick={() => choose(s.cityId)}
                       className={`tap flex min-h-16 w-full flex-col items-center justify-center rounded-2xl border px-1 text-center ${on ? "border-ink bg-ink text-paper" : "border-line bg-card hover:border-ink"}`}>
                       <span className="max-w-full truncate font-bold">{name(getCity(s.cityId).name)}</span>
-                      <span className={`text-xs tabular ${on ? "text-paper/80" : "text-ink-soft"}`}>{t("timer.duration", { count: Math.ceil(s.km / rate) })}</span>
+                      <span className={`text-xs tabular ${on ? "text-paper/80" : "text-ink-soft"}`}>{t("timer.duration", { count: pathMinutes([from, s.cityId], pace) })}</span>
                     </button>
                   </li>
                 );

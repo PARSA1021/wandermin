@@ -1,3 +1,4 @@
+import { pathMinutes, type Pace } from "./time";
 import { CITIES, getCity } from "@/data";
 import { legDistanceKm, shortestPath, suggestNext } from "./graph";
 import { routeRemainingKm, type Journey, type TravelPlan } from "./journey";
@@ -43,14 +44,14 @@ export interface TimedOption extends NextOption { minutes: number; /** Lands wit
  * that take about `minutes`, then longer ones flown over several sessions, and shorter hops only when
  * nothing else is left. Cities already visited come back only when there are too few new ones.
  */
-export function optionsForMinutes(from: string, visited: ReadonlySet<string>, stamped: ReadonlySet<string>, minutes: number, rate: number, count = 4): TimedOption[] {
-  if (!from || rate <= 0 || minutes <= 0) return [];
+export function optionsForMinutes(from: string, visited: ReadonlySet<string>, stamped: ReadonlySet<string>, minutes: number, pace: Pace, count = 4): TimedOption[] {
+  if (!from || (pace !== "real" && pace <= 0) || minutes <= 0) return [];
   const all: TimedOption[] = [];
   for (const c of CITIES) {
     if (c.id === from) continue;
     const r = route(from, c.id);
     if (!r) continue;
-    const time = Math.ceil(r.km / rate);
+    const time = pathMinutes([from, ...r.via, c.id], pace);
     all.push({ cityId: c.id, km: r.km, via: r.via, newCountry: !stamped.has(c.countryCode), minutes: time, fits: time >= minutes * 0.85 && time <= Math.min(180, minutes + FIT_OVER_MIN) });
   }
   // a new country is worth a few minutes' difference; a detour through other cities costs some
@@ -80,9 +81,9 @@ export function findExtendDestination(
   plan: TravelPlan | null,
   journey: Journey | null,
   targetMinutes: number,
-  rate: number,
+  rate: Pace,
 ): { cityId: string; stops: string[]; totalKm: number } | null {
-  if (!plan || !journey || !journey.currentLeg || rate <= 0) return null;
+  if (!plan || !journey || !journey.currentLeg || rate === "real" || rate <= 0) return null; // in real time every landing ends the session
   const remaining = routeRemainingKm(plan, journey);
   const neededKm = targetMinutes * rate;
   if (remaining >= neededKm) return null;

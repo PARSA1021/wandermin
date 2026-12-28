@@ -140,7 +140,7 @@ export function ActiveFlight({ active, now, onJustFinished }: { active: ActiveSe
       className={`flight ${calm ? "is-calm" : ""} mx-auto flex max-w-md flex-col items-center gap-5 pt-4 text-center sm:pt-8`}
     >
       {active.kind === "focus" && pass && state.plan && (
-        <TakeoffOverlay crew={crewMode} sessionId={active.id} startedAt={active.startedAt} city={name(getCity(state.plan.stops.at(-1) ?? pass.toId).name)} time={t("timer.duration", { count: ceilMinutes(active.plannedMs) })} />
+        <TakeoffOverlay crew={crewMode} sessionId={active.id} startedAt={active.startedAt} city={name(getCity(state.settings.speedMode === "real" ? pass.toId : state.plan.stops.at(-1) ?? pass.toId).name)} time={t("timer.duration", { count: ceilMinutes(active.plannedMs) })} />
       )}
 
       <div className="calm-fade flex flex-col items-center gap-1">

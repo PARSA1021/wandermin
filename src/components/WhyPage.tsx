@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CITIES, COUNTRIES, getCity, getCountry } from "@/data";
-import { rateOf } from "@/config/travel";
+import { paceOf } from "@/features/travel/time";
 import type { PostcardJob } from "@/features/art/jobs";
 import { CARD_STYLES, lightAt, type CardStyle } from "@/features/postcards/styles";
 import { localClock } from "@/features/travel/localTime";
@@ -31,7 +31,7 @@ export function WhyPage() {
   const [style, setStyle] = useState<CardStyle>("classic");
   const [flipped, setFlipped] = useState(false);
   const from = journey?.lastCityId ?? state.plan?.departureId ?? guessDeparture(timeZone);
-  const rate = rateOf(state.settings.speedMode);
+  const rate = paceOf(state.settings.speedMode);
   const pick = useMemo(() => optionsForMinutes(from, new Set([from]), new Set(), minutes, rate, 1)[0], [from, minutes, rate]);
   if (!pick) return null;
   const city = getCity(pick.cityId), lands = Math.floor(now / 60_000) * 60_000 + pick.minutes * 60_000, light = lightAt(lands, city.tz);

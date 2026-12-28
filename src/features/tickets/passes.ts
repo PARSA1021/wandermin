@@ -3,7 +3,7 @@
  * A leg's pass exists from its first contributing session; it is "arrived" once the leg is done.
  */
 import { legDistanceKm } from "@/features/travel/graph";
-import { sessionKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
+import { sessionKm, settle, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
 import type { BoardingPassInput } from "./boarding-pass-content";
 
 export interface LegPass extends BoardingPassInput {
@@ -26,6 +26,7 @@ export function legPasses(plan: TravelPlan, ledger: readonly CompletedSession[],
     let add = sessionKm(s);
     let sessionStart = s.startedAt ?? s.completedAt - s.focusedMs;
     const open = openLegs(s.completedAt);
+    if (leg < open) add = settle(s, add, legStartKm + legs[leg]!.km - km);
     while (add > 1e-9 && leg < open) {
       const L = legs[leg]!;
       const room = legStartKm + L.km - km;

@@ -60,7 +60,9 @@
       "custom": "직접 입력"
     },
     "completedWhileAwayMinutes": "자리를 비운 사이 {minutes}분 세션이 완료되었어요.",
-    "landsIn": "{city}까지 {time}"
+    "landsIn": "{city}까지 {time}",
+    "hours": "{h}시간",
+    "hoursMinutes": "{h}시간 {m}분"
   },
   "travel": {
     "distance": "{km}km",
@@ -589,9 +591,12 @@
       "short": "25분이면 가까운 도시에 도착"
     },
     "real": {
-      "name": "실제 여객기처럼",
-      "short": "더 오래 집중해야 도착"
-    }
+      "name": "실제 비행 시간",
+      "short": "서울→도쿄 {time}, 노선과 방향마다 달라요"
+    },
+    "scheduled": "{from}→{to} 실제 비행 시간은 {time}이에요. 항공사 시간표 기준이에요.",
+    "estimated": "{from}→{to}는 약 {time}이에요. 비슷한 노선으로 계산한 시간이에요.",
+    "realHint": "노선마다 실제로 걸리는 시간만큼 집중해야 도착해요. 한 번에 다 날지 않아도 이어서 갈 수 있어요."
   },
   "manual": {
     "tab": {

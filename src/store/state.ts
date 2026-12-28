@@ -4,7 +4,8 @@
  */
 import { isCardStyle, type CardStyle } from "@/features/postcards/styles";
 import { isCover, type CoverId } from "@/features/passport/covers";
-import { rateOf, type SpeedMode } from "@/config/travel";
+import type { SpeedMode } from "@/config/travel";
+import { currentRate, paceOf } from "@/features/travel/time";
 import { CITIES } from "@/data";
 import { MIN_RECORD_MS, complete, pause, resume, startSession, type ActiveSession, type ActivityId, type SessionKind } from "@/features/focus/timer";
 import { addSession, computeJourney, extendRouteTo, rerouteTo, routeRemainingKm, type CompletedSession, type TravelPlan } from "@/features/travel/journey";
@@ -166,8 +167,9 @@ export type Action =
 export function flightLeftMs(state: AppState): number | undefined {
   if (!state.plan) return undefined;
   const journey = computeJourney(state.plan, state.ledger);
-  const km = routeRemainingKm(state.plan, journey);
-  const rate = rateOf(state.settings.speedMode);
+  const pace = paceOf(state.settings.speedMode);
+  const km = pace === "real" ? journey.currentLeg?.remainingKm ?? 0 : routeRemainingKm(state.plan, journey);
+  const rate = currentRate(journey, pace);
   // never shorter than the minimum recorded session, or a sub-minute hop (Osaka → Kyoto) could never land
   return km > 0 ? Math.max(MIN_RECORD_MS, (km / rate) * 60_000) : undefined;
 }
@@ -234,7 +236,7 @@ export function reduce(state: AppState, action: Action): AppState {
         ...state,
         active: startSession({
           id: action.id, kind: action.kind, activity: action.activity, customActivity: action.customActivity,
-          minutes: action.minutes, kmPerMinute: rateOf(state.settings.speedMode), now: action.now,
+          minutes: action.minutes, kmPerMinute: currentRate(state.plan && computeJourney(state.plan, state.ledger), paceOf(state.settings.speedMode)), now: action.now,
           maxMs: (action.kind ?? "focus") === "focus" ? flightLeftMs(state) : undefined,
           note: (action.kind ?? "focus") === "focus" ? action.note : undefined,
         }),

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { getCity } from "@/data";
-import { rateOf } from "@/config/travel";
+import { currentRate, paceOf } from "@/features/travel/time";
 import { useApp } from "@/store/AppProvider";
 import { useI18n } from "@/i18n/react";
 import { CrewClocks, CrewDuty } from "./CrewDuty";
@@ -35,7 +35,7 @@ export function HomeScreen({ justFinished = false, onClearFinished = () => {} }:
   const rank = getRank(journey.arrivals.length);
   const recent = [...journey.arrivals].reverse().slice(0, 3);
   const here = getCity(journey.lastCityId);
-  const rate = rateOf(state.settings.speedMode);
+  const rate = currentRate(journey, paceOf(state.settings.speedMode));
   return (
     <div className="flex flex-col gap-5">
       <header>

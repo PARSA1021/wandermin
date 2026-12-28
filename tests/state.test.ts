@@ -275,18 +275,18 @@ describe("passes agree with the journey", () => {
 });
 
 describe("flight speed modes", () => {
-  it("uses 15 km/min in real jetliner mode without rewriting prior express records", () => {
+  it("uses the route's scheduled time in real mode without rewriting prior express records", () => {
     let st = reduce(trip(), { type: "start", id: "e1", minutes: 25, activity: "studying", now: T });
     expect(st.active!.kmPerMinute).toBe(50);
     st = reduce(st, { type: "finish", now: T + 25 * min });
     st = reduce(st, { type: "ack-arrival", cityId: "tokyo" });
     st = reduce(st, { type: "set-destination", cityId: "osaka", now: T + 26 * min });
     st = reduce(st, { type: "settings", patch: { speedMode: "real" } });
-    const { ms, capped } = plannedSessionMs(st, 25); // Osaka->Tokyo/Seoul->Osaka? Tokyo->Osaka is 404 km -> 27 min at 15 km/min
+    const { ms, capped } = plannedSessionMs(st, 25); // Tokyo to Osaka: 392 km in 90 minutes
     expect(capped).toBe(false);
     expect(ms).toBe(25 * min);
     st = reduce(st, { type: "start", id: "r1", minutes: 25, activity: "studying", now: T + 30 * min });
-    expect(st.active!.kmPerMinute).toBe(15);
+    expect(st.active!.kmPerMinute).toBeCloseTo(392 / 90, 1);
     expect(st.ledger[0]!.kmPerMinute).toBe(50);
   });
 

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { afterLayersClosed } from "@/components/backStack";
 import { getCity } from "@/data";
-import { rateOf } from "@/config/travel";
+import { blockMinutes } from "@/features/travel/time";
+import { SPEED_RATES } from "@/config/travel";
 import { PRESET_MINUTES } from "@/features/focus/timer";
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from "@/i18n";
 import { RECOVERED_KEY, useApp } from "@/store/AppProvider";
@@ -33,8 +34,7 @@ export default function ProfilePage() {
   const { state, dispatch } = useApp();
   const { t, name, fmt, date } = useI18n();
   const s = state.settings;
-  const rate = rateOf(s.speedMode);
-  const sessionKm = s.defaultMinutes * rate;
+  const sessionKm = s.defaultMinutes * SPEED_RATES[s.speedMode];
   const dailySessions = Math.max(1, Math.round((s.dailyGoalMinutes / s.defaultMinutes) * 10) / 10);
   const [confirmReset, setConfirmReset] = useState(false);
   const router = useRouter();
@@ -125,13 +125,13 @@ export default function ProfilePage() {
               <button key={m} role="radio" aria-checked={s.speedMode === m} onClick={() => dispatch({ type: "settings", patch: { speedMode: m } })}
                 className={`min-h-10 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold ${s.speedMode === m ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink-soft"}`}>
                 <span className="block">{t(`speed.${m}.name`)}</span>
-                <span className="text-xs font-normal opacity-80">{t(`speed.${m}.short`)}</span>
+                <span className="text-xs font-normal opacity-80">{t(`speed.${m}.short`, { time: t("timer.duration", { count: blockMinutes("seoul", "tokyo") }) })}</span>
               </button>
             ))}
           </div>
         </Row>
         <div className="mb-3 rounded-2xl border border-line bg-paper px-4 py-3 text-xs text-ink-soft tabular">
-          {t("profile.flightPreview", { minutes: s.defaultMinutes, km: fmt(sessionKm), goal: s.dailyGoalMinutes, sessions: dailySessions })}
+          {s.speedMode === "real" ? t("speed.realHint") : t("profile.flightPreview", { minutes: s.defaultMinutes, km: fmt(sessionKm), goal: s.dailyGoalMinutes, sessions: dailySessions })}
         </div>
         <Row title={t("settings.autoBreak")}>
           <button role="switch" aria-checked={s.autoBreak} onClick={() => dispatch({ type: "settings", patch: { autoBreak: !s.autoBreak } })}

@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getCity } from "@/data";
-import { rateOf } from "@/config/travel";
+import { paceOf, pathMinutes } from "@/features/travel/time";
 import { suggestNext } from "@/features/travel/graph";
 import { mailId, readMail, type Mail } from "@/features/mail/mail";
 import { useApp } from "@/store/AppProvider";
@@ -55,9 +55,9 @@ export function ReceivedCard({ cityId }: { cityId: string }) {
   const ticket = mailPassJob(mail);
   const kept = state.inbox.some((m) => m.id === mailId(mail));
   // someone who has never flown: the shortest hop from where they are, ready to go in one tap
-  const from = guessDeparture(timeZone), rate = rateOf(state.settings.speedMode);
+  const from = guessDeparture(timeZone), pace = paceOf(state.settings.speedMode);
   const hop = state.plan ? undefined : suggestNext(from, new Set([from]), 99)[0];
-  const hopMin = hop ? Math.ceil(hop.km / rate) : 0;
+  const hopMin = hop ? pathMinutes([from, hop.cityId], pace) : 0;
   const flyNow = () => {
     if (!hop) return;
     buzz([15, 40, 20]);

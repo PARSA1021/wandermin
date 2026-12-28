@@ -71,6 +71,16 @@ export interface Journey {
 
 export const sessionKm = (s: CompletedSession) => (s.focusedMs / 60000) * s.kmPerMinute;
 
+/**
+ * Kilometres to count when a session reaches the end of a leg. In real time the landing ends the session, but
+ * rounding (whole seconds, three decimals of speed) leaves it a few hundred metres over. Those must not start the
+ * next flight. (15 was the flat speed of the first "real" mode, whose sessions could fly on.)
+ */
+export function settle(s: CompletedSession, km: number, toLegEnd: number): number {
+  const over = km - toLegEnd;
+  return s.kmPerMinute < 20 && s.kmPerMinute !== 15 && over > 0 && over < 2 ? toLegEnd : km;
+}
+
 /** Idempotent insert: a session id is recorded at most once. */
 export function addSession(ledger: readonly CompletedSession[], s: CompletedSession): CompletedSession[] {
   if (s.focusedMs < 0 || !Number.isFinite(s.focusedMs)) throw new Error("Invalid focusedMs");
@@ -123,7 +133,7 @@ export function computeJourney(plan: TravelPlan, ledger: readonly CompletedSessi
     const open = availableLegs(s.completedAt);
     const routeEnd = open > 0 ? legEnds[open - 1]! : 0;
     // distance beyond the end of the route as it was is not flown anywhere (no banking)
-    const add = Math.max(0, Math.min(sessionKm(s), routeEnd - km));
+    const add = Math.max(0, Math.min(next < open ? settle(s, sessionKm(s), legEnds[next]! - km) : sessionKm(s), routeEnd - km));
     const addMin = s.focusedMs / 60000;
     while (next < open && km + add >= legEnds[next]! - 1e-9) {
       const leg = legs[next]!;

@@ -2,7 +2,9 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CITIES, getCity, getCountry } from "@/data";
-import { rateOf, TRAVEL_CONFIG } from "@/config/travel";
+import { TRAVEL_CONFIG } from "@/config/travel";
+import type { Journey, TravelPlan } from "@/features/travel/journey";
+import { firstFlightMinutes, paceOf, pathMinutes } from "@/features/travel/time";
 import { shortestPath, legDistanceKm } from "@/features/travel/graph";
 import { searchCities } from "@/features/travel/search";
 import { PRESET_MINUTES } from "@/features/focus/timer";
@@ -15,6 +17,9 @@ import { SlidingIndicator } from "./SlidingIndicator";
 import { Stagger } from "./Stagger";
 import type { PostcardJob } from "@/features/art/jobs";
 
+/** Where the next new flight leaves from: the city being flown to, if already in the air. */
+const startOf = (plan: TravelPlan | null, journey: Journey | null) => (journey?.currentLeg && journey.currentLeg.travelledKm > 0 ? journey.currentLeg.toId : journey?.lastCityId ?? plan?.departureId ?? "");
+
 /**
  * Where the traveller can go from here, and a one-tap "fly there": sets the destination and takes off
  * with the usual settings, the session fitted to the flight (a flight a little longer than usual is
@@ -23,19 +28,19 @@ import type { PostcardJob } from "@/features/art/jobs";
 export function useNextTrip() {
   const { state, journey, dispatch } = useApp();
   const router = useRouter();
-  const from = journey?.currentLeg && journey.currentLeg.travelledKm > 0 ? journey.currentLeg.toId : journey?.lastCityId ?? state.plan?.departureId ?? "";
-  const minutes = state.settings.defaultMinutes, rate = rateOf(state.settings.speedMode);
+  const from = startOf(state.plan, journey);
+  const minutes = state.settings.defaultMinutes, pace = paceOf(state.settings.speedMode);
   const { options, stamped } = useMemo(() => {
     const stamped = new Set<string>();
     if (!from || !state.plan) return { options: { timed: [], countries: [] }, stamped };
     const visited = new Set([state.plan.departureId, ...(journey?.arrivals.map((a) => a.cityId) ?? [])]);
     for (const code of [getCity(state.plan.departureId).countryCode, ...(journey?.arrivals.map((a) => getCity(a.cityId).countryCode) ?? [])]) stamped.add(code);
-    const timed = optionsForMinutes(from, visited, stamped, minutes, rate);
+    const timed = optionsForMinutes(from, visited, stamped, minutes, pace);
     const taken = new Set(timed.map((o) => getCity(o.cityId).countryCode));
     const { nearby, countries } = nextOptions(from, visited, stamped, TRAVEL_CONFIG.guidedSuggestions, 4);
     const fresh = [...nearby.filter((o) => o.newCountry), ...countries].filter((o) => !taken.has(getCity(o.cityId).countryCode));
     return { options: { timed, countries: fresh.sort((a, b) => a.km - b.km).slice(0, 2) }, stamped };
-  }, [from, state.plan, journey, minutes, rate]);
+  }, [from, state.plan, journey, minutes, pace]);
   const routeTo = (to: string) => {
     const path = from ? shortestPath(from, to) : null;
     if (!path) return null;
@@ -46,7 +51,7 @@ export function useNextTrip() {
     dispatch({ type: "set-destination", cityId, now: Date.now() });
     if (!takeOff || state.active) return;
     buzz(20);
-    const minutes = fitSessionMinutes(state.settings.defaultMinutes, (km / rateOf(state.settings.speedMode)) * 60_000);
+    const minutes = fitSessionMinutes(state.settings.defaultMinutes, firstFlightMinutes(shortestPath(from, cityId) ?? [], pace) * 60_000);
     startSession(dispatch, state.settings, {
       minutes,
       activity: state.settings.activity,
@@ -64,10 +69,9 @@ export function useNextTrip() {
  */
 export function CityOption({ option, onPick, launch, compact = false }: { option: NextOption; onPick: () => void; launch: boolean; compact?: boolean }) {
   const { t, name, fmt } = useI18n();
-  const { state, timeZone } = useApp();
-  const rate = rateOf(state.settings.speedMode);
+  const { state, journey, timeZone } = useApp();
   const city = getCity(option.cityId);
-  const total = Math.ceil(option.km / rate), usual = state.settings.defaultMinutes;
+  const total = pathMinutes([startOf(state.plan, journey), ...option.via, city.id], paceOf(state.settings.speedMode)), usual = state.settings.defaultMinutes;
   const preview: PostcardJob = { kind: "postcard", cityId: city.id, fromId: option.via.at(-1) ?? city.id, arrivedAt: Date.UTC(2026, 0, 1), focusMinutesAtArrival: 0, timeZone, ghost: true };
   return (
     <button onClick={onPick} data-cursor={launch ? t("ui.cursorFly") : undefined} className={`tap group flex w-full items-center gap-3 rounded-2xl border border-line bg-paper text-left transition-colors hover:border-ink ${compact ? "p-2.5" : "p-3"}`}>
